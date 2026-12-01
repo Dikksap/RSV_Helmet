@@ -1,0 +1,4 @@
+- Scripts wrap their body in a try/catch that logs `E2E_FAIL`/`SMOKE_FAIL` and sets `process.exitCode = 1`, then disconnects Prisma in a `finally` block.
+- Assertions use a local `assert(condition, message)` helper that throws with an `ASSERT:` prefix rather than throwing raw errors.
+- Seed/test data uses fixed future timestamps (e.g. `new Date("2026-...+07:00")`) so runs do not drift with the current clock.
+- Idempotency is exercised by re-invoking the same `createHasilProduksi` call with the same `idempotencyKey` and asserting the returned document id does not change.

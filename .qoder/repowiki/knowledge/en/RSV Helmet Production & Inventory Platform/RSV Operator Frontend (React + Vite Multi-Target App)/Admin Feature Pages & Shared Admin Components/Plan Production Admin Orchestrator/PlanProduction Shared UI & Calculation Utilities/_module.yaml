@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: frontend/admin_features/production_plan/shared_utils
+title: PlanProduction Shared UI & Calculation Utilities
+scope:
+    - frontend/src/components/admin/PlanProduction/EditableCell.tsx
+    - frontend/src/components/admin/PlanProduction/KpiStrip.tsx
+    - frontend/src/components/admin/PlanProduction/capacityCalc.ts
+    - frontend/src/components/admin/PlanProduction/utils.ts
+source_files: []
+depends_on: []
+related_to: []

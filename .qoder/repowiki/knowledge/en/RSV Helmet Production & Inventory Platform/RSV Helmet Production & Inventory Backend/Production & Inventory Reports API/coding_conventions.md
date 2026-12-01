@@ -1,0 +1,6 @@
+- Query parsing goes through a single `parseQuery(req, options?)` helper that returns a discriminated union `{ ok: true; filter, ... } | { ok: false; status, message }`, so handlers short-circuit on invalid input before calling the model layer.
+- Report functions return a shape containing `period`, `warnings: ReportWarning[]`, plus domain-specific totals/rows; warnings carry a stable `code` string (e.g. `LEGACY_UNLINKED`, `LOT_TIDAK_LENGKAP`, `BOM_NOT_FOUND`) alongside a human-readable `message` and optional `count`.
+- All numeric quantities in report output are rounded to six decimal places via a local `round6` helper applied before serialization, avoiding floating-point drift across aggregated sums.
+- Prisma queries compose reusable `*Where(filter)` helper functions (`headerWhere`, `lineVariantWhere`, `barangWhere`, `variantWhere`) instead of inline where clauses, keeping filter logic consistent across the four reports.
+- Genealogy traversal is decoupled behind the `LotGraphLoader` interface, allowing the recursive `unitLeaves` algorithm to be agnostic of the underlying data source while `createPrismaLotGraphLoader` supplies the Prisma-backed fetch.
+- Handlers wrap model calls in try/catch and delegate errors to a shared `fail(res, error)` helper that normalizes any thrown value into a 500 JSON `{ message }` response.

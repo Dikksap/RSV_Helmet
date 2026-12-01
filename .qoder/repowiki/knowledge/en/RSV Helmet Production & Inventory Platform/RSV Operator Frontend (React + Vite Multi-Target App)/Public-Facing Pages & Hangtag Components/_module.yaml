@@ -1,0 +1,9 @@
+schema_version: 1
+module_path: frontend/public_features
+title: Public-Facing Pages & Hangtag Components
+scope:
+    - frontend/src/pages/public/
+    - frontend/src/components/public/
+source_files: []
+depends_on: []
+related_to: []

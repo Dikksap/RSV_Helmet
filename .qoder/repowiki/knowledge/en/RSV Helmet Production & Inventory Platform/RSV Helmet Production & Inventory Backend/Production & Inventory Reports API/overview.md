@@ -1,0 +1,1 @@
+Express route handlers and domain services that compute finished-goods, material-consumption, traceability, and reconciliation reports over production lots and BOM genealogy.

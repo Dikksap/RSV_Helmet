@@ -1,0 +1,5 @@
+Three-layer split inside the module:
+- `routes/statusBarang.ts` wires Express `Router` endpoints (`GET /`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id`) and applies the shared `authenticate` + `adminOnly` middleware to write operations.
+- `controller/statusBarang/statusBarang.ts` implements request handlers: validates query params, path params, and body fields (including a `KODE_RE` regex enforcing uppercase alphanumeric+underscore starting with a letter), maps Prisma error codes (`P2002` unique, `P2025` not found, `P2003` foreign-key constraint) to HTTP 409/404 responses, and delegates persistence to the model layer.
+- `model/statusBarang/statusBarang.ts` is a thin Prisma client wrapper exposing `getAllStatusBarang` (with optional `includeInactive` filter), `getStatusBarangById`, `getStatusBarangByKode`, `createStatusBarang`, `updateStatusBarang`, `deleteStatusBarang`; it imports `prisma` from `../../lib/prisma.js`.
+Dependency direction is strictly routes → controller → model; the model has no dependency on Express or controllers.

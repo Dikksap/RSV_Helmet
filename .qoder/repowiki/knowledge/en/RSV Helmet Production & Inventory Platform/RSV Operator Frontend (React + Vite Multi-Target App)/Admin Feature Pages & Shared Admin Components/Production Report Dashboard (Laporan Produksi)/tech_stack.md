@@ -1,0 +1,1 @@
+React functional components with TypeScript; Tailwind CSS for styling; FontAwesome (`@fortawesome/react-fontawesome` + `free-solid-icons`) for icons; data fetched from sibling `api/*` modules (`reports`, `products`, `divisi`, `item`, `auth`).

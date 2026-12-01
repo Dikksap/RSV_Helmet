@@ -1,0 +1,1 @@
+Express route, controller, and Prisma data layer for the item catalog entity, including public image serving, image upload/delete, bulk updates, and stock balance operations.

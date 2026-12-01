@@ -1,0 +1,5 @@
+- Route definitions are centralized in `src/main.tsx` grouped by layout (`PublicLayout`, `AdminLayout`, `GudangLayout`) rather than per-feature route files.
+- Protected routes use the `RequireRole` component with a `roles` array instead of ad-hoc checks inside page components.
+- API access goes through per-domain modules under `src/api/` that wrap a common fetch layer and translate backend errors into typed domain objects consumed by components.
+- Cross-cutting concerns (auth state, WebSocket connection, printing, PDF generation) are exposed as utilities or providers from `src/lib/` rather than being duplicated in feature code.
+- Feature pages are colocated with their sub-components under `src/components/<feature>/` following a folder-per-feature convention.

@@ -1,0 +1,5 @@
+- Shared business logic (date math, status badge generation, stage key enumeration) is extracted into `utils.ts` and imported by both the page and tab components rather than duplicated.
+- Child tabs are pure presentational components that receive data and setters via props; they do not call API functions directly — all side effects live in the parent page.
+- User-facing numbers are formatted with `toLocaleString("id-ID")` and percentages use `.toFixed(1).replace(".",",")` for Indonesian locale formatting.
+- Status badges follow a uniform `{ text: string; cls: string }` shape produced by `statusOf(rencana, aktual)` and rendered as rounded pills with semantic color classes.
+- Loading, error, and success feedback is surfaced through dedicated boolean/string state flags (`loading*`, `error`, `notice`) rendered as styled alert/status blocks at the top of the page.

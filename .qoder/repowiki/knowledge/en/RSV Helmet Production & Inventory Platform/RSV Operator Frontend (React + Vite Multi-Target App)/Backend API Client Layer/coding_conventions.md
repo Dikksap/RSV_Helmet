@@ -1,0 +1,6 @@
+- Each domain file defines a local `apiUrl` constant from `import.meta.env.VITE_API_URL` with a localhost fallback, then concatenates it with the endpoint path.
+- Authentication is injected via `authHeaders()` from `./auth` rather than manual header construction, ensuring consistent `Bearer` token attachment across all requests.
+- Error responses are normalized by reading `response.json().catch(() => null)` and surfacing `payload.message` or a human-readable fallback string instead of propagating raw HTTP status codes.
+- Query parameters are built with `new URLSearchParams()` and appended via template literals, with optional fields conditionally `.set()` before calling `.toString()`.
+- 401 responses trigger `redirectToLogin()` (from `./auth`) before throwing, centralizing session-expired navigation logic across modules.
+- Public types describing request/response shapes are exported as TypeScript `interface`s alongside the function that returns them, keeping the contract co-located with its implementation.

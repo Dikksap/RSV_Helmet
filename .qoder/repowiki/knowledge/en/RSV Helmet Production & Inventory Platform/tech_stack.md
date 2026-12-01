@@ -1,0 +1,1 @@
+Node.js/TypeScript (backend + bot), React/Vite (frontend), Prisma + MariaDB 11 (data layer), Redis 7 (caching/sessions), Docker Compose with GHCR images, Firebase Admin SDK for Google OAuth, Telegram Bot API, Electron + Capacitor for desktop/mobile packaging.

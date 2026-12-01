@@ -1,0 +1,8 @@
+schema_version: 1
+module_path: backend/scripts_and_build
+title: Backend Seed, Smoke & E2E Scripts
+scope:
+    - backend/scripts/
+source_files: []
+depends_on: []
+related_to: []

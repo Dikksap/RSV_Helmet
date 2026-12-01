@@ -1,0 +1,4 @@
+- Controller handlers wrap body parsing in try/catch and return structured `{ message }` JSON with explicit HTTP status codes (400 for validation, 404 for not found, 500 for server errors).
+- Numeric IDs extracted from query/params are validated via a local `parseId` helper that returns `null` when not a positive integer, keeping type narrowing at the boundary.
+- Domain-level failures use a typed `OpnameError` subclass with a discriminated union of string codes instead of generic Error messages.
+- Mutating operations run inside `prisma.$transaction` and call `lockItem(tx, itemId)` before reading/writing per-item state to prevent concurrent stock mutations.

@@ -1,0 +1,1 @@
+React 19 + TypeScript + Vite 8 as the build/runtime; Tailwind CSS v4 with the Tailwind Vite plugin; react-router-dom v7 for routing; Firebase v13 for auth; Electron 44 + electron-builder for desktop packaging; Capacitor 8 for Android; Vitest for unit tests; ESLint v10 with typescript-eslint.

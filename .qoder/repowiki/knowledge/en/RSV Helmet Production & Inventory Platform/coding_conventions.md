@@ -1,0 +1,3 @@
+- Cross-service secrets (Firebase service account, JWT keys) are supplied via environment variables and read-only volume mounts rather than baked into images.
+- All services share the `app` Docker network and communicate over hostnames defined in compose (e.g. `db`, `redis`, `backend`).
+- Timezone is uniformly set to `Asia/Jakarta` across the backend, database, and application containers.

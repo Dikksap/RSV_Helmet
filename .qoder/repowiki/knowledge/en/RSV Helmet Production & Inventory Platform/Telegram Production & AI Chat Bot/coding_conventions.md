@@ -1,0 +1,4 @@
+- External configuration is read from `process.env` at module top-level and validated by throwing a descriptive error when required variables are absent.
+- Handlers export named async functions receiving a Telegraf `ctx` typed as `any`, wrapping their logic in try/catch and replying with Indonesian status messages on failure.
+- Per-chat mutable state (history, selected model) is stored in module-scoped `Map<number, ...>` instances exported via getter/setter helpers rather than being passed through handler arguments.
+- Long LLM responses are split into ≤4000-character chunks before sending, and Markdown tables are stripped and re-rendered as bullet lists or `<pre>/<code>/<b>` HTML for Telegram's HTML parse mode.

@@ -1,0 +1,1 @@
+Capacitor Android runtime (`BridgeActivity`) + Cordova plugin bridge; AndroidX AppCompat 1.7.1, CoordinatorLayout 1.3.0, Core Splashscreen 1.2.0; Java 21 compile/target; Gradle wrapper with minSdk 24 / compileSdk 36.

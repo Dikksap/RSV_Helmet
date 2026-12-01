@@ -1,0 +1,1 @@
+Express route, controller, and Prisma data-access layer for the Karyawan (employee) resource, exposing CRUD endpoints with input validation and role-based authorization.

@@ -1,0 +1,1 @@
+No commands live here; operational runbooks are embedded as shell snippets inside the docs themselves (e.g. `npm run docker:up`, `prisma migrate deploy`, `mysqldump` backup, `docker restart backend-api-1`, `npm run verify:reports` / `verify:e2e`).

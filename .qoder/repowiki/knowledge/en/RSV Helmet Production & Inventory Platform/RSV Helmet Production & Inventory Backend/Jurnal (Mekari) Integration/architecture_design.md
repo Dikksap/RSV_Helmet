@@ -1,0 +1,5 @@
+Three-layer split inside this leaf:
+- `lib/mekari.ts` is a thin HTTP client wrapping `fetch` against `MEKARI_BASE_URL`, computing an HMAC-SHA256 signature over `date: <date>\nGET <path> HTTP/1.1` using `MEKARI_CLIENT_SECRET` and attaching it via the `Authorization: hmac username=..., algorithm="hmac-sha256", headers="date request-line", signature=...` header; it throws typed errors with `code` properties (`MEKARI_NO_CRED`, `MEKARI_UPSTREAM`).
+- `controller/integrasi-jurnal/integrasi-jurnal.ts` exposes a single Express handler `getJurnalProductsHandler` that calls `mekariGet('/public/jurnal/api/v1/products')`, supports an optional `include_archive=false` query flag, and maps upstream error codes to HTTP 500/502 responses.
+- `routes/integrasi-jurnal.ts` mounts `GET /products` on an Express Router guarded by the shared `authenticate` + `adminOnly` middleware chain.
+Dependency direction is one-way: routes → controller → lib/mekari → Node `fetch`; no cross-imports between files other than this flow.

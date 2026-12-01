@@ -1,0 +1,1 @@
+Run `./gradlew assembleDebug` or `./gradlew assembleRelease` from `frontend/android/`; run `npx capacitor update` to regenerate `capacitor.build.gradle` and sync Capacitor settings before building. Optional: place `google-services.json` in `app/` to enable Firebase plugin support.

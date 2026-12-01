@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: backend/warehouse_management_domain
+title: Warehouse (Gudang) Domain Layer
+scope:
+    - backend/src/controller/gudang/
+    - backend/src/model/gudang/
+    - backend/src/routes/gudang.ts
+source_files: []
+depends_on: []
+related_to:
+    - path: frontend/shared_api

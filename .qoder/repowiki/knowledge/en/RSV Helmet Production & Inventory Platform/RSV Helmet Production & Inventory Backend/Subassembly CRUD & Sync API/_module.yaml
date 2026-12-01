@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: backend/subassembly_domain
+title: Subassembly CRUD & Sync API
+scope:
+    - backend/src/controller/subassembly/
+    - backend/src/model/subassembly/
+    - backend/src/routes/subassembly.ts
+source_files: []
+depends_on: []
+related_to:
+    - path: frontend/shared_api

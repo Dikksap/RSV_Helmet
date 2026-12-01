@@ -1,0 +1,4 @@
+- Controller handlers wrap their body in try/catch and return `{ message, error }` JSON on failure, mapping Prisma P2025 to 404 and other errors to 500.
+- Incoming status codes are normalized uniformly via `String(...).trim().toUpperCase()` before any database lookup or mutation.
+- Deduplication of code arrays is done by spreading through `new Set(...)` after trimming and uppercasing each element.
+- Mutations that replace a full rule set use `prisma.$transaction` to delete existing rows and create new ones atomically.

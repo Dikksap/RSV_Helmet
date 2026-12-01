@@ -1,0 +1,1 @@
+Express route, controller, and Prisma-backed domain logic for creating stock-counting sessions that reconcile system inventory against physical counts via adjustment movements.

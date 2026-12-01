@@ -1,0 +1,1 @@
+React tab components that fetch and render production order summaries, schedules, capacity gaps, and Chart.js visualizations for the admin plan-production dashboard.

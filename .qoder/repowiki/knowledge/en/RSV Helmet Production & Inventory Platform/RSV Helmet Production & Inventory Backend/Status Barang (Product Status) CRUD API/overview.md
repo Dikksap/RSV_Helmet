@@ -1,0 +1,1 @@
+Express route, controller, and Prisma data layer for the status-barang reference table that classifies products by their current status.

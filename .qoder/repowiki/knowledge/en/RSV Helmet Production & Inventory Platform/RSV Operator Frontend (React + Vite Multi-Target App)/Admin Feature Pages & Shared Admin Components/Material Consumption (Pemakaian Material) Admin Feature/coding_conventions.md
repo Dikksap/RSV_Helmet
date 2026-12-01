@@ -1,0 +1,6 @@
+- Modal state is modeled as a plain object with an `open` boolean plus payload fields (e.g. `record`, `busy`, `error`) and is toggled by dedicated open/handler functions rather than inline state setters.
+- Server errors are normalized through `pesanKesalahanPemakaian(err, fallbackMessage)` before being stored in modal `error` fields, centralizing error message formatting.
+- Child components receive data and callbacks as props and never call API functions directly — all mutations go through the parent's handlers which then invoke `api/pemakaianMaterial`.
+- Date values are handled as ISO strings sliced to `YYYY-MM-DD` via `new Date().toISOString().slice(0, 10)` for both input defaults and server payloads.
+- Number formatting uses `toLocaleString('id-ID', ...)` with explicit fraction digits for locale-aware Indonesian number display across table cells and summaries.
+- Component interfaces are declared locally in each file and imported from `./types` for shared shapes, keeping prop contracts explicit and co-located with their consumers.

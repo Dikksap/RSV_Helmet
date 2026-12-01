@@ -1,0 +1,4 @@
+- Route handlers wrap each async operation in try/catch and return JSON `{ message }` responses, distinguishing success (200/201) from client/server errors (400/404/409/500).
+- Prisma database errors are surfaced as plain Error objects augmented with a `.code` property so controllers can branch on specific codes like `P2002`, `P2025`, and `E409`.
+- Request body parsing is delegated to small pure helper functions (`parseCreateBody`, `parseUpdateBody`) that return either a validated payload or an `{ error: string }` sentinel checked via `"error" in parsed`.
+- Numeric path parameters are coerced with `Number()` and rejected when not a positive integer, returning a uniform Indonesian validation message.

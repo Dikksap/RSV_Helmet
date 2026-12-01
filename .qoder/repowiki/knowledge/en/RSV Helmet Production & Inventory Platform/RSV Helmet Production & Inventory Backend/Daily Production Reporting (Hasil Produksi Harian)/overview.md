@@ -1,0 +1,1 @@
+Express route and domain logic for recording daily production outputs, consuming WIP, generating finished goods units, and listing/querying production records.

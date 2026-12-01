@@ -1,0 +1,1 @@
+TypeScript + Express router; Prisma client with generated enums (`SumberPemakaianMaterial`); business dates normalized via `awalHariBisnis` from `lib/tanggalBisnis`; inventory ledger integration through sibling `inventory` and `wip` modules.

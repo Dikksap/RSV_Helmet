@@ -1,0 +1,5 @@
+- Async data fetching uses an `active` flag pattern inside `useEffect` to guard against stale state after unmount, applied consistently in both the home page and the WIP transfer modal.
+- Form row mutations go through generic `updateRow` / `addRow` / `removeRow` helpers keyed by `crypto.randomUUID()` strings rather than array indices, ensuring stable identity across re-renders.
+- Backend API calls are isolated in typed modules under `src/api/*` and imported as named functions with explicit TS types (e.g. `HasilProduksiRecord`, `ProductionRouting`), never called inline from JSX.
+- User-facing messages follow a uniform shape `{ tone: 'ok' | 'error', text: string }` rendered via conditional border/background color classes instead of ad-hoc alert components.
+- Pure validation and payload construction live in a separate `.ts` file (`hpForm.ts`) with no React imports, exposing typed exports (`validateHpForm`, `buildHpPayload`, `stageOptions`) consumed by the UI component.

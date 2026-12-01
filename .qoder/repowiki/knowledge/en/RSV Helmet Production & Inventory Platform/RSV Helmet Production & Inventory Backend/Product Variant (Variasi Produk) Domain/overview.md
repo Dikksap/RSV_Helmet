@@ -1,0 +1,1 @@
+Express route, controller, and Prisma-backed model layer for CRUD operations on product variants (style/color/size combinations), with Redis caching and WebSocket broadcast.

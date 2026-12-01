@@ -1,0 +1,6 @@
+- Domain mutations are wrapped in `prisma.$transaction(async (tx) => { ... })` blocks and acquire row-level locks via raw `SELECT id FROM <Table> WHERE id = ${id} FOR UPDATE` before reading mutable rows.
+- Business rules throw typed error classes (`QualityError`, `WipRejectError`, `RoutingError`) carrying a string `code` plus a human-readable message, rather than throwing generic `Error` instances.
+- Controller handlers validate all incoming data with local helper functions (`positiveInt`, `decimal`, `parseLines`, `parseReopenLines`, `repairDivisionForRequest`) before calling model functions, returning 400 JSON for malformed input.
+- Authorization is checked per handler using small predicates on `req.access.role` and `req.access.permissions` (e.g. `isQcUser`, `canRepairWork`, `canManageAllRepairAssignments`) instead of inline role checks.
+- Errors thrown by model layers are caught in controllers and translated to HTTP responses by `respondError`, which maps error-code prefixes (`NOT_FOUND`, `SCOPE_DENIED`, `SHORT`, `FINALIZED`, `CONFLICT`, `ALREADY`, `INSUFFICIENT`, `INVALID_STATUS`) to 404/403/409/400.
+- Inventory movements triggered by QC/repair flows use `postInventoryMovementInTransaction` with deterministic `idempotencyKey` strings built from entity IDs (e.g. `qc:${inspection.id}:line:${line.id}:item-pass`) to make retries safe.

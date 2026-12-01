@@ -1,0 +1,6 @@
+Three sibling presentational tabs under `PlanProduction/`:
+- `ProductionDashboardTab.tsx` is a thin data-fetcher: it calls `getProductionOrderSummary`, `getProductionSchedule`, and `getRealisasi` in parallel via `Promise.all`, then delegates rendering to `../RealisasiProduksi/DashboardTab` (external dependency direction).
+- `SummaryTab.tsx` is the primary tab: it loads schedule + capacities, derives stage summaries via `summarizeSchedule` and ringkasan via `recomputeRingkasan` from `./utils`, computes daily needs with `requiredDaily` from `./capacityCalc`, and renders a KPI strip, a schedule table, and the `SummaryCharts` child.
+- `SummaryCharts.tsx` is a pure visualization component consuming typed interfaces (`RingkasanDatum`, `GapDatum`, `CurvePoint`, `GanttRange`) exported by itself; it registers Chart.js elements once at module top and renders four chart cards (Doughnut composition, horizontal Bar capacity-vs-demand, Gantt-style timeline, Line cumulative curve) using `react-chartjs-2`.
+
+Dependency direction inside the module: `SummaryTab` → `SummaryCharts`; `ProductionDashboardTab` → external `RealisasiProduksi/DashboardTab`. All API calls go through `../../../api/productionOrders`; shared formatting lives in `./utils` and `./capacityCalc`.

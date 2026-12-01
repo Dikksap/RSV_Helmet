@@ -1,0 +1,5 @@
+Three-layer split inside the module:
+- `routes/subassembly.ts` declares an Express Router with `authenticate` applied globally and `authorize` + `requirePermission("BOM_KELOLA")` on every mutating endpoint; routes map to controller handlers.
+- `controller/subassembly/subassembly.ts` parses/validates request inputs (query params, path params, body) via local helpers (`parseId`, `parsePositiveId`, `parseCreateBody`) and delegates persistence to the model layer, translating Prisma error codes (`P2002`, `P2003`, `P2025`) into HTTP 409/400/404 responses.
+- `model/subassembly/subassembly.ts` is a thin Prisma wrapper: it defines the shared `include` shape (item, productVariant, _count), exposes typed CRUD functions plus `ensureSubassembliesFromSMItems`, which seeds subassemblies from active `item` records matching `jenis === "SM"` or `kode.startsWith("SM")` before any list query runs.
+Dependency direction is strictly routes → controller → model → prisma; the controller never touches Prisma directly.

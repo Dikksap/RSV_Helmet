@@ -1,0 +1,1 @@
+React functional components with hooks (`useState`, `useEffect`, `useRef`); Tailwind CSS classes for styling; locale-aware formatting via `toLocaleString('id-ID')` and `toLocaleDateString('en-GB')`.

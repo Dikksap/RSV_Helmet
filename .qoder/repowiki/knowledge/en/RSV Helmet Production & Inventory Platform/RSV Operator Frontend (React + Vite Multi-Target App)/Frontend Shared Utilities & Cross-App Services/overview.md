@@ -1,0 +1,1 @@
+Framework-agnostic shared utilities and cross-cutting services (Firebase auth, WebSocket live events, CSV/print/PDF generation, scan reports, barcode helpers) consumed by React components.

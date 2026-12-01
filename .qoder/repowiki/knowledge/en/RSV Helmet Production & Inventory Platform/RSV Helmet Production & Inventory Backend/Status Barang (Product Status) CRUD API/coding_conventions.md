@@ -1,0 +1,4 @@
+- Controller handlers wrap each async call in try/catch and translate Prisma error codes (`P2002`, `P2025`, `P2003`) into specific HTTP 400/404/409 JSON responses before falling through to a generic 500.
+- Input validation is performed in the controller layer — path IDs are coerced via `Number()` and checked with `Number.isInteger(id) && id > 0`, string fields are trimmed and type-checked, and the `kode` field is normalized to uppercase via a shared `validateKode` helper using a `KODE_RE` regex.
+- The model layer exposes one function per Prisma operation and contains no business logic beyond passing `where`/`data` objects to `prisma.statusBarang.*`.
+- Write routes in the router stack the `authenticate` and `adminOnly` middleware before the handler, while read routes leave them off.

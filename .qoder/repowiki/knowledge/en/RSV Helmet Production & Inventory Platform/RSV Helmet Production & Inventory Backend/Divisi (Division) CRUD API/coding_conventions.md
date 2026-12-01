@@ -1,0 +1,4 @@
+- Route handlers wrap each async call in try/catch and return JSON `{ message, ... }` responses with Indonesian messages for user-facing errors.
+- Prisma database errors are translated to HTTP status codes by inspecting `error.code` (e.g. P2002 → 409, P2025 → 404) before falling through to a generic 500 response.
+- Numeric path parameters are validated with `Number.isInteger(id) && id > 0` and rejected with a 400 message requiring a positive integer.
+- Request body parsing uses a local helper returning either a typed payload or `{ error: string }`, allowing callers to short-circuit on validation failure.

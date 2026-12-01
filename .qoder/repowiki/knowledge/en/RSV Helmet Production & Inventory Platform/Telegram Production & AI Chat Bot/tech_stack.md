@@ -1,0 +1,1 @@
+Telegraf 4.x for Telegram, Node.js native `fetch` + `dotenv` for HTTP/env, `node-cron` (declared but unused in current code), TypeScript 7 with `tsx watch` as dev runner; OpenRouter API v1 for LLM tool-calling with reasoning enabled.

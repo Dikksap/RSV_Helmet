@@ -1,0 +1,10 @@
+schema_version: 1
+module_path: frontend/admin_features/bom_management
+title: Bill of Materials (BOM) Management
+scope:
+    - frontend/src/pages/admin/BOM.tsx
+    - frontend/src/pages/admin/DaftarBOM.tsx
+    - frontend/src/components/admin/BOM/
+source_files: []
+depends_on: []
+related_to: []

@@ -1,0 +1,5 @@
+- Pure calculation functions return typed result objects (e.g. `CalcResult`, `RequiredDaily`, `StageSummary`) rather than mutating inputs, keeping business logic testable and side-effect free.
+- Date strings are parsed and emitted as `YYYY-MM-DD` via a local `parseDay`/`dayKey` pair instead of using a date library.
+- User-facing numbers use Indonesian locale formatting through shared helpers (`fmt`, `fmtDus`, `fmtPct`) rather than ad-hoc string conversion.
+- Styling is done inline with Tailwind class strings composed via template literals, with semantic color tokens (`#00A8E8`, `#EF4444`, `#1E3A5F`) reused across components.
+- Validation errors surface through a local `error` state rendered beneath the input/button, with async operations wrapped in try/catch/finally to reset saving state.

@@ -1,0 +1,1 @@
+TypeScript + Express Router; Prisma ORM with generated client types (`PrismaTransactionClient`, `Prisma.sql`, `Prisma.join`) for raw SQL in `getFinishgoodCounts`; Zod-like manual validation instead of a schema library.

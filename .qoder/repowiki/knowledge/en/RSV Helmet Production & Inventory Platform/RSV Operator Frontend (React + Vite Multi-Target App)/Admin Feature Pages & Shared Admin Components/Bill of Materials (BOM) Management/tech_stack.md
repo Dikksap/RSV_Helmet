@@ -1,0 +1,1 @@
+React + TypeScript with Tailwind CSS utility classes; FontAwesome icons; native HTML5 drag-and-drop API (no DnD library); `react-router-dom` for navigation; data layer via `src/api/{bom,item,products,subassembly}` modules.

@@ -1,0 +1,1 @@
+Express Router + TypeScript controllers backed by Prisma Client against a `productionBatch` table; error mapping uses Prisma-specific codes P2002 (unique constraint), P2025 (not found), and E409 (conflict).

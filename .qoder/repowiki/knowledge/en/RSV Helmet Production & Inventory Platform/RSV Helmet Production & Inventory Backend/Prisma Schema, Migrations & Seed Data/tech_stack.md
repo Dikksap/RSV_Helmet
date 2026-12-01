@@ -1,0 +1,1 @@
+Prisma ORM with MySQL provider and `@prisma/adapter-mariadb` for direct seeding; `prisma-erd-generator` produces the ERD diagram; bcryptjs used inside seeds to hash default user passwords.

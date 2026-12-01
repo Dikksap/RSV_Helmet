@@ -1,0 +1,10 @@
+schema_version: 1
+module_path: backend/division_employee_domain
+title: Divisi (Division) CRUD API
+scope:
+    - backend/src/controller/divisi/
+    - backend/src/model/divisi/
+    - backend/src/routes/divisi.ts
+source_files: []
+depends_on: []
+related_to: []

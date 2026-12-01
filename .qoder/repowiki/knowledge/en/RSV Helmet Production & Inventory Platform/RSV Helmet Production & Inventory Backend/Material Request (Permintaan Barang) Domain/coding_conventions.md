@@ -1,0 +1,5 @@
+- Request parsing returns a discriminated union `{ ok: T } | { error: string }` so callers branch on `"error" in result` rather than throwing.
+- Domain errors are custom classes extending `Error` with a static `code` property (e.g. `PermintaanTerkunciError`, `DivisiApprovalError`), allowing controllers to map them to specific HTTP status codes.
+- Mutating model functions wrap their work in `prisma.$transaction` and begin with `tx.$queryRaw\`SELECT id FROM PermintaanBarang WHERE id = ${id} FOR UPDATE\`` to serialize concurrent updates.
+- Controller catch blocks dispatch on `error instanceof SomeDomainError` to return 409/422/403 responses with the error's `message` and optional `kode`/`items` payload.
+- Allowed enum values are declared as `as const` arrays at the top of the controller and fed into a shared `parseEnum` helper instead of ad-hoc string checks.

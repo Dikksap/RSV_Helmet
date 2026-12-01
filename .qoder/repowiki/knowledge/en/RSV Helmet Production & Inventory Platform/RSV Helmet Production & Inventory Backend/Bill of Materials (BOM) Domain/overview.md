@@ -1,0 +1,1 @@
+Express route, controller, and Prisma-backed domain layer for managing product/subassembly bill-of-materials versions, nested item trees, and theoretical material explosions.

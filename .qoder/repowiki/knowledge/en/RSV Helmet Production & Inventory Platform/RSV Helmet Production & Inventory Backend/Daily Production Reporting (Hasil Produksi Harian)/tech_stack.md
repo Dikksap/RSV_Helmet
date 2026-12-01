@@ -1,0 +1,1 @@
+TypeScript + Express; Prisma ORM with raw SQL `FOR UPDATE` locking; business dates use the shared `tanggalBisnis` / `awalHariBisnis` helpers rather than calendar dates.

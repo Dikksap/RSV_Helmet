@@ -1,0 +1,1 @@
+TypeScript + Express router; Prisma client with `$transaction` for atomic writes against `Barang` and `RiwayatMutasiGudang` tables; custom `MutasiError` carrying HTTP status codes instead of throwing generic errors.

@@ -1,0 +1,1 @@
+Cross-cutting infrastructure for the Express backend: database, Redis, Firebase, JWT auth, image storage, Mekari integration, and role-based middleware.

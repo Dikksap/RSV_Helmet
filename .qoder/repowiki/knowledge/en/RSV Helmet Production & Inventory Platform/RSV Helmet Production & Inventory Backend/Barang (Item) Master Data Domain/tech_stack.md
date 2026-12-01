@@ -1,0 +1,1 @@
+TypeScript + Express Router; Prisma ORM with raw SQL (`$queryRaw`, `$executeRaw`, `FOR UPDATE`) used for row-level locking and counter allocation; WebSocket broadcasting via `../../websocket/socket.js` for real-time mutation notifications.

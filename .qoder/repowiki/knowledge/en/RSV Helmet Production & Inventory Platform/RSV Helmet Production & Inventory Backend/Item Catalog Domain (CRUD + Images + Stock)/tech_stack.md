@@ -1,0 +1,1 @@
+Express Router + TypeScript controllers; Prisma ORM for database access against a PostgreSQL-backed schema (Prisma error codes P2002/P2003/P2025 mapped to HTTP responses); image files stored via `lib/imageStorage.js` (webp output, optimized save).

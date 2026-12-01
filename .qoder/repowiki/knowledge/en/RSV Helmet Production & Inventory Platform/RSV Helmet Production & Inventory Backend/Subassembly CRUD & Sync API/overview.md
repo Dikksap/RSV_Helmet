@@ -1,0 +1,1 @@
+Express route, controller, and Prisma model layer for managing subassemblies — listing, creating, updating, deleting, and syncing from SM items.

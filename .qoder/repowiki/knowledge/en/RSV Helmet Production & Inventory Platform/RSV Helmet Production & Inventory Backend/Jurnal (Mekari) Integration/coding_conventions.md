@@ -1,0 +1,2 @@
+- External API failures are surfaced as `Error` objects augmented with a `code` string property (e.g. `MEKARI_NO_CRED`, `MEKARI_UPSTREAM`) so callers can switch on error semantics rather than inspecting messages.
+- Environment-driven feature gating: integration readiness is checked via a dedicated `mekariConfigured()` predicate that inspects `MEKARI_CLIENT_ID` and `MEKARI_CLIENT_SECRET` before invoking the upstream client.

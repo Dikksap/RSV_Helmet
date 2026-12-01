@@ -1,0 +1,1 @@
+Development mode loads the Vite dev server at `http://localhost:5173` unless overridden by the `ELECTRON_START_URL` environment variable; production mode expects a built frontend at `../dist/app/index.html`. Auto-update checks are gated behind `app.isPackaged` and run once after a 3-second delay post-launch.

@@ -1,0 +1,5 @@
+- Each role's navigation menu is declared as typed `NavItem[]` / `NavGroup[]` constants (with `to`, `label`, `icon`, optional `end`/`description`) and composed into a `groups` array passed to `RoleLayout`.
+- Role-specific layouts are kept as one-line wrappers around `RoleLayout`, differing only in `role`, `brand`, `subtitle`, `titleFallback`, `main`, and `groups` props.
+- Sidebar collapse state and per-group expand/collapse state are persisted in `localStorage` using role-scoped keys (`rsv_${role}_sidebar_collapsed`, `rsv_${role}_sidebar_groups`) read/written through helper functions.
+- User/session updates across the app are broadcast via custom DOM events (`rsv:auth-updated`, `rsv:avatar-updated`) rather than React context, with listeners attached in `RoleLayout`'s effect.
+- Navigation matching logic is centralized in `shell/nav-utils.ts` (`matchesNav`, `findActiveGroup`, `findActiveItem`, `findLooseMatch`, `buildPaletteEntries`) instead of being duplicated inside components.

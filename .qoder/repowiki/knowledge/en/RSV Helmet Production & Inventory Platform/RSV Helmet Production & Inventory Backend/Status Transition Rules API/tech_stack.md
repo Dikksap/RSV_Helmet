@@ -1,0 +1,1 @@
+Express Router with TypeScript, Prisma ORM (`statusTransition` / `statusBarang` models), and shared `authenticate`/`adminOnly` auth middleware.

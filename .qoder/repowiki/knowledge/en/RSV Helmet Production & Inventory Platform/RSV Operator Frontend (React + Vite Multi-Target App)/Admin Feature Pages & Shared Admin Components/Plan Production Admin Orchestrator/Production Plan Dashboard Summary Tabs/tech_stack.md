@@ -1,0 +1,1 @@
+React functional components with hooks; Chart.js v4 registered via `chart.js` plus `react-chartjs-2` wrappers (`Bar`, `Doughnut`, `Line`); Tailwind CSS for styling; CSV export via `Blob` + `URL.createObjectURL`.

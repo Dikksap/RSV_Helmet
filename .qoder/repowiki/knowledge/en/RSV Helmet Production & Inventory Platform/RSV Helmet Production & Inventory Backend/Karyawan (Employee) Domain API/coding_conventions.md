@@ -1,0 +1,4 @@
+- Handlers wrap each async operation in try/catch and return a uniform `{ message, error? }` JSON body with status codes 400/404/500 instead of throwing.
+- Prisma-specific error codes are inspected on the caught error object (`error.code === 'P2003'`, `'P2025'`) and mapped to localized 4xx messages before falling through to a generic 500 response.
+- Numeric path parameters are validated with `Number.isInteger(id) && id > 0` before being passed to the model layer.
+- Request body parsing is centralized in a local `parseBody` helper returning either a typed payload or `{ error: string }`, checked via an `in` discriminator before calling the model.

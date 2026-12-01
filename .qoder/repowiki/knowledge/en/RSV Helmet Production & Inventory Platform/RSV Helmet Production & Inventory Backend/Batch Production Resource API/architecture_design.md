@@ -1,0 +1,5 @@
+Three-layer split following a standard Express pattern:
+- `routes/batch.ts` mounts an Express Router under `/api/batches`, applies the global `authenticate` middleware to every route and the `adminOnly` guard on POST/PUT/DELETE.
+- `controller/batch/batch.ts` contains request handlers that validate path params (positive integer id) and parse request bodies via dedicated `parseCreateBody` / `parseUpdateBody` helpers, then delegate to the model layer and translate Prisma error codes (`P2002`, `P2025`, `E409`) into HTTP 409/404 responses.
+- `model/batch/batch.ts` is a thin Prisma client wrapper over `productionBatch`, handling auto-incremented `nomorBatch` generation, default `kapasitas=5000`, and enforcing delete-only-if-empty business rules by throwing typed errors before deletion.
+Dependency direction is strictly routes → controller → model; the model depends only on `lib/prisma.js` and has no knowledge of Express.

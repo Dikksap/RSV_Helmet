@@ -1,0 +1,1 @@
+Express + TypeScript; Prisma with `@prisma/adapter-mariadb` against MariaDB; `ioredis` for caching and JWT revocation; `firebase-admin` for ID-token verification; `jsonwebtoken` for signing/verifying JWTs; `multer` + `sharp` for image upload/optimization; native `crypto` for HMAC (Mekari) and SHA-256 token hashing.

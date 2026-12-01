@@ -1,0 +1,1 @@
+TypeScript scripts running against the project's Prisma client; they depend on the app's domain modules (`hasilProduksiHarian`, `wipTransfer`, `barang.status`, `reports`) instead of REST endpoints.

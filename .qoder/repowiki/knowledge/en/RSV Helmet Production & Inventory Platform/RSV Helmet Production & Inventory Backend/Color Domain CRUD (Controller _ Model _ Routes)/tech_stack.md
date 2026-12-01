@@ -1,0 +1,1 @@
+Express Router + TypeScript controllers backed by Prisma Client against a `color` table whose primary key is `id` and unique field is `nama`.

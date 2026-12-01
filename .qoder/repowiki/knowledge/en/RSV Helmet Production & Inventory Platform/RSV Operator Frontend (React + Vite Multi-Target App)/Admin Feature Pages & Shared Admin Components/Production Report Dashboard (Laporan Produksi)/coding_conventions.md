@@ -1,0 +1,5 @@
+- Filter state is held as a single `LaporanFiltersState` object in the content component and mutated through an `onChange(patch)` callback rather than per-field setters.
+- User-facing numbers and dates are formatted through the shared helpers `formatQty`, `formatDateTime`, and `formatDate` in `types.ts` using `id-ID` locale.
+- Tab definitions are declared once as a `TABS` const array of `{ id, label, icon }` and rendered via `.map`, keeping the nav and conditional rendering in sync.
+- Master data is loaded in a single `useEffect` with a `let active = true` guard and a cleanup function that sets `active = false` to avoid stale state after unmount.
+- Warning banners map warning codes to Tailwind tone classes via a `Record<string, string>` lookup table with a fallback style.

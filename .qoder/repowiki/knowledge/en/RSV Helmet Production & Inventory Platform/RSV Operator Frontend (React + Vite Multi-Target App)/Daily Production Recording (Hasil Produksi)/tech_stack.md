@@ -1,0 +1,1 @@
+React + TypeScript with Tailwind CSS styling, FontAwesome icons, react-router navigation. Idempotent POSTs use UUID-based keys derived from a JSON signature of the normalized form rows.

@@ -1,0 +1,1 @@
+Top-level admin route pages that compose feature-scoped UI components (BOM, item catalog, requests, production plan/consumption/realization/routing/reporting, variants) into the admin workspace.

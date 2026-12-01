@@ -1,0 +1,7 @@
+Two page components compose the feature:
+- `pages/admin/BOM.tsx` is a thin route wrapper that renders `<BomBuilder />`, the interactive BOM composer.
+- `pages/admin/DaftarBOM.tsx` is the BOM registry: it fetches all BOMs via `getBoms()`, applies search + output-type + active filters, and renders an expandable table whose detail rows recursively render `ComponentTree`/`ComponentRow` to display nested `BomItem.children`.
+
+The composer (`components/admin/BOM/BomBuilder.tsx`) owns a local `Draft` state persisted to `localStorage` under key `rsv-bom-builder-v1`. It loads master data in parallel from `api/item`, `api/products`, and `api/subassembly`, then lets users build a `BomNode[]` tree through drag-and-drop (native HTML5 DnD). Tree mutations go through a `patch(fn)` helper that deep-clones the draft before applying changes. Pure tree algorithms live in `bomTree.ts`: `BomNode` / `FlatRow` types, `nid`, `unitCost`, `sumTree`, `flatten`, `cloneNodes`, `findNode`, `replaceNodeItem`, `normalizeNodes`.
+
+Persistence has two layers: drafts survive browser restarts via localStorage; final BOMs are committed through `createBom`/`updateBom`/`deleteBom` and subassemblies through `createSubassembly`/`updateSubassembly`, with recursive subassembly creation during save. Blueprints combine locally-saved drafts with database BOMs into a unified `BlueprintEntry[]` list supporting load, insert, and bulk delete.

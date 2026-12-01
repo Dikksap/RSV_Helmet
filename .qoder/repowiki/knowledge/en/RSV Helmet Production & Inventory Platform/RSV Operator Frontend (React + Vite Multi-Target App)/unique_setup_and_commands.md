@@ -1,0 +1,1 @@
+`npm run dev` starts the Vite dev server; `npm run dev:host` exposes it on the network (used by Electron dev); `npm run build` builds the SPA; `npm run build:electron` builds with the `electron` Vite mode; `npm run electron` / `npm run electron-dev` launch the Electron shell; `npm run android:*` scripts build+sync+build the Capacitor Android app; `npm test` runs Vitest.

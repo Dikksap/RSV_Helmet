@@ -1,0 +1,1 @@
+Bootstraps the Node.js HTTP server, wires the Express application with all route modules, and provides a Redis-backed WebSocket broadcast layer for real-time product/barang events.

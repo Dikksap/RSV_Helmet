@@ -1,0 +1,1 @@
+Express Router + TypeScript controllers over Prisma Client against a PostgreSQL-backed `divisi` table (error codes P2002/P2025 indicate Prisma).

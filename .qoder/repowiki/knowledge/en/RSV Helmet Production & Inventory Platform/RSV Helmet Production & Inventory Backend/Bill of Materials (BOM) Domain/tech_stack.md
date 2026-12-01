@@ -1,0 +1,1 @@
+TypeScript + Express for routing/handlers; Prisma client (`prisma.bom`, `prisma.bomItem`, `prisma.hasilProduksiHarian`) for persistence; transactional writes via `prisma.$transaction` with a `PrismaTransactionClient` parameter passed to resolver functions.

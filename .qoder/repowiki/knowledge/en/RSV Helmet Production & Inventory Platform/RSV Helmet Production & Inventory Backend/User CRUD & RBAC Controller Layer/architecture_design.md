@@ -1,0 +1,6 @@
+Three-layer split inside this scope:
+- `routes/user.ts` declares Express routes under `/api/users`, applies `authenticate` + `adminOnly` middleware globally via `router.use`, then wires each HTTP verb to a controller handler.
+- `controller/user/user.ts` is the request boundary: it parses/validates params and body (e.g. `parseId`, `parseDivisiId`, `normalizeRole`), delegates to model functions, and translates errors into JSON responses with appropriate status codes.
+- `model/user/user.ts` owns persistence via Prisma (`../../lib/prisma.js`) and business invariants: password hashing with `bcryptjs`, cross-table `divisiId` existence checks via `pruneDivisiAda`, and a custom `UserError` class carrying a `code` field so the controller can map domain errors (e.g. `DIVISI_TIDAK_DITEMUKAN`) to 400/404 responses.
+
+Dependency direction is strictly routes → controller → model; the controller additionally imports `getRoleKodes` from `model/role/role.js` to validate roles against the database rather than hardcoding allowed values. The model exposes both public-field queries (using a shared `publicFields` select) and internal helpers like `findUserByIdWithPassword` that bypass the public projection.

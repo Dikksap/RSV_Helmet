@@ -1,0 +1,1 @@
+Requires env vars `TELEGRAM_BOT_TOKEN`, `API_URL`, and `OPENROUTER_API_KEY` (each guarded with an explicit throw on missing). Run with `npm run dev` which invokes `tsx watch src/bot.ts`. The `.env` file at repo root supplies these values.

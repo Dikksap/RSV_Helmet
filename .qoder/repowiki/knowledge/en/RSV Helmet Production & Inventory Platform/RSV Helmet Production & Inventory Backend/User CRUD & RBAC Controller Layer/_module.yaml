@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: backend/user_rbac_domain
+title: User CRUD & RBAC Controller Layer
+scope:
+    - backend/src/controller/user/
+    - backend/src/model/user/
+    - backend/src/routes/user.ts
+source_files: []
+depends_on: []
+related_to:
+    - path: frontend/shared_api

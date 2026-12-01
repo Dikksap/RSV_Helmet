@@ -1,0 +1,9 @@
+schema_version: 1
+module_path: frontend/admin_features/request_approval
+title: Admin Request Approval & Item Summary
+scope:
+    - frontend/src/pages/admin/DaftarPermintaan.tsx
+    - frontend/src/components/admin/DaftarPermintaan/
+source_files: []
+depends_on: []
+related_to: []

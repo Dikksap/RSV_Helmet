@@ -1,0 +1,5 @@
+- Business rules are extracted into pure functions in dedicated `.ts` files (`approval.ts`, `ringkasan.ts`) and imported by React components rather than implemented inline.
+- User-facing error text is normalized through `pesanKesalahanPermintaan(e)` before being shown in alerts or notices.
+- Reusable visual tokens like the focus ring class are declared as top-level constants (e.g. `FOCUS`) and reused across buttons instead of duplicating Tailwind classes.
+- Approval eligibility is computed via the shared `ApprovalActor` shape and the `bolehApprove` / `masalahApprove` helpers, keeping role checks consistent between the list view and the approval modal.
+- Date formatting helpers (`formatTanggal`, `formatTanggalVendor`, `formatTanggalLengkap`) centralize locale-aware rendering and guard against invalid ISO strings with `Number.isNaN(d.getTime())`.

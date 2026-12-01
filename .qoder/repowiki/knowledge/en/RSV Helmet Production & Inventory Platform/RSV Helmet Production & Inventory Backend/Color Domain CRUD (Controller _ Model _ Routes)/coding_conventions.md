@@ -1,0 +1,4 @@
+- Each HTTP verb gets its own exported handler function in the controller, named `<verb><Entity>Handler` (e.g. `createColorHandler`, `updateColorHandler`).
+- Route handlers wrap their body in try/catch and return JSON with Indonesian `message` strings, mapping Prisma error codes (`P2002`, `P2025`, `P2003`) to specific 4xx status codes before falling back to 500.
+- Numeric path parameters are validated via `Number.isInteger(id) && id > 0` before being passed to the model, returning 400 with a localized message on failure.
+- The model layer exposes one async function per CRUD operation that directly returns the Prisma call result without additional transformation.

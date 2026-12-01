@@ -1,0 +1,9 @@
+schema_version: 1
+module_path: frontend/admin_features/material_consumption
+title: Material Consumption (Pemakaian Material) Admin Feature
+scope:
+    - frontend/src/pages/admin/PemakaianMaterial.tsx
+    - frontend/src/components/admin/PemakaianMaterial/
+source_files: []
+depends_on: []
+related_to: []

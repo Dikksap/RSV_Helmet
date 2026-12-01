@@ -1,0 +1,1 @@
+React + TypeScript with `@xyflow/react` for the flow canvas (custom `routingStage` node type), Tailwind CSS for styling, and `@fortawesome/react-fontawesome` for icons.

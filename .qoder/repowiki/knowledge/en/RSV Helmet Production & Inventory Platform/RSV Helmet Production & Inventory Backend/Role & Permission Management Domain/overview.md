@@ -1,0 +1,1 @@
+Express route, controller, and Prisma data layer for managing roles, their permission grants, and per-role barang status visibility matrices.

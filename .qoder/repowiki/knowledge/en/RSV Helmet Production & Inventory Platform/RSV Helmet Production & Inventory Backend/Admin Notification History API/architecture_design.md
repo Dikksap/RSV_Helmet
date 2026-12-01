@@ -1,0 +1,5 @@
+Three-layer split within the module:
+- `routes/notifications.ts` defines an Express Router with `authenticate` applied globally and `adminOnly` on the DELETE, mounting GET `/` (list) and DELETE `/` (clear).
+- `controller/notification/notification.ts` holds thin request/response handlers that delegate to the persistence layer.
+- `lib/notificationCache.ts` is the only dependency of the controller; it persists notifications in Redis using a ZSET (`notif:list`) scored by timestamp so per-item TTL works independently, plus a `notif:seq` counter for stable IDs. It exposes `pushNotif`, `listNotifs`, and `clearNotifs` with fail-open error handling so Redis outages do not break the HTTP or WebSocket paths.
+Dependency direction is strictly routes → controller → cache; no cross-imports back into routes or controller from the cache.

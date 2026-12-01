@@ -1,0 +1,5 @@
+- IPC channels are exposed to the renderer exclusively through typed wrappers in `preload.cjs` rather than direct `ipcRenderer` calls from the renderer.
+- Native-side IPC handlers use `ipcMain.handle` (async) returning structured `{ status, message }` objects instead of emitting separate response channels.
+- Auto-update event callbacks in `main.cjs` forward payloads to the renderer via `mainWindow.webContents.send` using kebab-case channel names matching the preload subscription names.
+- Optional BrowserWindow accessors guard against null/destroyed windows before invoking window methods (e.g., `if (!window || window.isDestroyed()) return []`).
+- Temporary helper windows (print jobs) are created with `show: false`, `nodeIntegration: false`, `contextIsolation: true`, and destroyed in a `finally` block.

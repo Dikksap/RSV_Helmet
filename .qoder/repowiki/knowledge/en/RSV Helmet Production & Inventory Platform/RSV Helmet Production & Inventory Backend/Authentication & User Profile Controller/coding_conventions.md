@@ -1,0 +1,4 @@
+- Handlers validate every incoming field at the top of the function and return `{ message }` JSON with HTTP 400/401/403 before any DB call.
+- Successful login flows funnel through the local `sendLoginSuccess` helper so email/password and Google login produce an identical response shape (token + normalized user object).
+- Sensitive state (role, permissions) is re-read from the database on each request via `authorize` rather than trusted from the JWT payload, so stale roles take effect immediately after logout.
+- Error handling in handlers catches domain-specific codes (e.g. Prisma P2002/P2025, `InvalidImageError`, `FirebaseConfigError`, `FirebaseTokenError`) and maps them to explicit status codes instead of bubbling exceptions.

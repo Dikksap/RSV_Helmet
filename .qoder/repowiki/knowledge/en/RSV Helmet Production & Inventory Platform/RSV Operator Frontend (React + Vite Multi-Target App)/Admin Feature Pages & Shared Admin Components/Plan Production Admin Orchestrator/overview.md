@@ -1,0 +1,1 @@
+Top-level admin page that owns production order state, URL routing, and data fetching, wiring the Master/Capacity/Schedule/Summary/Dashboard/MaterialRequirements child tabs into a single plan-production workspace.

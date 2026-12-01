@@ -1,0 +1,6 @@
+- HTTP handlers validate inputs with small local validators (`validId`, `validItem`, `validCapacity`, `validDay`) and return early with `{ message }` JSON on 400 errors before calling the model layer.
+- Database errors are mapped to HTTP status codes by inspecting `error.code` — Prisma codes `P2002`/`P2003`/`P2025` map to 409/404/404, and custom code `E409` is used for business-rule violations like over-allocation.
+- Date values are normalized through `startOfDay` / `endOfDay` / `dayKey` helpers so stored `tanggal` columns represent local midnight, avoiding timezone drift between write and read paths.
+- Domain constants that act as enum keys (`DEFAULT_CAPACITY_STAGES`, `REALISASI_STAGES`, `SCHEDULE_STAGES`) are declared as `as const` tuples and re-exported so both controller and model share one source of truth.
+- Multi-row mutations go through `prisma.$transaction(async (tx) => ...)` using the typed `PrismaTransactionClient`, performing delete-many followed by createMany/upsert within the same transaction.
+- The scheduling engine lives in a separate file with no Prisma/DB imports and exposes only pure functions (`buildSchedule`, `defaultAnchors`, `endOfPeriode`) operating on plain interfaces (`ScheduleItem`, `ScheduleCapacity`, `ScheduleRow`).

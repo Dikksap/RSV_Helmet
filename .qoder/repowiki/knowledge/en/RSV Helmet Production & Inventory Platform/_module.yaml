@@ -1,0 +1,18 @@
+schema_version: 1
+module_path: ""
+title: RSV Helmet Production & Inventory Platform
+scope:
+    - README.txt
+    - opencode.json
+    - docker-compose.prod.yml
+    - .gitignore
+    - Catatan Produksi Harian.html
+    - Penyusun Bill of Materials.html
+    - template_permintaan.html
+    - item-20261017-semua-tanggal.csv
+    - tambah_barang.py
+    - todolist-seed-item.md
+    - todolist.md
+source_files: []
+depends_on: []
+related_to: []

@@ -1,0 +1,1 @@
+Node.js built-in `crypto.createHmac('sha256', ...)` for HMAC-SHA256 signing of Mekari's API requests; native `fetch` for outbound HTTP.

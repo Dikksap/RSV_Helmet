@@ -1,0 +1,5 @@
+- HTTP parameter parsing uses small local helpers (`positiveInt`, `textOrNull`) instead of ad-hoc checks, returning null on invalid values so callers can distinguish missing from malformed.
+- Domain errors are thrown as typed subclasses of `Error` (`HasilProduksiError`, `WipKurangError`, etc.) carrying a stable string `code`; controllers map these to HTTP status codes in a single `respondError` dispatcher.
+- Idempotent mutations accept an optional `idempotencyKey` field and detect duplicate submissions by checking both the unique constraint and semantic equality of the document via `signatureOf` + `assertSameDocument`.
+- Concurrent writes are serialized by acquiring explicit row locks (Prisma `$queryRaw ... FOR UPDATE` on `ProductionWorkOrder`, `lockItem`, `lockWipRows`) before mutating related tables.
+- Optional numeric fields follow the pattern `field === undefined || field === null ? undefined : positiveInt(field) ?? undefined` so they are omitted from spread objects rather than passed as null.

@@ -1,0 +1,4 @@
+- Request validation is centralized in small local helper functions (`parseId`, `parsePositiveId`, `parseCreateBody`) that return either a `{ value }` / parsed object or an `{ error }` message, keeping handler bodies free of inline type checks.
+- Prisma errors are caught by their numeric `code` property and mapped to specific HTTP status codes (e.g. `P2002` → 409 conflict, `P2003` → 400 bad request, `P2025` → 404 not found) rather than generic 500 responses.
+- Mutating endpoints are guarded by the middleware chain `authorize` followed by `requirePermission("BOM_KELOLA")`, while read-only endpoints only require `authenticate`.
+- The `listSubassemblies` model function calls `ensureSubassembliesFromSMItems()` before querying, so the SM-item sync is transparently triggered on every list operation.

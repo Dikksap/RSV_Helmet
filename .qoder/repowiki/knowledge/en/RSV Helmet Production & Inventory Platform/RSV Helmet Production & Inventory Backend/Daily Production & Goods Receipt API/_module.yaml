@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: backend/daily_production_metrics
+title: Daily Production & Goods Receipt API
+scope:
+    - backend/src/controller/produksiHarian/
+    - backend/src/model/produksiHarian/
+    - backend/src/routes/produksi-harian.ts
+source_files: []
+depends_on: []
+related_to:
+    - path: frontend/shared_api

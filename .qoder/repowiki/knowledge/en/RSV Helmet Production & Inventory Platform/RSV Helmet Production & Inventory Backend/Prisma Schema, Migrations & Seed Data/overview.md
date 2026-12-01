@@ -1,0 +1,1 @@
+Defines the MySQL schema for the RSV Helmet production/inventory system via Prisma, with versioned migrations and seed scripts that bootstrap RBAC roles, items, variants, and production flow data.

@@ -1,0 +1,1 @@
+React functional components with hooks (`useState`, `useCallback`, `useMemo`, `useEffect`); Tailwind CSS for styling; FontAwesome (`@fortawesome/react-fontawesome` + `free-solid-icons`) for icons; CSV export via shared `lib/csv.downloadCsv`.

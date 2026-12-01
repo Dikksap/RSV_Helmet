@@ -1,0 +1,4 @@
+- Each admin feature is split into a thin `pages/admin/<Feature>.tsx` route shell plus a `components/admin/<Feature>/` folder containing the actual UI components and pure-logic helpers.
+- Pure business logic (tree building, approval rules, capacity math, WIP calculations, validation) is extracted into colocated `.ts` modules separate from React components.
+- Unit tests mirror the source file names inside the same feature folder (e.g. `bomTree.test.ts`, `approval.test.ts`, `wip.test.ts`).
+- Generic master-data CRUD pages share the `Modal` component and `inputCls`/`labelCls` style tokens from `components/admin/VariantProduk` rather than defining their own.

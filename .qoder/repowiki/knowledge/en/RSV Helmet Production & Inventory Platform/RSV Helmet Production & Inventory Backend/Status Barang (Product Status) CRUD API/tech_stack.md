@@ -1,0 +1,1 @@
+Express Router + TypeScript, Prisma ORM against a `statusBarang` table, with Prisma-specific error codes (`P2002`, `P2025`, `P2003`) surfaced as HTTP responses.

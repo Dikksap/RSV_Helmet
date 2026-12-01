@@ -1,0 +1,1 @@
+React + TypeScript with Tailwind CSS; routing via `react-router-dom`; QR rendering via `qrcode.react`; barcode via `jsbarcode` (CODE128); print orchestration via `react-to-print` plus an Electron IPC path (`printHangtagSilently`, `fetchPrinters`) in `../../lib/print`.

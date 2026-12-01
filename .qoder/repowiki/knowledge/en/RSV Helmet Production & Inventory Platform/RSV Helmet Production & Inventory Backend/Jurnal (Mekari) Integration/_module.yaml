@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: backend/integrations_domain
+title: Jurnal (Mekari) Integration
+scope:
+    - backend/src/controller/integrasi-jurnal/
+    - backend/src/routes/integrasi-jurnal.ts
+    - backend/src/lib/mekari.ts
+source_files: []
+depends_on: []
+related_to:
+    - path: frontend/shared_api
