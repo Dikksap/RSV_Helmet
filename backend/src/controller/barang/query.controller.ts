@@ -8,180 +8,31 @@ import {
   getRiwayatByBarangId,
   getStatusSummary,
   listBarang,
-  searchBarangByKode,
 } from "../../model/barang/barang.js";
 import type { StatusBarang } from "../../model/barang/barang.js";
 import { getValidStatusList, isValidStatus, barangScope, isStatusInView, statusDeniedMessage } from "./helpers.js";
+import { parseBarangListQuery, MAX_LIST_LIMIT, toStartOfDay, toEndOfDay } from "./listQuery.js";
 
-function toStartOfDay(d: Date): Date {
-  const c = new Date(d);
-  c.setUTCHours(0, 0, 0, 0);
-  return c;
-}
-
-function toEndOfDay(d: Date): Date {
-  const c = new Date(d);
-  c.setUTCHours(23, 59, 59, 999);
-  return c;
-}
-
+export { toStartOfDay, toEndOfDay };
 export function parseTanggalAwal(value: string): Date | null {
   const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return null;
-  return toStartOfDay(d);
+  return Number.isNaN(d.getTime()) ? null : toStartOfDay(d);
 }
-
 export function parseTanggalAkhir(value: string): Date | null {
   const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return null;
-  return toEndOfDay(d);
-}
-
-function parsePernahRetur(value: unknown): boolean | undefined {
-  if (value === true) return true;
-  if (typeof value === "string") {
-    const v = value.trim().toLowerCase();
-    if (v === "true" || v === "1") return true;
-  }
-  return undefined;
+  return Number.isNaN(d.getTime()) ? null : toEndOfDay(d);
 }
 
 export async function listBarangHandler(req: Request, res: Response) {
   try {
-    const page = Math.max(1, Number(req.query.page) || 1);
-    // limit=all (atau 0) = tanpa paginasi, ambil semua barang.
-    const noLimit = req.query.limit === "all" || req.query.limit === "0";
-    const limit = noLimit ? 0 : Math.min(100, Math.max(1, Number(req.query.limit) || 20));
-    const { variantId, batchId, groupId, tanpaDus, gudangId, tanpaGudang, status, tanggalAwal, tanggalAkhir, tanggal, pernahRetur, styleId, colorId, sizeId } = req.query;
-    const scope = barangScope(req);
-
-    if (status && !(await isValidStatus(status))) {
-      return res.status(400).json({
-        message: `Parameter 'status' tidak valid. Status aktif: ${await getValidStatusList()}`,
-      });
-    }
-
-    if (status && !isStatusInView(scope, status)) {
-      return res.status(403).json({ message: statusDeniedMessage(String(status)) });
-    }
-
-    let vid: number | undefined;
-    if (variantId !== undefined) {
-      vid = Number(variantId);
-      if (Number.isNaN(vid)) {
-        return res.status(400).json({ message: "Parameter 'variantId' harus angka" });
-      }
-    }
-
-    let bid: number | undefined;
-    if (batchId !== undefined) {
-      bid = Number(batchId);
-      if (Number.isNaN(bid)) {
-        return res.status(400).json({ message: "Parameter 'batchId' harus angka" });
-      }
-    }
-
-    let gid: number | undefined;
-    if (groupId !== undefined) {
-      gid = Number(groupId);
-      if (Number.isNaN(gid)) {
-        return res.status(400).json({ message: "Parameter 'groupId' harus angka" });
-      }
-    }
-
-    let gudid: number | undefined;
-    if (gudangId !== undefined) {
-      gudid = Number(gudangId);
-      if (Number.isNaN(gudid)) {
-        return res.status(400).json({ message: "Parameter 'gudangId' harus angka" });
-      }
-    }
-
-    let sid: number | undefined;
-    if (styleId !== undefined && styleId !== "") {
-      sid = Number(styleId);
-      if (Number.isNaN(sid)) {
-        return res.status(400).json({ message: "Parameter 'styleId' harus angka" });
-      }
-    }
-
-    let cid: number | undefined;
-    if (colorId !== undefined && colorId !== "") {
-      cid = Number(colorId);
-      if (Number.isNaN(cid)) {
-        return res.status(400).json({ message: "Parameter 'colorId' harus angka" });
-      }
-    }
-
-    let zid: number | undefined;
-    if (sizeId !== undefined && sizeId !== "") {
-      zid = Number(sizeId);
-      if (Number.isNaN(zid)) {
-        return res.status(400).json({ message: "Parameter 'sizeId' harus angka" });
-      }
-    }
-
-    let tAwal: Date | undefined;
-    let tAkhir: Date | undefined;
-
-    // Shortcut: ?tanggal=YYYY-MM-DD  -> filter satu hari penuh
-    if (tanggal && !tanggalAwal && !tanggalAkhir) {
-      const parsed = parseTanggalAwal(tanggal as string);
-      if (!parsed) {
-        return res.status(400).json({
-          message: "Parameter 'tanggal' harus tanggal valid (YYYY-MM-DD)",
-        });
-      }
-      tAwal = toStartOfDay(parsed);
-      tAkhir = toEndOfDay(parsed);
-    } else {
-      if (tanggalAwal) {
-        const parsed = parseTanggalAwal(tanggalAwal as string);
-        if (!parsed) {
-          return res.status(400).json({
-            message: "Parameter 'tanggalAwal' harus tanggal valid (YYYY-MM-DD)",
-          });
-        }
-        tAwal = parsed;
-      }
-
-      if (tanggalAkhir) {
-        const parsed = parseTanggalAkhir(tanggalAkhir as string);
-        if (!parsed) {
-          return res.status(400).json({
-            message: "Parameter 'tanggalAkhir' harus tanggal valid (YYYY-MM-DD)",
-          });
-        }
-        tAkhir = parsed;
-      }
-    }
-
-    if (tAwal && tAkhir && tAwal.getTime() > tAkhir.getTime()) {
-      return res.status(400).json({
-        message: "Parameter 'tanggalAwal' tidak boleh lebih besar dari 'tanggalAkhir'",
-      });
-    }
-
+    const parsed = await parseBarangListQuery(req, { maxLimit: MAX_LIST_LIMIT, defaultLimit: 20 });
+    if (!parsed.ok) return res.status(parsed.status).json({ message: parsed.message });
     const result = await listBarang({
-      page,
-      limit,
-      variantId: vid,
-      batchId: bid,
-      groupId: gid,
-      tanpaDus: gid === undefined ? parsePernahRetur(tanpaDus) : undefined,
-      gudangId: gudid,
-      tanpaGudang: gudid === undefined ? parsePernahRetur(tanpaGudang) : undefined,
-      status: status as StatusBarang | undefined,
-      statusScope: scope,
-      tanggalAwal: tAwal,
-      tanggalAkhir: tAkhir,
-      pernahRetur: parsePernahRetur(pernahRetur),
-      styleId: sid,
-      colorId: cid,
-      sizeId: zid,
+      ...parsed.filter,
+      withGudangGroup: true,
+      withRetur: true,
     });
-
-    res.status(200).json(result);
+    res.status(200).json({ ...result, meta: { ...result.meta, capped: parsed.capped } });
   } catch (error) {
     res.status(500).json({ message: "Gagal mengambil data barang", error });
   }
@@ -475,15 +326,15 @@ export async function searchBarangHandler(req: Request, res: Response) {
     if (q.length > 100) {
       return res.status(400).json({ message: "Query parameter 'q' maksimal 100 karakter" });
     }
-
-    const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20));
-    const result = await searchBarangByKode({
+    const parsed = await parseBarangListQuery(req, { maxLimit: 50, defaultLimit: 20 });
+    if (!parsed.ok) return res.status(parsed.status).json({ message: parsed.message });
+    const result = await listBarang({
+      ...parsed.filter,
       q,
-      limit,
-      pernahRetur: parsePernahRetur(req.query.pernahRetur),
-      statusScope: barangScope(req),
+      limit: 50,
+      sort: "kode_asc",
     });
-    res.status(200).json(result);
+    res.status(200).json({ data: result.data, meta: { q, count: result.data.length } });
   } catch (error) {
     res.status(500).json({ message: "Gagal mencari barang", error });
   }

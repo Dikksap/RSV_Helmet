@@ -550,6 +550,9 @@ model Barang {
   @@index([finishGoodAt])
   @@index([status])
   @@index([tanggal, variantId, status])
+  @@index([createdAt])
+  @@index([status, createdAt])
+  @@index([variantId, createdAt])
 }
 
 model RiwayatBarang {
@@ -566,6 +569,7 @@ model RiwayatBarang {
   @@index([tanggal])
   @@index([status, tanggal])
   @@index([status], map: "RiwayatBarang_status_fkey")
+  @@index([barangId, status])
 }
 
 // =============================================

@@ -67,6 +67,12 @@ export const barangInclude = {
   },
 };
 
+export const barangListInclude = {
+  ...barangInclude,
+  group: { select: { id: true, nama: true } },
+  gudang: { select: { id: true, kode: true, name: true } },
+};
+
 export interface ReturInfo {
   pernahRetur: boolean;
   jumlahRetur: number;
@@ -76,6 +82,10 @@ export interface ReturInfo {
 export interface BarangListFilter {
   page: number;
   limit: number;
+  q?: string;
+  sort?: BarangSort;
+  withGudangGroup?: boolean;
+  withRetur?: boolean;
   variantId?: number;
   batchId?: number;
   groupId?: number;
@@ -92,47 +102,65 @@ export interface BarangListFilter {
   sizeId?: number;
 }
 
-export async function listBarang(filter: BarangListFilter) {
-  const {
-    page, limit, variantId, batchId, groupId, tanpaDus, gudangId, tanpaGudang,
-    status, statusScope, tanggalAwal, tanggalAkhir, pernahRetur,
-    styleId, colorId, sizeId,
-  } = filter;
+export type BarangSort = "terbaru" | "terlama" | "tanggal_desc" | "tanggal_asc" | "kode_asc" | "kode_desc";
 
+export const BARANG_SORTS: readonly BarangSort[] = [
+  "terbaru", "terlama", "tanggal_desc", "tanggal_asc", "kode_asc", "kode_desc",
+];
+
+export const BARANG_ORDER_BY: Record<BarangSort, Prisma.BarangOrderByWithRelationInput[]> = {
+  terbaru: [{ createdAt: "desc" }, { id: "desc" }],
+  terlama: [{ createdAt: "asc" }, { id: "asc" }],
+  tanggal_desc: [{ tanggal: "desc" }, { id: "desc" }],
+  tanggal_asc: [{ tanggal: "asc" }, { id: "asc" }],
+  kode_asc: [{ kodeBarang: "asc" }, { id: "asc" }],
+  kode_desc: [{ kodeBarang: "desc" }, { id: "desc" }],
+};
+
+export function buildBarangWhere(
+  f: Omit<BarangListFilter, "page" | "limit" | "withGudangGroup" | "withRetur">,
+): Prisma.BarangWhereInput {
   const where: Prisma.BarangWhereInput = {};
-
-  if (variantId !== undefined) where.variantId = variantId;
-  if (batchId !== undefined) where.batchId = batchId;
-  if (groupId !== undefined) where.groupId = groupId;
-  else if (tanpaDus) where.groupId = null;
-  if (gudangId !== undefined) where.gudangId = gudangId;
-  else if (tanpaGudang) where.gudangId = null;
-  const visibleStatus = statusScopeFilter(statusScope, status);
+  if (f.q) where.kodeBarang = { contains: f.q };
+  if (f.variantId !== undefined) where.variantId = f.variantId;
+  if (f.batchId !== undefined) where.batchId = f.batchId;
+  if (f.groupId !== undefined) where.groupId = f.groupId;
+  else if (f.tanpaDus) where.groupId = null;
+  if (f.gudangId !== undefined) where.gudangId = f.gudangId;
+  else if (f.tanpaGudang) where.gudangId = null;
+  const visibleStatus = statusScopeFilter(f.statusScope, f.status);
   if (visibleStatus !== undefined) where.status = visibleStatus;
-  if (tanggalAwal || tanggalAkhir) {
+  if (f.tanggalAwal || f.tanggalAkhir) {
     where.tanggal = {};
-    if (tanggalAwal) where.tanggal.gte = tanggalAwal;
-    if (tanggalAkhir) where.tanggal.lte = tanggalAkhir;
+    if (f.tanggalAwal) where.tanggal.gte = f.tanggalAwal;
+    if (f.tanggalAkhir) where.tanggal.lte = f.tanggalAkhir;
   }
-  if (pernahRetur) where.riwayat = { some: { status: "RETUR" } };
-  if (styleId !== undefined || colorId !== undefined || sizeId !== undefined) {
+  if (f.pernahRetur) where.riwayat = { some: { status: "RETUR" } };
+  if (f.styleId !== undefined || f.colorId !== undefined || f.sizeId !== undefined) {
     where.variant = {
-      ...(styleId !== undefined ? { styleId } : {}),
-      ...(colorId !== undefined ? { colorId } : {}),
-      ...(sizeId !== undefined ? { sizeId } : {}),
+      ...(f.styleId !== undefined ? { styleId: f.styleId } : {}),
+      ...(f.colorId !== undefined ? { colorId: f.colorId } : {}),
+      ...(f.sizeId !== undefined ? { sizeId: f.sizeId } : {}),
     };
   }
+  return where;
+}
 
-  const [total, data] = await prisma.$transaction([
+export async function listBarang(filter: BarangListFilter) {
+  const { page, limit, sort = "terbaru", withGudangGroup = false, withRetur = false } = filter;
+  const where = buildBarangWhere(filter);
+
+  const [total, dataResult] = await prisma.$transaction([
     prisma.barang.count({ where }),
     prisma.barang.findMany({
       where,
-      include: barangInclude,
-      orderBy: { createdAt: "desc" },
-      skip: (page - 1) * limit,
-      take: limit,
+      include: withGudangGroup ? barangListInclude : barangInclude,
+      orderBy: BARANG_ORDER_BY[sort],
+      ...(limit > 0 ? { skip: (page - 1) * limit, take: limit } : {}),
     }),
   ]);
+  let data = dataResult;
+  if (withRetur) data = await attachReturInfo(data);
 
   return {
     data,
@@ -140,7 +168,7 @@ export async function listBarang(filter: BarangListFilter) {
       page,
       limit,
       total,
-      totalPages: Math.max(1, Math.ceil(total / limit)),
+      totalPages: limit > 0 ? Math.max(1, Math.ceil(total / limit)) : 1,
     },
   };
 }
@@ -165,45 +193,37 @@ export async function getReturInfo(
   const info = new Map<number, ReturInfo>();
   if (barangIds.length === 0) return info;
 
-  const rows = await prisma.riwayatBarang.groupBy({
-    by: ["barangId"],
-    where: { barangId: { in: barangIds }, status: "RETUR" },
-    _count: { _all: true },
-    _max: { tanggal: true },
-  });
-  for (const row of rows) {
-    info.set(row.barangId, {
-      pernahRetur: true,
-      jumlahRetur: row._count._all,
-      tanggalReturTerakhir: row._max.tanggal?.toISOString() ?? null,
+  for (let offset = 0; offset < barangIds.length; offset += 1000) {
+    const chunk = barangIds.slice(offset, offset + 1000);
+    const rows = await prisma.riwayatBarang.groupBy({
+      by: ["barangId"],
+      where: { barangId: { in: chunk }, status: "RETUR" },
+      _count: { _all: true },
+      _max: { tanggal: true },
     });
+    for (const row of rows) {
+      info.set(row.barangId, {
+        pernahRetur: true,
+        jumlahRetur: row._count._all,
+        tanggalReturTerakhir: row._max.tanggal?.toISOString() ?? null,
+      });
+    }
   }
   return info;
 }
 
-export async function searchBarangByKode(opts: {
-  q: string;
-  limit: number;
-  pernahRetur?: boolean;
-  statusScope?: string[] | null;
-}): Promise<{
-  data: Awaited<ReturnType<typeof prisma.barang.findMany>>;
-  meta: { q: string; count: number };
-}> {
-  const kode = opts.q.trim();
-  const visibleStatus = statusScopeFilter(opts.statusScope);
-  const data = await prisma.barang.findMany({
-    where: {
-      kodeBarang: { contains: kode },
-      ...(visibleStatus !== undefined ? { status: visibleStatus } : {}),
-      ...(opts.pernahRetur ? { riwayat: { some: { status: "RETUR" } } } : {}),
-    },
-    include: barangInclude,
-    orderBy: { kodeBarang: "asc" },
-    take: opts.limit,
-  });
-
-  return { data, meta: { q: kode, count: data.length } };
+export async function attachReturInfo<T extends { id: number }>(
+  rows: T[],
+): Promise<(T & ReturInfo)[]> {
+  const info = await getReturInfo(rows.map((row) => row.id));
+  return rows.map((row) => ({
+    ...row,
+    ...(info.get(row.id) ?? {
+      pernahRetur: false,
+      jumlahRetur: 0,
+      tanggalReturTerakhir: null,
+    }),
+  }));
 }
 
 export async function findBarangByKodeList(

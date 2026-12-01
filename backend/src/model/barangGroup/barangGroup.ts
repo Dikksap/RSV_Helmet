@@ -1,6 +1,6 @@
 import prisma from "../../lib/prisma.js";
 import { clearBarangCache } from "../../lib/barangCache.js";
-import { getReturInfo } from "../barang/barang.js";
+import { attachReturInfo } from "../barang/barang.js";
 import { statusScopeFilter } from "../barang/barang.status.js";
 
 const countBarang = { _count: { select: { barang: true } } };
@@ -32,9 +32,8 @@ async function recountByScope<T extends { id: number; _count: { barang: number }
 }
 
 async function attachPernahRetur<T extends { id: number }>(items: T[]) {
-  if (items.length === 0) return items as (T & { pernahRetur: boolean })[];
-  const info = await getReturInfo(items.map((b) => b.id));
-  return items.map((b) => ({ ...b, pernahRetur: info.get(b.id)?.pernahRetur ?? false }));
+  const attached = await attachReturInfo(items);
+  return attached.map((item) => ({ ...item, pernahRetur: item.pernahRetur }));
 }
 
 export async function getAllBarangGroup(statusScope?: string[] | null) {
@@ -50,12 +49,10 @@ export async function getAllBarangGroup(statusScope?: string[] | null) {
     orderBy: { nama: "asc" },
   });
   const recounted = await recountByScope(groups, statusScope);
-  const allIds = recounted.flatMap((g) => g.barang.map((b) => b.id));
-  const info = await getReturInfo(allIds);
-  return recounted.map((g) => ({
-    ...g,
-    barang: g.barang.map((b) => ({ ...b, pernahRetur: info.get(b.id)?.pernahRetur ?? false })),
-  }));
+  return Promise.all(recounted.map(async (group) => ({
+    ...group,
+    barang: await attachPernahRetur(group.barang),
+  })));
 }
 
 export async function getBarangGroupById(id: number, statusScope?: string[] | null) {

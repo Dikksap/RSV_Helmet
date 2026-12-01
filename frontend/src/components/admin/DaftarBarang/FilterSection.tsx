@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type { StatusBarang } from "../../../api/barang";
-import { useStatusOptions } from "../../../lib/useStatusOptions";
 import { DATE_PRESETS, formatDateInput } from "../../../lib/datePresets";
 
 type FilterSectionProps = {
@@ -19,6 +18,7 @@ type FilterSectionProps = {
   sizeOptions: { id: number; nama: string }[];
   gudangFilter: string;
   gudangOptions: { id: number; nama: string }[];
+  statusOptions?: { value: string; label: string; warna: string | null }[];
   tanpaGudang?: boolean;
   onTanpaGudangChange?: (value: boolean) => void;
   currentPage: number;
@@ -28,8 +28,6 @@ type FilterSectionProps = {
   onPernahReturChange?: (value: boolean) => void;
   tanpaDus?: boolean;
   onTanpaDusChange?: (value: boolean) => void;
-  searchDisabled?: boolean;
-  searchHint?: string;
   variantError?: string | null;
   activeFilterChips?: { key: string; label: string; onClear: () => void }[];
   onSearchChange: (value: string) => void;
@@ -61,6 +59,7 @@ export function FilterSection({
   sizeOptions,
   gudangFilter,
   gudangOptions,
+  statusOptions = [],
   tanpaGudang,
   onTanpaGudangChange,
   currentPage,
@@ -70,8 +69,6 @@ export function FilterSection({
   onPernahReturChange,
   tanpaDus,
   onTanpaDusChange,
-  searchDisabled,
-  searchHint,
   variantError,
   activeFilterChips,
   onSearchChange,
@@ -87,7 +84,6 @@ export function FilterSection({
   onResetFilters,
 }: FilterSectionProps) {
   const [open, setOpen] = useState(false);
-  const { options: statusOptions } = useStatusOptions();
   const inputCls = "h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#00A8E8] focus:ring-2 focus:ring-[#00A8E8]/20";
   const labelCls = "flex flex-col gap-1 text-xs font-semibold text-slate-600";
   const activeCount = [search, statusFilter, variantFilter, styleFilter, colorFilter, sizeFilter, gudangFilter, tanggalAwal, tanggalAkhir, hanyaPernahRetur, tanpaDus, tanpaGudang].filter(Boolean).length;
@@ -115,13 +111,11 @@ export function FilterSection({
           <svg className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
           <input
             type="search"
-            className={`${inputCls} pl-9 pr-9 disabled:cursor-not-allowed disabled:opacity-60`}
-            placeholder={searchDisabled ? "Nonaktif saat filter lain dipakai" : "Cari kode barang..."}
+            className={`${inputCls} pl-9 pr-9`}
+            placeholder="Cari kode barang..."
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             aria-label="Cari kode barang"
-            disabled={searchDisabled}
-            title={searchHint}
           />
           {search && (
             <button

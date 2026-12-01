@@ -53,14 +53,11 @@ export interface Barang {
   gudang?: { id: number; kode: string; name: string } | null;
 }
 
-interface BarangPageResponse {
-  data: Barang[];
-  meta: { page: number; limit: number; total: number; totalPages: number };
-}
+export type BarangSort = "terbaru" | "terlama" | "tanggal_desc" | "tanggal_asc" | "kode_asc" | "kode_desc";
 
 export interface BarangResponse {
   data: Barang[];
-  meta: BarangPageResponse["meta"];
+  meta: { page: number; limit: number; total: number; totalPages: number; capped?: boolean };
 }
 
 export function dedupeBarangById<T extends { id: number }>(items: T[]): T[] {
@@ -70,6 +67,11 @@ export function dedupeBarangById<T extends { id: number }>(items: T[]): T[] {
 export interface BarangListParams {
   page?: number;
   limit?: number | "all";
+  q?: string;
+  sort?: BarangSort;
+  groupId?: number;
+  withGudangGroup?: boolean;
+  withRetur?: boolean;
   variantId?: number;
   batchId?: number;
   tanpaDus?: boolean;
@@ -85,28 +87,36 @@ export interface BarangListParams {
   sizeId?: number;
 }
 
+export function toBarangListQuery(p: BarangListParams): URLSearchParams {
+  const page = Math.max(1, p.page ?? 1);
+  const query = new URLSearchParams({ page: String(page) });
+  if (p.limit === "all") query.set("limit", "all");
+  else query.set("limit", String(Math.min(200, Math.max(1, p.limit ?? 20))));
+  if (p.q) query.set("q", p.q);
+  if (p.sort) query.set("sort", p.sort);
+  if (p.variantId) query.set("variantId", String(p.variantId));
+  if (p.batchId) query.set("batchId", String(p.batchId));
+  if (p.groupId) query.set("groupId", String(p.groupId));
+  if (p.tanpaDus) query.set("tanpaDus", "true");
+  if (p.gudangId) query.set("gudangId", String(p.gudangId));
+  if (p.tanpaGudang) query.set("tanpaGudang", "true");
+  if (p.status) query.set("status", p.status);
+  if (p.tanggal) query.set("tanggal", p.tanggal);
+  if (p.tanggalAwal) query.set("tanggalAwal", p.tanggalAwal);
+  if (p.tanggalAkhir) query.set("tanggalAkhir", p.tanggalAkhir);
+  if (p.pernahRetur) query.set("pernahRetur", "true");
+  if (p.styleId) query.set("styleId", String(p.styleId));
+  if (p.colorId) query.set("colorId", String(p.colorId));
+  if (p.sizeId) query.set("sizeId", String(p.sizeId));
+  return query;
+}
+
 export async function getBarangPage(
   params: BarangListParams = {},
+  signal?: AbortSignal,
 ): Promise<BarangResponse> {
-  const page = Math.max(1, params.page ?? 1);
-  const query = new URLSearchParams({ page: String(page) });
-  if (params.limit === "all") query.set("limit", "all");
-  else query.set("limit", String(Math.min(100, Math.max(1, params.limit ?? 20))));
-  if (params.variantId) query.set("variantId", String(params.variantId));
-  if (params.batchId) query.set("batchId", String(params.batchId));
-  if (params.tanpaDus) query.set("tanpaDus", "true");
-  if (params.gudangId) query.set("gudangId", String(params.gudangId));
-  if (params.tanpaGudang) query.set("tanpaGudang", "true");
-  if (params.status) query.set("status", params.status);
-  if (params.tanggal) query.set("tanggal", params.tanggal);
-  if (params.tanggalAwal) query.set("tanggalAwal", params.tanggalAwal);
-  if (params.tanggalAkhir) query.set("tanggalAkhir", params.tanggalAkhir);
-  if (params.pernahRetur) query.set("pernahRetur", "true");
-  if (params.styleId) query.set("styleId", String(params.styleId));
-  if (params.colorId) query.set("colorId", String(params.colorId));
-  if (params.sizeId) query.set("sizeId", String(params.sizeId));
-
-  const response = await apiFetch(`${apiUrl}/barang?${query}`);
+  const query = toBarangListQuery(params);
+  const response = await apiFetch(`${apiUrl}/barang?${query}`, { signal });
   if (!response.ok) {
     const payload = (await response.json().catch(() => null)) as { message?: string } | null;
     throw new Error(payload?.message || `Gagal mengambil data barang: ${response.status}`);
@@ -114,63 +124,15 @@ export async function getBarangPage(
   return response.json() as Promise<BarangResponse>;
 }
 
-export async function searchBarang(
-  q: string,
-  limit = 50,
-  pernahRetur?: boolean,
-): Promise<{ data: Barang[]; meta: { q: string; count: number } }> {
-  const query = new URLSearchParams({ q: q.trim(), limit: String(limit) });
-  if (pernahRetur) query.set("pernahRetur", "true");
-  const response = await apiFetch(`${apiUrl}/barang/search?${query}`);
-  if (!response.ok) {
-    throw new Error(`Gagal mencari barang: ${response.status}`);
-  }
-  return response.json() as Promise<{
-    data: Barang[];
-    meta: { q: string; count: number };
-  }>;
-}
-
-export interface ExportBarangParams {
+export interface ExportBarangParams extends BarangListParams {
   format?: "json" | "csv";
-  page?: number;
-  limit?: number;
-  variantId?: number;
-  batchId?: number;
-  tanpaDus?: boolean;
-  gudangId?: number;
-  tanpaGudang?: boolean;
-  status?: StatusBarang;
-  tanggal?: string;
-  tanggalAwal?: string;
-  tanggalAkhir?: string;
-  pernahRetur?: boolean;
-  styleId?: number;
-  colorId?: number;
-  sizeId?: number;
 }
 
 export async function exportBarang(
   params: ExportBarangParams = {},
 ): Promise<Blob> {
-  const query = new URLSearchParams({
-    format: params.format ?? "csv",
-    page: String(params.page ?? 1),
-    limit: String(params.limit ?? 10000),
-  });
-  if (params.variantId) query.set("variantId", String(params.variantId));
-  if (params.batchId) query.set("batchId", String(params.batchId));
-  if (params.tanpaDus) query.set("tanpaDus", "true");
-  if (params.gudangId) query.set("gudangId", String(params.gudangId));
-  if (params.tanpaGudang) query.set("tanpaGudang", "true");
-  if (params.status) query.set("status", params.status);
-  if (params.tanggal) query.set("tanggal", params.tanggal);
-  if (params.tanggalAwal) query.set("tanggalAwal", params.tanggalAwal);
-  if (params.tanggalAkhir) query.set("tanggalAkhir", params.tanggalAkhir);
-  if (params.pernahRetur) query.set("pernahRetur", "true");
-  if (params.styleId) query.set("styleId", String(params.styleId));
-  if (params.colorId) query.set("colorId", String(params.colorId));
-  if (params.sizeId) query.set("sizeId", String(params.sizeId));
+  const query = toBarangListQuery({ ...params, limit: params.limit ?? 10000 });
+  query.set("format", params.format ?? "csv");
 
   const response = await apiFetch(`${apiUrl}/barang/export?${query}`);
   if (!response.ok) {
@@ -376,14 +338,14 @@ export async function getBarang(): Promise<BarangResponse> {
     throw new Error(`Failed to fetch barang: ${response.status}`);
   }
 
-  const firstPage = (await response.json()) as BarangPageResponse;
+  const firstPage = (await response.json()) as BarangResponse;
   const pages = await Promise.all(
     Array.from({ length: firstPage.meta.totalPages - 1 }, (_, index) =>
       apiFetch(`${apiUrl}/barang?page=${index + 2}&limit=100`).then(
         (pageResponse) => {
           if (!pageResponse.ok)
             throw new Error(`Failed to fetch barang page ${index + 2}`);
-          return pageResponse.json() as Promise<BarangPageResponse>;
+          return pageResponse.json() as Promise<BarangResponse>;
         },
       ),
     ),
@@ -418,7 +380,7 @@ export async function getBarangTodayStats(date = new Date()): Promise<TodayStats
   if (!firstRes.ok) {
     throw new Error(`Failed to fetch today barang: ${firstRes.status}`);
   }
-  const firstPage = (await firstRes.json()) as BarangPageResponse;
+  const firstPage = (await firstRes.json()) as BarangResponse;
   const totalPages = firstPage.meta.totalPages;
   const rest =
     totalPages > 1
@@ -428,7 +390,7 @@ export async function getBarangTodayStats(date = new Date()): Promise<TodayStats
               (pageResponse) => {
                 if (!pageResponse.ok)
                   throw new Error(`Failed to fetch today barang page ${index + 2}`);
-                return pageResponse.json() as Promise<BarangPageResponse>;
+                return pageResponse.json() as Promise<BarangResponse>;
               },
             ),
           ),

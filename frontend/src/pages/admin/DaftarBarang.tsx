@@ -18,7 +18,6 @@ import {
   exportBarang,
   getBarangPage,
   getBarangSummary,
-  searchBarang,
   updateBarang,
   type Barang,
   type BarangStatusSummary,
@@ -267,7 +266,7 @@ function DaftarBarang() {
   const [gudangOptions, setGudangOptions] = useState<Gudang[]>([]);
   const [datePreset, setDatePreset] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState<number | "all">(20);
+  const [pageSize, setPageSize] = useState<number>(20);
   const [result, setResult] = useState<Result | null>(null);
 
   const [products, setProducts] = useState<Product[]>([]);
@@ -391,11 +390,11 @@ function DaftarBarang() {
     [effectiveVariant, statusFilter, tanggalAwal, tanggalAkhir, hanyaPernahRetur, tanpaDus, gudangFilter, tanpaGudang, styleFilter, colorFilter, sizeFilter],
   );
 
-  const key = JSON.stringify(isSearchMode ? { q: debouncedSearch, searchLimit } : { ...filterParams, page, pageSize });
+  const key = JSON.stringify({ q: debouncedSearch, ...filterParams, page, pageSize });
 
   const load = useCallback(() => {
     const req = ++reqRef.current;
-    const request = isSearchMode ? searchBarang(debouncedSearch, searchLimit) : getBarangPage({ page, limit: pageSize, ...filterParams });
+    const request = getBarangPage({ page, limit: pageSize, q: debouncedSearch || undefined, ...filterParams });
     return request
       .then((data) => {
         if (req !== reqRef.current) return;
@@ -403,7 +402,7 @@ function DaftarBarang() {
           key,
           rows: data.data,
           totalPages: "totalPages" in data.meta ? data.meta.totalPages : 1,
-          total: "total" in data.meta ? data.meta.total : data.meta.count,
+          total: data.meta.total,
           error: null,
         });
       })
@@ -898,7 +897,7 @@ function DaftarBarang() {
   const handleExport = async (format: "json" | "csv") => {
     setIsExporting(true);
     try {
-      const blob = await exportBarang({ format, ...filterParams });
+      const blob = await exportBarang({ format, q: debouncedSearch || undefined, ...filterParams });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -922,8 +921,7 @@ function DaftarBarang() {
       <HeaderSection
         totalBarang={summary?.total ?? totalBarang}
         isExporting={isExporting}
-        exportDisabled={isSearchMode}
-        exportDisabledReason="Export tidak mendukung pencarian — gunakan filter"
+        exportDisabled={false}
         onExportCSV={() => void handleExport("csv")}
         onExportJSON={() => void handleExport("json")}
         onCreate={canKelola ? openCreate : undefined}
@@ -953,11 +951,10 @@ function DaftarBarang() {
         onTanpaDusChange={resetFilter(setTanpaDus)}
         gudangFilter={gudangFilter}
         gudangOptions={gudangOptions.map((g) => ({ id: g.id, nama: `${g.kode} - ${g.name}` }))}
+        statusOptions={statusOptions}
         onGudangChange={resetFilter(setGudangFilter)}
         tanpaGudang={tanpaGudang}
         onTanpaGudangChange={resetFilter(setTanpaGudang)}
-        searchDisabled={hasOtherFilters}
-        searchHint="Pencarian dinonaktifkan saat filter lain dipakai"
         variantError={productsError}
         activeFilterChips={activeFilterChips}
         onSearchChange={resetPage(setSearch)}
@@ -1030,8 +1027,7 @@ function DaftarBarang() {
           <BarangTable
             barang={barang}
             currentPage={page}
-            pageSize={isSearchMode ? barang.length : pageSize}
-            caption={isSearchMode ? `Pencarian "${debouncedSearch}" — ${barang.length} dari maks ${searchLimit} hasil` : undefined}
+            pageSize={pageSize}
             totalBarang={totalBarang}
             now={now}
             selectedIds={visibleSelected}
@@ -1057,29 +1053,26 @@ function DaftarBarang() {
             formatRelativeTime={formatRelativeTime}
             onRefresh={refreshAll}
             footer={
-              !isSearchMode ? (
-                <>
+              <>
                   <label className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
                     Baris
                     <select
                       value={String(pageSize)}
                       onChange={(e) => {
-                        setPageSize(e.target.value === "all" ? "all" : Number(e.target.value));
+                        setPageSize(Number(e.target.value));
                         setPage(1);
                       }}
                       className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#00A8E8] focus:ring-2 focus:ring-[#00A8E8]/20"
                     >
-                      {[20, 50, 100].map((size) => (
+                      {[20, 50, 100, 200].map((size) => (
                         <option key={size} value={String(size)}>
                           {size}
                         </option>
                       ))}
-                      <option value="all">Semua ({totalBarang.toLocaleString("id-ID")})</option>
                     </select>
                   </label>
                   <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
                 </>
-              ) : undefined
             }
           />
         </section>
