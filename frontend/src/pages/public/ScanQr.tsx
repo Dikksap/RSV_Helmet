@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
-import { bulkScanBarang, getScanBarang, type Barang, type BarangVariant, type BulkScanItemResult, type StatusBarang } from "../../api/barang";
+import { bulkScanBarang, getScanBarang, type Barang, type BulkScanItemResult, type StatusBarang } from "../../api/barang";
 import { DUS_CAPACITY, familyOfDus, nextDusName } from "../../lib/dus";
 import { useStatusOptions } from "../../lib/useStatusOptions";
 import { beep } from "../../lib/beep";
@@ -18,7 +18,7 @@ import {
 } from "../../lib/scanReport";
 import { downloadScanReportPdf } from "../../lib/scanReportPdf";
 import { Modal } from "../../components/admin/VariantProduk/Modal";
-import ScanLabelPrintModal, { type ScanLabelItem } from "../../components/public/ScanQr/ScanLabelPrintModal";
+import CetakLabelModal from "../../components/public/CetakLabel/CetakLabelModal";
 
 type ScannedItem = {
   id: number;
@@ -31,8 +31,6 @@ type ScannedItem = {
   statusSaved?: boolean;
   /** true bila unit tidak punya tautan dokumen produksi/QC (tidak akan muncul di laporan material). */
   unlinked?: boolean;
-  /** Data varian dari server — dipakai untuk mencetak label dari modal Cetak Label. */
-  variantData?: BarangVariant;
 };
 
 type Toast = { type: "success" | "error"; msg: string };
@@ -98,7 +96,6 @@ function ScanQr() {
   const [report, setReport] = useState<ScanReportItem[]>(loadScanReport);
   const [showReport, setShowReport] = useState(false);
   const [showLabelModal, setShowLabelModal] = useState(false);
-  const [labelQueue, setLabelQueue] = useState<ScanLabelItem[]>([]);
   const [resetReportArmed, setResetReportArmed] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -216,7 +213,6 @@ function ScanQr() {
                 loading: false,
                 pernahRetur: found.pernahRetur,
                 unlinked,
-                variantData: found.variant,
               }
             : it,
         ),
@@ -505,17 +501,6 @@ function ScanQr() {
   const loadingCount = scannedItems.filter((it) => it.loading).length;
   const validItems = scannedItems.filter((it) => !it.loading);
   const validCount = validItems.length;
-  const labelItems: ScanLabelItem[] = validItems
-    .filter((it): it is ScannedItem & { variantData: BarangVariant } => it.variantData != null)
-    .map((it) => ({ kode: it.kode, variant: it.variantData }));
-  const labelCount = labelItems.length > 0 ? labelItems.length : labelQueue.length;
-
-  // Label mengikuti batch yang ada di daftar scan; kalau daftar sudah kosong
-  // (habis disimpan) batch terakhir dipertahankan supaya label masih bisa dicetak.
-  const openLabelModal = () => {
-    setLabelQueue((prev) => (labelItems.length > 0 ? labelItems : prev));
-    setShowLabelModal(true);
-  };
   const unlinkedCount = validItems.filter((it) => it.unlinked).length;
   const visibleGroups = groups.filter((g) => !g.isArsip);
   const perVariant = Object.entries(
@@ -804,15 +789,14 @@ function ScanQr() {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={openLabelModal}
-                disabled={saving}
-                title="Cetak label QR — termasuk cetak ulang label yang sudah disimpan"
+                onClick={() => setShowLabelModal(true)}
+                title="Buka modal Cetak Label — alur sama dengan halaman Cetak Label"
                 className={`flex items-center gap-1.5 rounded-lg bg-[#1E3A5F] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#162C48] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 ${FOCUS}`}
               >
                 <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 9V4h12v5M6 18H4a2 2 0 01-2-2v-4a2 2 0 012-2h16a2 2 0 012 2v4a2 2 0 01-2 2h-2M6 14h12v7H6z" />
                 </svg>
-                Cetak label{labelCount > 0 && ` (${labelCount})`}
+                Cetak label
               </button>
               <button
                 type="button"
@@ -1033,13 +1017,7 @@ function ScanQr() {
           )}
         </Modal>
       )}
-      {showLabelModal && (
-        <ScanLabelPrintModal
-          items={labelQueue}
-          onItemsChange={setLabelQueue}
-          onClose={() => setShowLabelModal(false)}
-        />
-      )}
+      {showLabelModal && <CetakLabelModal onClose={() => setShowLabelModal(false)} />}
     </div>
   );
 }
