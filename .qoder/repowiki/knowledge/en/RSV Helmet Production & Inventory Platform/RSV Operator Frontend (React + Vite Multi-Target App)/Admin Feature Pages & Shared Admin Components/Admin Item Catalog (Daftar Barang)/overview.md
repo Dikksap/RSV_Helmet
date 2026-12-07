@@ -1,1 +1,0 @@
-Admin page for browsing, filtering, creating, editing, bulk-editing, deleting, and exporting production items (barang) with live updates and warehouse mutation tracking.

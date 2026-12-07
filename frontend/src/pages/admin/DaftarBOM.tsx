@@ -15,7 +15,7 @@ import {
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { getBoms, type Bom, type BomItem } from "../../api/bom";
-import KpiStrip from "../../components/admin/PlanProduction/KpiStrip";
+import KpiStrip from "../../components/admin/KpiStrip";
 
 type OutputFilter = "all" | "product" | "subassembly";
 type ActiveFilter = "all" | "active" | "inactive";
@@ -309,8 +309,8 @@ export default function DaftarBOM() {
             </span>
           </label>
           <div className="flex flex-wrap items-end gap-4">
-            <Segmented label="Jenis output" value={outputFilter} options={OUTPUT_OPTIONS} onChange={setOutputFilter} />
-            <Segmented label="Status" value={activeFilter} options={STATUS_OPTIONS} onChange={setActiveFilter} />
+            <Segmented<OutputFilter> label="Jenis output" value={outputFilter} options={OUTPUT_OPTIONS} onChange={setOutputFilter} />
+            <Segmented<ActiveFilter> label="Status" value={activeFilter} options={STATUS_OPTIONS} onChange={setActiveFilter} />
             {hasFilter && (
               <button type="button" onClick={resetFilters} className={BUTTON}>
                 Reset filter

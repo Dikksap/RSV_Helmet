@@ -1,0 +1,1 @@
+Multi-service RSV Helmet production/inventory platform orchestrating a Prisma/Express backend, React/Vite SPA, Telegram bot, and shared documentation behind one Docker Compose deployment.

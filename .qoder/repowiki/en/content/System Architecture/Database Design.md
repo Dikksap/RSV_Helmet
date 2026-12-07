@@ -7,7 +7,14 @@
 - [redis.ts](file://backend/src/lib/redis.ts)
 - [20260825000000_baseline/migration.sql](file://backend/prisma/migrations/20260825000000_baseline/migration.sql)
 - [20261123030207_add_barang_rekap_index/migration.sql](file://backend/prisma/migrations/20261123030207_add_barang_rekap_index/migration.sql)
+- [20261201120000_add_barang_list_indexes/migration.sql](file://backend/prisma/migrations/20261201120000_add_barang_list_indexes/migration.sql)
 </cite>
+
+## Update Summary
+**Changes Made**   
+- Updated Indexes and Performance Optimization section to document new barang listing indexes
+- Added reference to the latest migration file containing the new indexes
+- Enhanced performance considerations with specific guidance on the new indexes
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -258,8 +265,15 @@ QualityInspection --> InventoryMovement : "triggers"
   - ProductionOrder.periode, ProductionOrder.status
   - InventoryMovement.itemId+occurredAt, barangId+occurredAt, batchId+occurredAt, groupUuid, location composites, sourceType+sourceId
   - QualityInspection.status+inspectedAt, inspectorId
+- **Enhanced Barang Listing Performance**: New indexes specifically optimize barang listing and filtering operations:
+  - `Barang_createdAt_idx`: Optimizes sorting by creation date (terbaru/terlama queries)
+  - `Barang_status_createdAt_idx`: Composite index for status filtering combined with date sorting
+  - `Barang_variantId_createdAt_idx`: Optimizes variant-specific listings with date ordering
+  - `RiwayatBarang_barangId_status_idx`: Improves history lookups by barang ID and status
 - Composite indexes support common queries such as date-range scans, location-based filtering, and source tracking.
 - Unique constraints reduce duplicate writes and enforce canonical identifiers.
+
+**Updated** Added comprehensive indexing strategy for barang listing operations to support high-performance filtering and sorting capabilities.
 
 **Section sources**
 - [schema.prisma:117-164](file://backend/prisma/schema.prisma#L117-L164)
@@ -267,6 +281,7 @@ QualityInspection --> InventoryMovement : "triggers"
 - [schema.prisma:598-629](file://backend/prisma/schema.prisma#L598-L629)
 - [schema.prisma:1275-1459](file://backend/prisma/schema.prisma#L1275-L1459)
 - [schema.prisma:1560-1616](file://backend/prisma/schema.prisma#L1560-L1616)
+- [20261201120000_add_barang_list_indexes/migration.sql:1-5](file://backend/prisma/migrations/20261201120000_add_barang_list_indexes/migration.sql#L1-L5)
 
 ### Migration Strategy with Prisma Migrations
 - Versioned migrations live under `backend/prisma/migrations`.
@@ -275,6 +290,7 @@ QualityInspection --> InventoryMovement : "triggers"
 - Example evolution:
   - Baseline initialization.
   - Adding indexes for performance (e.g., barang rekap index).
+  - Enhanced listing performance indexes for optimized barang operations.
 
 ```mermaid
 flowchart TD
@@ -288,10 +304,12 @@ Verify --> End(["Versioned in Git"])
 **Diagram sources**
 - [20260825000000_baseline/migration.sql:1-20](file://backend/prisma/migrations/20260825000000_baseline/migration.sql#L1-L20)
 - [20261123030207_add_barang_rekap_index/migration.sql:1-20](file://backend/prisma/migrations/20261123030207_add_barang_rekap_index/migration.sql#L1-L20)
+- [20261201120000_add_barang_list_indexes/migration.sql:1-5](file://backend/prisma/migrations/20261201120000_add_barang_list_indexes/migration.sql#L1-L5)
 
 **Section sources**
 - [20260825000000_baseline/migration.sql:1-20](file://backend/prisma/migrations/20260825000000_baseline/migration.sql#L1-L20)
 - [20261123030207_add_barang_rekap_index/migration.sql:1-20](file://backend/prisma/migrations/20261123030207_add_barang_rekap_index/migration.sql#L1-L20)
+- [20261201120000_add_barang_list_indexes/migration.sql:1-5](file://backend/prisma/migrations/20261201120000_add_barang_list_indexes/migration.sql#L1-L5)
 
 ### Data Access Patterns Through Prisma ORM
 - Prisma client is configured with a MariaDB adapter and environment-driven connection settings.
@@ -299,6 +317,7 @@ Verify --> End(["Versioned in Git"])
   - Create/update operations with transactional safety for multi-table updates.
   - Read-heavy endpoints leveraging indexes and precomputed balances where applicable.
   - Idempotent writes using unique idempotencyKey fields to prevent duplicates.
+  - Optimized barang listing queries utilizing the new composite indexes for enhanced performance.
 
 ```mermaid
 sequenceDiagram
@@ -344,12 +363,20 @@ UpdateCache --> ReturnFresh["Return Fresh Data"]
 - Prefer indexed filters:
   - Filter by itemId, barangId, batchId, locationId, occurredAt ranges.
   - Use sourceType+sourceId for tracing back to originating business records.
+  - Leverage new barang listing indexes for efficient sorting and filtering operations.
 - Leverage unique constraints:
   - Idempotency keys prevent duplicate processing and simplify retries.
 - Aggregate balances:
   - Use precomputed StockBalance rows where available; otherwise compute SUM over InventoryMovement with appropriate indexes.
 - Partitioning consideration:
   - For very large InventoryMovement tables, consider partitioning by occurredAt or groupUuid if supported by the database engine.
+- **Barang Listing Optimization**: Utilize the new composite indexes for optimal performance:
+  - Sort by createdAt using `Barang_createdAt_idx` for newest/oldest queries
+  - Filter by status with date ranges using `Barang_status_createdAt_idx`
+  - Query variant-specific data with date ordering using `Barang_variantId_createdAt_idx`
+  - Retrieve barang history efficiently using `RiwayatBarang_barangId_status_idx`
+
+**Updated** Enhanced query optimization guidance with specific recommendations for leveraging the new barang listing indexes.
 
 **Section sources**
 - [schema.prisma:1275-1459](file://backend/prisma/schema.prisma#L1275-L1459)
@@ -440,6 +467,11 @@ CustomerShipment --> InventoryLocation
 ## Performance Considerations
 - Index usage:
   - Ensure queries filter on indexed columns (itemId, barangId, batchId, locationId, occurredAt, sourceType+sourceId).
+  - **New barang listing indexes provide significant performance improvements**:
+    - `Barang_createdAt_idx` optimizes chronological sorting operations
+    - `Barang_status_createdAt_idx` accelerates status-filtered queries with date ordering
+    - `Barang_variantId_createdAt_idx` enhances variant-specific listing performance
+    - `RiwayatBarang_barangId_status_idx` improves history lookup efficiency
 - Avoid N+1 queries:
   - Use Prisma include/eager loading for related entities to minimize round trips.
 - Batch operations:
@@ -448,6 +480,9 @@ CustomerShipment --> InventoryLocation
   - Offload reporting queries to read replicas if available.
 - Connection pooling:
   - Tune connectionLimit and pool settings in Prisma client configuration.
+- **Barang Listing Performance**: The enhanced indexing strategy supports high-frequency listing operations with complex filtering criteria including status, variant, batch, group, and date range queries.
+
+**Updated** Added specific guidance on leveraging the new barang listing indexes for optimal performance.
 
 [No sources needed since this section provides general guidance]
 
@@ -464,13 +499,16 @@ CustomerShipment --> InventoryLocation
 - Performance regressions:
   - Analyze slow queries and ensure they use appropriate indexes.
   - Review query plans for full table scans.
+  - **Barang listing performance**: Monitor query execution plans to ensure the new indexes are being utilized effectively for listing and filtering operations.
+
+**Updated** Added troubleshooting guidance for monitoring the effectiveness of the new barang listing indexes.
 
 **Section sources**
 - [prisma.ts:1-22](file://backend/src/lib/prisma.ts#L1-L22)
 - [redis.ts:1-18](file://backend/src/lib/redis.ts#L1-L18)
 
 ## Conclusion
-The RSV Helmet database design provides a robust, auditable foundation for production planning, execution, inventory management, and quality control. The schema emphasizes append-only ledgers, strong referential integrity, and comprehensive indexing to support high-volume operations. Prisma Migrations enable controlled schema evolution, while Prisma ORM and Redis provide efficient data access and caching. Following the recommended lifecycle, backup, and security practices will help maintain data integrity and system reliability.
+The RSV Helmet database design provides a robust, auditable foundation for production planning, execution, inventory management, and quality control. The schema emphasizes append-only ledgers, strong referential integrity, and comprehensive indexing to support high-volume operations. **Recent enhancements include specialized indexes for barang listing operations that significantly improve query performance for filtering and sorting operations.** Prisma Migrations enable controlled schema evolution, while Prisma ORM and Redis provide efficient data access and caching. Following the recommended lifecycle, backup, and security practices will help maintain data integrity and system reliability.
 
 [No sources needed since this section summarizes without analyzing specific files]
 
@@ -489,3 +527,20 @@ The RSV Helmet database design provides a robust, auditable foundation for produ
 - [schema.prisma:598-629](file://backend/prisma/schema.prisma#L598-L629)
 - [schema.prisma:1275-1459](file://backend/prisma/schema.prisma#L1275-L1459)
 - [schema.prisma:1560-1616](file://backend/prisma/schema.prisma#L1560-L1616)
+
+### Appendix B: Recent Index Enhancements
+**New indexes added for optimized barang listing and filtering operations:**
+
+- `Barang_createdAt_idx`: Single-column index on createdAt for chronological sorting
+- `Barang_status_createdAt_idx`: Composite index supporting status filtering with date ordering
+- `Barang_variantId_createdAt_idx`: Composite index for variant-specific queries with date sorting
+- `RiwayatBarang_barangId_status_idx`: Composite index optimizing history lookups by barang ID and status
+
+These indexes specifically target the most common query patterns in the barang listing interface, providing significant performance improvements for:
+- Sorting by creation date (newest/oldest)
+- Filtering by status with date ranges
+- Variant-specific listings with chronological ordering
+- History retrieval operations
+
+**Section sources**
+- [20261201120000_add_barang_list_indexes/migration.sql:1-5](file://backend/prisma/migrations/20261201120000_add_barang_list_indexes/migration.sql#L1-L5)

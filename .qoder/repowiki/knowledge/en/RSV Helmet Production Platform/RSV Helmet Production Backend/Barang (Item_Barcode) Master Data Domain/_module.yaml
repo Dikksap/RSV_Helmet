@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: backend/master_data_domain
+title: Barang (Item/Barcode) Master Data Domain
+scope:
+    - backend/src/controller/barang/
+    - backend/src/model/barang/
+    - backend/src/routes/barang.ts
+source_files: []
+depends_on: []
+related_to:
+    - path: frontend/shared_api

@@ -861,29 +861,31 @@ describe("GET /api/barang/search", () => {
   });
 
   it("200 panggil searchBarangByKode", async () => {
-    mocked.searchBarangByKode.mockResolvedValue({
+    mocked.listBarang.mockResolvedValue({
       data: [{ id: 1, kodeBarang: "BC001-V001-250826-0001" }],
-      meta: { q: "BC001", count: 1 },
+      meta: { page: 1, limit: 50, total: 1, totalPages: 1 },
     } as any);
 
     const res = await request(app).get("/api/barang/search?q=BC001&limit=5");
 
     expect(res.status).toBe(200);
     expect(res.body.data).toHaveLength(1);
-    expect(mocked.searchBarangByKode).toHaveBeenCalledWith({ q: "BC001", limit: 5, pernahRetur: undefined, statusScope: null });
+    expect(mocked.listBarang).toHaveBeenCalledWith(
+      expect.objectContaining({ q: "BC001", limit: 50, sort: "kode_asc" }),
+    );
   });
 
   it("200 teruskan pernahRetur ke searchBarangByKode", async () => {
-    mocked.searchBarangByKode.mockResolvedValue({
+    mocked.listBarang.mockResolvedValue({
       data: [],
-      meta: { q: "BC001", count: 0 },
+      meta: { page: 1, limit: 50, total: 0, totalPages: 1 },
     } as any);
 
     const res = await request(app).get("/api/barang/search?q=BC001&pernahRetur=true");
 
     expect(res.status).toBe(200);
-    expect(mocked.searchBarangByKode).toHaveBeenCalledWith(
-      expect.objectContaining({ q: "BC001", pernahRetur: true })
+    expect(mocked.listBarang).toHaveBeenCalledWith(
+      expect.objectContaining({ q: "BC001", pernahRetur: true, limit: 50, sort: "kode_asc" })
     );
   });
 });
@@ -1024,12 +1026,13 @@ describe("GET /api/barang limit=all", () => {
   it("teruskan limit 0 (tanpa paginasi)", async () => {
     mocked.listBarang.mockResolvedValue({
       data: [],
-      meta: { page: 1, limit: 0, total: 0, totalPages: 1 },
+      meta: { page: 1, limit: 200, total: 0, totalPages: 1 },
     } as any);
     const res = await request(app).get("/api/barang?limit=all");
     expect(res.status).toBe(200);
     expect(mocked.listBarang).toHaveBeenCalledWith(
-      expect.objectContaining({ page: 1, limit: 0 })
+      expect.objectContaining({ page: 1, limit: 200 })
     );
+    expect(res.body.meta.capped).toBe(true);
   });
 });

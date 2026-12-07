@@ -1,6 +1,0 @@
-- Parent component owns all mutable state and passes data down as props while exposing typed callback handlers (e.g. `onSearchChange`, `onStatusChange`) — children never call setters directly.
-- Styling uses shared Tailwind class constants defined at the top of the file (`FOCUS`, `FIELD`, `LABEL`, `BTN`, `BTN_PRIMARY`, `BTN_GHOST`, `BTN_DANGER`, `BAR_*`) instead of ad-hoc inline classes.
-- Error messages are normalized through a local `errMsg(e, fallback)` helper that unwraps `instanceof Error` before displaying, used consistently across async handlers.
-- User-facing dates are stored as ISO strings but formatted locally via `toLocalDate` / `toDateParam` helpers that treat input dates as midnight-local to avoid UTC shift.
-- Toast notifications are dispatched as `window.dispatchEvent(new CustomEvent('app:toast', { detail }))` rather than using a global store or context.
-- Optional feature toggles (edit/delete/mutasi/bulk actions) are passed as undefined when the user lacks permission, letting presentational components conditionally render their action buttons.

@@ -1,5 +1,0 @@
-{
-  "scripts": {
-    "dev": "tsx watch src/bot.ts"
-  }
-}

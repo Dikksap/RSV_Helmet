@@ -1,0 +1,5 @@
+- Seeders use idempotent `upsert` calls keyed by natural identifiers (e.g. `where: { kode }`, `where: { nama }`, composite variant key) so repeated runs do not duplicate rows.
+- Domain models group related entities under section-comment headers (e.g. `// === Production Batch ===`, `// === RBAC ===`) and place indexes on frequently filtered columns via `@@index` / `@@unique` pragmas rather than relying on auto-generated ones.
+- Foreign-key relationships declare explicit `onDelete` behavior per relation (`Restrict` for master references like Item/ProductVariant, `Cascade` for ownership chains like RolePermission), making referential integrity policy visible in the schema.
+- Seed data files under `data/` freeze external CSV exports as TypeScript modules (e.g. `ITEM_20261017`, `MASTER_PRODUKSI_OKTOBER_2026`) instead of reading CSV at runtime, keeping seeds deterministic and type-checked.
+- RBAC permission codes and role codes are stored lowercase in the database; seed entries map role names to permission code arrays, and visibility over `StatusBarang.kode` is controlled through the `RoleBarangStatusPermission` matrix.

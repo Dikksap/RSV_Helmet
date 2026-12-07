@@ -319,7 +319,6 @@ export function redirectToLogin(): void {
 export function homeForRole(role: string | undefined): string {
   if (role === "admin") return "/admin/home";
   if (role === "gudang") return "/gudang/home";
-  if (role === "produksi") return "/produksi/home";
   if (role === "supervisor") return "/";
   if (role === "qc") return "/";
   if (role === "user") return "/scan-qr";

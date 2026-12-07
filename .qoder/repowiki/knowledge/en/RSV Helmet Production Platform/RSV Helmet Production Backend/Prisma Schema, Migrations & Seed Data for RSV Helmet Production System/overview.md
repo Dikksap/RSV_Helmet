@@ -1,0 +1,1 @@
+Defines the MySQL schema, versioned migrations, and seed scripts that bootstrap RBAC roles, product catalog, production batches/orders, inventory ledger, WIP flow, and quality/reject pipeline for the RSV Helmet system.

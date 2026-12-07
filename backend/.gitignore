@@ -12,3 +12,7 @@ uploads/
 # Firebase Admin service account
 *firebase-adminsdk*.json
 secrets/
+
+# Dump database lokal (backup manual sebelum migrasi destruktif)
+*.sql
+!prisma/migrations/**/migration.sql

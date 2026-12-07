@@ -1,1 +1,0 @@
-Top-level orchestration of the RSV Helmet production/inventory system, wiring a Prisma/Express backend, React/Vite frontend, Telegram bot, and shared docs behind a single Docker Compose deployment.

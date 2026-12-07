@@ -1,13 +1,12 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBoxesStacked } from "@fortawesome/free-solid-svg-icons";
 
-import { GUDANG_BARANG, GUDANG_PERMINTAAN, GUDANG_WAREHOUSE } from "../../layouts/gudang/navigation";
+import { GUDANG_BARANG, GUDANG_WAREHOUSE } from "../../layouts/gudang/navigation";
 import { ModuleSection, type HomeSection } from "../../components/HomeTiles";
 
 const SECTIONS: HomeSection[] = [
   { title: GUDANG_BARANG.label, description: "Kelola stok dan mutasi barang gudang", items: GUDANG_BARANG.children },
-  { title: GUDANG_WAREHOUSE.label, description: "Kelola item dan opname stok warehouse", items: GUDANG_WAREHOUSE.children },
-  { title: GUDANG_PERMINTAAN.label, description: "Kelola permintaan barang masuk", items: GUDANG_PERMINTAAN.children },
+  { title: GUDANG_WAREHOUSE.label, description: "Kelola item dan master gudang", items: GUDANG_WAREHOUSE.children },
 ];
 
 const totalModules = SECTIONS.reduce((total, section) => total + section.items.length, 0);
@@ -30,7 +29,7 @@ function HomepageGudang() {
               Beranda warehouse
             </h1>
             <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-slate-500">
-              Kelola stok barang, warehouse, dan permintaan barang dari satu dashboard terpusat.
+              Kelola stok barang, katalog item, dan master gudang dari satu dashboard terpusat.
             </p>
           </div>
           <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 py-1.5 text-[11.5px] font-medium text-slate-600">

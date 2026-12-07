@@ -337,11 +337,14 @@ describe("GET /api/barang/:id dan search ter-scope", () => {
   });
 
   it("search kirim statusScope ke model", async () => {
-    mocked.searchBarangByKode.mockResolvedValue({ data: [], meta: { q: "BC", count: 0 } } as any);
+    mocked.listBarang.mockResolvedValue({
+      data: [],
+      meta: { page: 1, limit: 50, total: 0, totalPages: 1 },
+    } as any);
     const res = await request(app).get("/api/barang/search?q=BC").set(auth(gudangToken));
     expect(res.status).toBe(200);
-    expect(mocked.searchBarangByKode).toHaveBeenCalledWith(
-      expect.objectContaining({ q: "BC", statusScope: ["FINISHGOOD", "RETUR"] }),
+    expect(mocked.listBarang).toHaveBeenCalledWith(
+      expect.objectContaining({ q: "BC", limit: 50, sort: "kode_asc", statusScope: ["FINISHGOOD", "RETUR"] }),
     );
   });
 

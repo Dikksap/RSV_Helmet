@@ -1,0 +1,9 @@
+schema_version: 1
+module_path: frontend/admin_features/item_catalog
+title: Admin Barang Catalog & Inventory Management
+scope:
+    - frontend/src/pages/admin/DaftarBarang.tsx
+    - frontend/src/components/admin/DaftarBarang/
+source_files: []
+depends_on: []
+related_to: []

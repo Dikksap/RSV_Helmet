@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { homeForRole } from "./auth";
 
 describe("homeForRole", () => {
-  it("mengarahkan role produksi ke halaman produksi", () => {
-    expect(homeForRole("produksi")).toBe("/produksi/home");
+  it("mengarahkan role produksi ke landing karena workspace produksi sudah dihapus", () => {
+    expect(homeForRole("produksi")).toBe("/");
   });
 
   it("tetap mengarahkan role lain ke halaman awalnya", () => {

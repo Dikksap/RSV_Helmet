@@ -1,9 +1,0 @@
-schema_version: 1
-module_path: frontend/admin_features
-title: Admin Feature Pages & Shared Admin Components
-scope:
-    - frontend/src/pages/admin/
-    - frontend/src/components/admin/
-source_files: []
-depends_on: []
-related_to: []

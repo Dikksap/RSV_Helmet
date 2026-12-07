@@ -1,4 +1,4 @@
-import { faArchive, faBoxesStacked, faClipboardCheck, faClipboardList, faHouse, faTags } from "@fortawesome/free-solid-svg-icons";
+import { faArchive, faBoxesStacked, faClipboardList, faHouse, faTags, faWarehouse } from "@fortawesome/free-solid-svg-icons";
 
 import type { NavGroup, NavItem } from "../RoleLayout";
 
@@ -17,24 +17,15 @@ export const GUDANG_BARANG: NavGroup = {
   ],
 };
 
-export const GUDANG_PERMINTAAN: NavGroup = {
-  label: "Permintaan",
-  icon: faClipboardList,
-  children: [
-    { to: "/gudang/permintaan-barang", label: "Permintaan Barang", icon: faClipboardList, end: true },
-    { to: "/gudang/pemakaian-material", label: "Pemakaian Material", icon: faBoxesStacked, end: true },
-  ],
-};
-
 export const GUDANG_WAREHOUSE: NavGroup = {
   label: "Warehouse",
   icon: faArchive,
   children: [
     { to: "/gudang/item", label: "Master Item & Material", icon: faTags, end: true },
-    { to: "/gudang/stok-opname", label: "Opname Stok", icon: faClipboardCheck, end: true },
+    { to: "/gudang/gudang", label: "Kelola Gudang", icon: faWarehouse, end: true },
   ],
 };
 
-export const GUDANG_GROUPS: NavGroup[] = [GUDANG_BARANG, GUDANG_WAREHOUSE, GUDANG_PERMINTAAN].filter(
+export const GUDANG_GROUPS: NavGroup[] = [GUDANG_BARANG, GUDANG_WAREHOUSE].filter(
   (g) => g.children.length > 0,
 );

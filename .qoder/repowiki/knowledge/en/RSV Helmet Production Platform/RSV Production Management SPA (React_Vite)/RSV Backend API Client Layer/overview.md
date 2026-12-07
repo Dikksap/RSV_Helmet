@@ -1,0 +1,1 @@
+Frontend HTTP client modules that wrap the RSV FastAPI backend, centralizing authentication, error translation, and typed data access for every business domain.

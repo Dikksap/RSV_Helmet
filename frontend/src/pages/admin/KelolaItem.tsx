@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPen, faTrash, faCirclePlus, faMagnifyingGlass, faFileExport, faFileImport, faImage } from "@fortawesome/free-solid-svg-icons";
 import {
@@ -8,7 +7,6 @@ import {
   type Item,
 } from "../../api/item";
 import { getDivisi, type Divisi } from "../../api/divisi";
-import { getSaldoGudangBulk, getRingkasanBulkStok, type RingkasanStokItem } from "../../api/stokItem";
 import { Modal } from "../../components/admin/VariantProduk/Modal";
 import { inputCls, labelCls } from "../../components/admin/VariantProduk/constants";
 import { ItemImportModal } from "../../components/admin/KelolaItem/ItemImportModal";
@@ -20,18 +18,15 @@ const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:rin
 
 function ItemActions({
   nama,
-  onStok,
   onEdit,
   onHapus,
 }: {
   nama: string;
-  onStok: () => void;
   onEdit: () => void;
   onHapus: () => void;
 }) {
   return (
     <div className="flex items-center justify-end gap-1">
-      <button type="button" aria-label={`Stok ${nama}`} title="Lihat stok" onClick={onStok} className={`min-h-[34px] rounded-lg bg-[#00A8E8]/10 px-2.5 py-1.5 text-[11px] font-semibold text-[#0088C0] transition hover:bg-[#00A8E8] hover:text-white sm:min-h-[38px] sm:px-3 sm:text-xs ${FOCUS}`}>Stok</button>
       <button type="button" aria-label={`Edit ${nama}`} title="Edit" onClick={onEdit} className={`grid min-h-[34px] min-w-[34px] place-items-center rounded-lg bg-[#F59E0B]/10 p-1.5 text-[#B45309] transition hover:bg-[#F59E0B] hover:text-white sm:min-h-[38px] sm:min-w-[38px] sm:p-2 ${FOCUS}`}><FontAwesomeIcon icon={faPen} className="h-3.5 w-3.5 sm:h-4 sm:w-4" /></button>
       <button type="button" aria-label={`Hapus ${nama}`} title="Hapus" onClick={onHapus} className={`grid min-h-[34px] min-w-[34px] place-items-center rounded-lg bg-[#EF4444]/10 p-1.5 text-[#EF4444] transition hover:bg-[#EF4444] hover:text-white sm:min-h-[38px] sm:min-w-[38px] sm:p-2 ${FOCUS}`}><FontAwesomeIcon icon={faTrash} className="h-3.5 w-3.5 sm:h-4 sm:w-4" /></button>
     </div>
@@ -44,8 +39,6 @@ const JENIS_SARAN = ["RAW MATERIAL", "SM", "HABIS PAKAI"];
 const JENIS_TANPA = "__TANPA__";
 
 export default function KelolaItem() {
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
   const [search, setSearch] = useState("");
   const [divisiFilter, setDivisiFilter] = useState("");
   const [jenisFilter, setJenisFilter] = useState("");
@@ -58,45 +51,12 @@ export default function KelolaItem() {
   const [modal, setModal] = useState(emptyModal);
   const [imageBusy, setImageBusy] = useState(false);
   const [showImport, setShowImport] = useState(false);
-  const [saldo, setSaldo] = useState<Record<number, number>>({});
-  const [saldoLoading, setSaldoLoading] = useState(false);
-  const [ringkasan, setRingkasan] = useState<Record<number, RingkasanStokItem>>({});
-  const [ringkasanLoading, setRingkasanLoading] = useState(false);
-  const [dari, setDari] = useState("");
-  const [sampai, setSampai] = useState("");
-  const [periode, setPeriode] = useState({ dari: "", sampai: "" });
-  const [periodeError, setPeriodeError] = useState<string | null>(null);
-  const periodeRef = useRef(periode);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [bulkUbahJenis, setBulkUbahJenis] = useState(false);
   const [bulkJenis, setBulkJenis] = useState("");
   const [bulkUbahDivisi, setBulkUbahDivisi] = useState(false);
   const [bulkDivisi, setBulkDivisi] = useState("");
   const [bulkBusy, setBulkBusy] = useState(false);
-
-  const refreshAngka = useCallback(async (ids: number[], f: { dari: string; sampai: string }) => {
-    if (ids.length === 0) {
-      setSaldo({});
-      setRingkasan({});
-      return;
-    }
-    setSaldoLoading(true);
-    setRingkasanLoading(true);
-    try {
-      const [hasilSaldo, hasilRingkasan] = await Promise.allSettled([
-        getSaldoGudangBulk(ids),
-        getRingkasanBulkStok(ids, {
-          ...(f.dari ? { dari: f.dari } : {}),
-          ...(f.sampai ? { sampai: f.sampai } : {}),
-        }),
-      ]);
-      setSaldo(hasilSaldo.status === "fulfilled" ? hasilSaldo.value.saldo : {});
-      setRingkasan(hasilRingkasan.status === "fulfilled" ? hasilRingkasan.value : {});
-    } finally {
-      setSaldoLoading(false);
-      setRingkasanLoading(false);
-    }
-  }, []);
 
   const flash = (msg: string) => { setNotice(msg); window.setTimeout(() => setNotice(null), 3000); };
   const load = useCallback(async () => {
@@ -107,56 +67,15 @@ export default function KelolaItem() {
       setDivisi(div);
       setSelected(new Set());
       setError(null);
-      await refreshAngka(items.map((it) => it.id), periodeRef.current);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal memuat data item.");
     } finally {
       setLoading(false);
     }
-  }, [refreshAngka]);
+  }, []);
   useEffect(() => {
     void load();
   }, [load]);
-
-  const bukaStok = (id: number) => navigate(`${pathname}/stok/${id}`);
-
-  const ubahDari = (nilai: string) => {
-    setDari(nilai);
-    if (nilai && sampai && nilai > sampai) {
-      setPeriodeError("Tanggal 'Dari' tidak boleh lebih besar dari 'Sampai'.");
-      setRingkasan({});
-      return;
-    }
-    setPeriodeError(null);
-    const berikutnya = { dari: nilai, sampai };
-    setPeriode(berikutnya);
-    periodeRef.current = berikutnya;
-    void refreshAngka(rows.map((it) => it.id), berikutnya);
-  };
-
-  const ubahSampai = (nilai: string) => {
-    setSampai(nilai);
-    if (dari && nilai && dari > nilai) {
-      setPeriodeError("Tanggal 'Dari' tidak boleh lebih besar dari 'Sampai'.");
-      setRingkasan({});
-      return;
-    }
-    setPeriodeError(null);
-    const berikutnya = { dari, sampai: nilai };
-    setPeriode(berikutnya);
-    periodeRef.current = berikutnya;
-    void refreshAngka(rows.map((it) => it.id), berikutnya);
-  };
-
-  const resetPeriode = () => {
-    setDari("");
-    setSampai("");
-    setPeriodeError(null);
-    const berikutnya = { dari: "", sampai: "" };
-    setPeriode(berikutnya);
-    periodeRef.current = berikutnya;
-    void refreshAngka(rows.map((it) => it.id), berikutnya);
-  };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -323,12 +242,9 @@ export default function KelolaItem() {
   const handleExport = () => {
     const data = filtered.length > 0 ? filtered : rows;
     const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-    const rentang = periode.dari || periode.sampai
-      ? `${(periode.dari || "awal").replace(/-/g, "")}-${(periode.sampai || "akhir").replace(/-/g, "")}`
-      : "semua-tanggal";
-    downloadCsv(`item-${stamp}-${rentang}.csv`, [
-      ["kode", "nama", "divisi", "unit", "jenis", "masuk_legacy", "keluar_legacy", "net_legacy_periode", "stok_gudang_aktif", "aktif"],
-      ...data.map((r) => [r.kode, r.nama, r.divisi?.nama ?? "", r.unit, r.jenis ?? "", ringkasan[r.id]?.masuk ?? "—", ringkasan[r.id]?.keluar ?? "—", ringkasan[r.id]?.net ?? "—", saldo[r.id] ?? "—", r.isActive ? "aktif" : "nonaktif"]),
+    downloadCsv(`item-${stamp}.csv`, [
+      ["kode", "nama", "divisi", "unit", "jenis", "aktif"],
+      ...data.map((r) => [r.kode, r.nama, r.divisi?.nama ?? "", r.unit, r.jenis ?? "", r.isActive ? "aktif" : "nonaktif"]),
     ]);
     flash(`Export ${data.length} item ke CSV.`);
   };
@@ -341,14 +257,14 @@ export default function KelolaItem() {
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#00A8E8] sm:text-xs">Master</p>
           <h1 className="text-xl font-bold tracking-tight text-[#1E3A5F] sm:text-3xl">Master Item & Material</h1>
           <p className="text-xs text-[#6B7280] sm:text-sm">
-            Katalog item untuk transaksi dan permintaan barang. Untuk melihat jumlah stok di setiap gudang, buka menu Warehouse → Stok per Gudang.
+            Katalog item dan material yang menjadi acuan data transaksi.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <button type="button" onClick={openAdd} className={`${primaryBtn} col-span-2 sm:col-span-1`}>
             <FontAwesomeIcon icon={faCirclePlus} className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> Tambah Item
           </button>
-          <button type="button" onClick={handleExport} disabled={loading || saldoLoading || ringkasanLoading || rows.length === 0} className={secondaryBtn} title="Unduh tampil/filter saat ini sebagai CSV">
+          <button type="button" onClick={handleExport} disabled={loading || rows.length === 0} className={secondaryBtn} title="Unduh tampil/filter saat ini sebagai CSV">
             <FontAwesomeIcon icon={faFileExport} className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> Export
           </button>
           <button type="button" onClick={() => setShowImport(true)} className={secondaryBtn}>
@@ -397,25 +313,6 @@ export default function KelolaItem() {
               </label>
             </div>
 
-            <div className="mt-2.5 grid gap-2.5 border-t border-slate-100 pt-2.5 sm:mt-3 sm:grid-cols-[180px_180px_auto_1fr] sm:items-end sm:gap-3 sm:pt-3">
-              <div>
-                <label htmlFor="item-dari" className="mb-1 block text-xs font-medium text-[#1F2937] sm:text-sm">Dari periode</label>
-                <input id="item-dari" type="date" className={`${inputCls} py-2 text-xs sm:text-sm`} value={dari} max={sampai || undefined} onChange={(e) => ubahDari(e.target.value)} />
-              </div>
-              <div>
-                <label htmlFor="item-sampai" className="mb-1 block text-xs font-medium text-[#1F2937] sm:text-sm">Sampai periode</label>
-                <input id="item-sampai" type="date" className={`${inputCls} py-2 text-xs sm:text-sm`} value={sampai} min={dari || undefined} onChange={(e) => ubahSampai(e.target.value)} />
-              </div>
-              <div>
-                {(dari || sampai) && (
-                  <button type="button" onClick={resetPeriode} className={secondaryBtn}>Reset periode</button>
-                )}
-              </div>
-              <p className="text-[11px] text-[#6B7280] sm:pb-2.5 sm:text-right sm:text-xs">
-                Stok, Masuk, Keluar, dan Net dihitung dari InventoryMovement pada gudang aktif; Net adalah Masuk dikurangi Keluar dalam periode terpilih.
-              </p>
-            </div>
-            {periodeError && <p role="alert" className="mt-2 rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/10 px-3 py-2 text-xs text-[#EF4444] sm:mt-3 sm:px-4 sm:py-3 sm:text-sm">{periodeError}</p>}
             <p className="mt-2 text-[11px] text-[#6B7280] sm:mt-3 sm:text-xs">{filtered.length}/{rows.length} tampil{selected.size > 0 ? ` · ${selected.size} dipilih` : ""}</p>
           </section>
 
@@ -472,10 +369,6 @@ export default function KelolaItem() {
                     <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider">Nama</th>
                     <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider">Jenis</th>
                     <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider">Divisi</th>
-                    <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider" title="Jumlah gerakan masuk gudang pada periode terpilih">Masuk</th>
-                    <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider" title="Jumlah gerakan keluar gudang pada periode terpilih">Keluar</th>
-                    <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider" title="Gerakan masuk dikurangi gerakan keluar pada periode terpilih">Net</th>
-                    <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider" title="Total StockBalance dari ledger InventoryMovement pada semua gudang aktif. Tidak termasuk divisi/WIP. Buka Stok untuk rincian per gudang dan transfer.">Stok Gudang</th>
                     <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider">Unit</th>
                     <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider">Status</th>
                     <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider">Aksi</th>
@@ -483,7 +376,7 @@ export default function KelolaItem() {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {filtered.length === 0 ? (
-                    <tr><td colSpan={13} className="px-6 py-6 text-center text-xs italic text-[#6B7280]">Belum ada item.</td></tr>
+                    <tr><td colSpan={9} className="px-6 py-6 text-center text-xs italic text-[#6B7280]">Belum ada item.</td></tr>
                   ) : filtered.map((r, i) => (
                     <tr key={r.id} className="text-xs hover:bg-[#F5F7FA] sm:text-sm">
                       <td className="px-3.5 py-3">
@@ -511,10 +404,6 @@ export default function KelolaItem() {
                       </td>
                       <td className="px-5 py-3 text-[#6B7280]">{r.jenis ?? <span className="italic">—</span>}</td>
                       <td className="px-5 py-3 text-[#6B7280]">{r.divisi?.nama ?? <span className="italic">—</span>}</td>
-                      <td className="px-5 py-3 text-right tabular-nums text-[#0E7A55]">{ringkasanLoading ? "…" : (ringkasan[r.id]?.masuk.toLocaleString("id-ID") ?? "—")}</td>
-                      <td className="px-5 py-3 text-right tabular-nums text-[#B91C1C]">{ringkasanLoading ? "…" : (ringkasan[r.id]?.keluar.toLocaleString("id-ID") ?? "—")}</td>
-                      <td className="px-5 py-3 text-right font-semibold tabular-nums text-[#1F2937]">{ringkasanLoading ? "…" : (ringkasan[r.id]?.net.toLocaleString("id-ID") ?? "—")}</td>
-                      <td className="px-5 py-3 text-right tabular-nums text-[#1F2937]">{saldoLoading ? "…" : (saldo[r.id]?.toLocaleString("id-ID") ?? "—")}</td>
                       <td className="px-5 py-3 text-[#6B7280]">{r.unit}</td>
                       <td className="px-5 py-3">
                         <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${r.isActive ? "bg-[#10B981]/10 text-[#0E7A55]" : "bg-slate-100 text-slate-500"}`}>
@@ -522,7 +411,7 @@ export default function KelolaItem() {
                         </span>
                       </td>
                       <td className="px-5 py-3">
-                        <ItemActions nama={r.nama} onStok={() => bukaStok(r.id)} onEdit={() => openEdit(r)} onHapus={() => void remove(r)} />
+                        <ItemActions nama={r.nama} onEdit={() => openEdit(r)} onHapus={() => void remove(r)} />
                       </td>
                     </tr>
                   ))}
@@ -544,12 +433,7 @@ export default function KelolaItem() {
                       onChange={() => toggleSelect(r.id)}
                       className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[#00A8E8]"
                     />
-                    <button
-                      type="button"
-                      onClick={() => bukaStok(r.id)}
-                      aria-label={`Lihat stok ${r.nama}`}
-                      className={`block w-full text-left ${FOCUS}`}
-                    >
+                    <div className="block w-full text-left">
                       <span className="flex items-center gap-2">
                         {r.imageUrl ? (
                           <img src={getItemImageUrl(r.imageUrl)} alt="" className="h-10 w-10 shrink-0 rounded-lg border border-slate-200 object-cover" loading="lazy" />
@@ -566,24 +450,16 @@ export default function KelolaItem() {
                         {r.kode} · {r.divisi?.nama ?? "—"}{r.jenis ? ` · ${r.jenis}` : ""}
                       </span>
                       <span className="mt-1 flex flex-wrap items-center gap-1.5">
-                        <span title="Total StockBalance dari ledger InventoryMovement pada semua gudang aktif." className="tabular-nums text-xs font-bold text-[#1E3A5F]">
-                          Stok gudang{" "}
-                          {saldoLoading ? "…" : (saldo[r.id]?.toLocaleString("id-ID") ?? "—")}{" "}
-                          <span className="text-[10px] font-medium text-slate-400">{r.unit}</span>
-                        </span>
                         <span
                           className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-bold ${r.isActive ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/25" : "bg-slate-100 text-slate-500"}`}
                         >
                           {r.isActive ? "Aktif" : "Nonaktif"}
                         </span>
                       </span>
-                      <span className="mt-1 block text-[10px] tabular-nums text-slate-500">
-                        {ringkasanLoading ? "Memuat ringkasan…" : `Masuk ${ringkasan[r.id]?.masuk.toLocaleString("id-ID") ?? "—"} · Keluar ${ringkasan[r.id]?.keluar.toLocaleString("id-ID") ?? "—"} · Net ${ringkasan[r.id]?.net.toLocaleString("id-ID") ?? "—"}`}
-                      </span>
-                    </button>
+                    </div>
                   </div>
                   <div className="flex items-center justify-end border-t border-dashed border-slate-100 px-3.5 py-1.5">
-                    <ItemActions nama={r.nama} onStok={() => bukaStok(r.id)} onEdit={() => openEdit(r)} onHapus={() => void remove(r)} />
+                    <ItemActions nama={r.nama} onEdit={() => openEdit(r)} onHapus={() => void remove(r)} />
                   </div>
                 </li>
               ))}

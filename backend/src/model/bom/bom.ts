@@ -275,15 +275,6 @@ export async function updateBom(id: number, data: UpdateBomInput) {
 
   await assertNoSubassemblyCycle(finalSubassemblyId, itemsForCycle);
 
-  // BOM yang sudah dipakai transaksi produksi TIDAK boleh ditimpa: histori
-  // kebutuhan teoretis harus tetap dapat direproduksi. Perubahan = versi baru.
-  const referenced = await prisma.hasilProduksiHarian.count({ where: { bomId: id } });
-  const changesItems = data.items !== undefined;
-  const changesVersion = data.version !== undefined && data.version !== existing.version;
-  if (referenced > 0 && (changesItems || changesVersion)) {
-    throw new BomTerkunciError();
-  }
-
   return prisma.$transaction(async (tx) => {
     await tx.bom.update({
       where: { id },

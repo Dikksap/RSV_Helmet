@@ -48,62 +48,21 @@ export async function listGudang(statusScope?: string[] | null) {
 }
 
 export async function createGudang(input: GudangInput) {
-  return prisma.$transaction(async (tx) => {
-    const gudang = await tx.gudang.create({
-      data: {
-        kode: input.kode,
-        name: input.name,
-        isActive: input.isActive ?? true,
-      },
-      select: { id: true, kode: true, name: true, isActive: true },
-    });
-    await tx.inventoryLocation.create({
-      data: {
-        code: `WH-${gudang.id}`,
-        name: gudang.name,
-        type: "WAREHOUSE",
-        gudangId: gudang.id,
-        isActive: gudang.isActive,
-      },
-    });
-    return tx.gudang.findUniqueOrThrow({
-      where: { id: gudang.id },
-      select: warehouseSelect,
-    });
+  return prisma.gudang.create({
+    data: {
+      kode: input.kode,
+      name: input.name,
+      isActive: input.isActive ?? true,
+    },
+    select: warehouseSelect,
   });
 }
 
 export async function updateGudang(id: number, input: Partial<GudangInput>) {
-  return prisma.$transaction(async (tx) => {
-    const gudang = await tx.gudang.update({
-      where: { id },
-      data: input,
-      select: { id: true, kode: true, name: true, isActive: true },
-    });
-    const location = await tx.inventoryLocation.findUnique({
-      where: { gudangId: id },
-      select: { id: true },
-    });
-    if (location) {
-      await tx.inventoryLocation.update({
-        where: { id: location.id },
-        data: { name: gudang.name, isActive: gudang.isActive },
-      });
-    } else {
-      await tx.inventoryLocation.create({
-        data: {
-          code: `WH-${gudang.id}`,
-          name: gudang.name,
-          type: "WAREHOUSE",
-          gudangId: gudang.id,
-          isActive: gudang.isActive,
-        },
-      });
-    }
-    return tx.gudang.findUniqueOrThrow({
-      where: { id },
-      select: warehouseSelect,
-    });
+  return prisma.gudang.update({
+    where: { id },
+    data: input,
+    select: warehouseSelect,
   });
 }
 

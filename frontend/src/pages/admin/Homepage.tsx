@@ -6,7 +6,6 @@ import {
   faArrowRight,
   faArrowUpRightFromSquare,
   faBoxesStacked,
-  faClipboardList,
   faMagnifyingGlass,
   faPrint,
   faQrcode,
@@ -33,8 +32,8 @@ type ModuleSection = {
 
 const SECTIONS: ModuleSection[] = [
   { key: "produksi", label: BARANG_PRODUKSI.label, description: "Kelola aktivitas dan proses produksi", icon: BARANG_PRODUKSI.icon, items: BARANG_PRODUKSI.children },
-  { key: "manajemen", label: MANAJEMEN.label, description: "Perencanaan dan pencatatan operasional", icon: MANAJEMEN.icon, items: MANAJEMEN.children },
-  { key: "warehouse", label: WAREHOUSE.label, description: "Persediaan, opname, dan pergerakan stok", icon: WAREHOUSE.icon, items: WAREHOUSE.children },
+  { key: "manajemen", label: MANAJEMEN.label, description: "Batch dan struktur BOM", icon: MANAJEMEN.icon, items: MANAJEMEN.children },
+  { key: "warehouse", label: WAREHOUSE.label, description: "Katalog item dan master gudang", icon: WAREHOUSE.icon, items: WAREHOUSE.children },
   { key: "karyawan", label: KARYAWAN.label, description: "Data personalia, peran, dan hak akses", icon: KARYAWAN.icon, items: KARYAWAN.children },
   { key: "pengaturan", label: PENGATURAN.label, description: "Variant produk dan data acuan sistem", icon: PENGATURAN.icon, items: PENGATURAN.children },
   { key: "integrasi", label: NAV_INTEGRASI.label, description: "Sinkronisasi dengan layanan eksternal", icon: NAV_INTEGRASI.icon, items: NAV_INTEGRASI.children },
@@ -43,7 +42,7 @@ const SECTIONS: ModuleSection[] = [
 const QUICK_ACTIONS: { to: string; label: string; description: string; icon: IconDefinition }[] = [
   { to: "/scan-qr", label: "Scan barang", description: "Cari barang lewat QR / barcode", icon: faQrcode },
   { to: "/cetak-label", label: "Cetak label", description: "Label QR dan hangtag siap tempel", icon: faPrint },
-  { to: "/admin/permintaan-barang", label: "Permintaan barang", description: "Tinjau dan setujui pengajuan", icon: faClipboardList },
+  { to: "/admin/gudang", label: "Kelola gudang", description: "Atur master lokasi penyimpanan", icon: faBoxesStacked },
   { to: "/admin/stok-produksi", label: "Stok produksi", description: "Pantau stok koli hasil produksi", icon: faBoxesStacked },
 ];
 
@@ -96,7 +95,7 @@ function Homepage() {
               Beranda administrator
             </h1>
             <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-slate-500">
-              Selamat bekerja, {firstName}. Semua modul produksi, warehouse, dan master data bisa
+              Selamat bekerja, {firstName}. Semua modul warehouse dan master data bisa
               dibuka dari satu tempat.
             </p>
           </div>
@@ -126,7 +125,7 @@ function Homepage() {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Cari modul, misalnya “opname”, “BOM”, atau “karyawan”…"
+            placeholder="Cari modul, misalnya “BOM”, “barang”, atau “karyawan”…"
             className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-10 text-[13px] text-navy-900 outline-none transition placeholder:text-slate-400 focus:border-accent-500/60 focus:bg-white focus:ring-2 focus:ring-accent-500/15"
           />
           {query && (

@@ -1,1 +1,0 @@
-Single React/Vite application that renders role-based admin, warehouse, production, and public pages behind a shared API client, packaged for Electron desktop and Android via Capacitor.

@@ -1,23 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const prismaMock = vi.hoisted(() => {
-  const tx = {
-    gudang: {
-      create: vi.fn(),
-      update: vi.fn(),
-      findUniqueOrThrow: vi.fn(),
-    },
-    inventoryLocation: {
-      create: vi.fn(),
-      findUnique: vi.fn(),
-      update: vi.fn(),
-    },
-  };
-  return {
-    tx,
-    $transaction: vi.fn((callback: (transaction: typeof tx) => unknown) => callback(tx)),
-  };
-});
+const prismaMock = vi.hoisted(() => ({
+  gudang: {
+    create: vi.fn(),
+    update: vi.fn(),
+  },
+}));
 
 vi.mock("../src/lib/prisma.js", () => ({ default: prismaMock }));
 
@@ -28,15 +16,8 @@ describe("warehouse master model", () => {
     vi.clearAllMocks();
   });
 
-  it("creates a linked warehouse inventory location transactionally", async () => {
-    prismaMock.tx.gudang.create.mockResolvedValue({
-      id: 8,
-      kode: "WH8",
-      name: "Gudang Baru",
-      isActive: true,
-    });
-    prismaMock.tx.inventoryLocation.create.mockResolvedValue({ id: 12 });
-    prismaMock.tx.gudang.findUniqueOrThrow.mockResolvedValue({
+  it("creates a warehouse with the default active flag", async () => {
+    prismaMock.gudang.create.mockResolvedValue({
       id: 8,
       kode: "WH8",
       name: "Gudang Baru",
@@ -47,27 +28,14 @@ describe("warehouse master model", () => {
 
     await createGudang({ kode: "WH8", name: "Gudang Baru" });
 
-    expect(prismaMock.$transaction).toHaveBeenCalledOnce();
-    expect(prismaMock.tx.inventoryLocation.create).toHaveBeenCalledWith({
-      data: {
-        code: "WH-8",
-        name: "Gudang Baru",
-        type: "WAREHOUSE",
-        gudangId: 8,
-        isActive: true,
-      },
+    expect(prismaMock.gudang.create).toHaveBeenCalledWith({
+      data: { kode: "WH8", name: "Gudang Baru", isActive: true },
+      select: expect.any(Object),
     });
   });
 
-  it("synchronizes the linked inventory location when a warehouse changes", async () => {
-    prismaMock.tx.gudang.update.mockResolvedValue({
-      id: 8,
-      kode: "WH8",
-      name: "Gudang Diperbarui",
-      isActive: false,
-    });
-    prismaMock.tx.inventoryLocation.findUnique.mockResolvedValue({ id: 12 });
-    prismaMock.tx.gudang.findUniqueOrThrow.mockResolvedValue({
+  it("updates a warehouse without touching removed inventory tables", async () => {
+    prismaMock.gudang.update.mockResolvedValue({
       id: 8,
       kode: "WH8",
       name: "Gudang Diperbarui",
@@ -78,9 +46,10 @@ describe("warehouse master model", () => {
 
     await updateGudang(8, { name: "Gudang Diperbarui", isActive: false });
 
-    expect(prismaMock.tx.inventoryLocation.update).toHaveBeenCalledWith({
-      where: { id: 12 },
+    expect(prismaMock.gudang.update).toHaveBeenCalledWith({
+      where: { id: 8 },
       data: { name: "Gudang Diperbarui", isActive: false },
+      select: expect.any(Object),
     });
   });
 });

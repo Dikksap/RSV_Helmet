@@ -6,6 +6,9 @@
 - [BomBuilder.tsx](file://frontend/src/components/admin/BOM/BomBuilder.tsx)
 - [bomTree.ts](file://frontend/src/components/admin/BOM/bomTree.ts)
 - [DaftarBarang.tsx](file://frontend/src/pages/admin/DaftarBarang.tsx)
+- [FilterSection.tsx](file://frontend/src/components/admin/DaftarBarang/FilterSection.tsx)
+- [barangFilters.ts](file://frontend/src/lib/barangFilters.ts)
+- [useBarangFilters.ts](file://frontend/src/lib/useBarangFilters.ts)
 - [BarangTable.tsx](file://frontend/src/components/admin/DaftarBarang/BarangTable.tsx)
 - [DaftarPermintaan.tsx](file://frontend/src/pages/admin/DaftarPermintaan.tsx)
 - [approval.ts](file://frontend/src/components/admin/DaftarPermintaan/approval.ts)
@@ -21,6 +24,13 @@
 - [types.ts](file://frontend/src/components/admin/RoutingProduksi/types.ts)
 - [VariantProduk.tsx](file://frontend/src/pages/admin/VariantProduk.tsx)
 </cite>
+
+## Update Summary
+**Changes Made**
+- Updated Product Listing (DaftarBarang) section to reflect comprehensive filter management system
+- Added new sections for centralized state management and debounced search functionality
+- Enhanced filter utilities and patching mechanisms documentation
+- Updated architecture diagrams to show integrated filtering interface
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -42,7 +52,8 @@ The admin interface is organized by feature under `frontend/src/pages/admin` wit
 ```mermaid
 graph TB
 Page_BOM["Page: BOM"] --> Comp_BOM["Component: BomBuilder"]
-Page_Barang["Page: Daftar Barang"] --> Table_Barang["Component: BarangTable"]
+Page_Barang["Page: Daftar Barang"] --> Filter_Section["Component: FilterSection"]
+Page_Barang --> Table_Barang["Component: BarangTable"]
 Page_Permintaan["Page: Daftar Permintaan"] --> ApprovalLogic["Logic: approval.ts"]
 Page_Laporan["Page: Laporan Produksi"] --> Content_Laporan["Component: LaporanProduksiContent"]
 Page_Material["Page: Pemakaian Material"] --> Index_Material["Exports: PemakaianMaterial index"]
@@ -56,6 +67,7 @@ Page_Variant["Page: Variant Produk"] --> Types_Variant["Types: Variant types"]
 - [BOM.tsx:1-6](file://frontend/src/pages/admin/BOM.tsx#L1-L6)
 - [BomBuilder.tsx:1-10](file://frontend/src/components/admin/BOM/BomBuilder.tsx#L1-L10)
 - [DaftarBarang.tsx:1-45](file://frontend/src/pages/admin/DaftarBarang.tsx#L1-L45)
+- [FilterSection.tsx:1-45](file://frontend/src/components/admin/DaftarBarang/FilterSection.tsx#L1-L45)
 - [BarangTable.tsx:1-40](file://frontend/src/components/admin/DaftarBarang/BarangTable.tsx#L1-L40)
 - [DaftarPermintaan.tsx:1-48](file://frontend/src/pages/admin/DaftarPermintaan.tsx#L1-L48)
 - [approval.ts:1-46](file://frontend/src/components/admin/DaftarPermintaan/approval.ts#L1-L46)
@@ -84,7 +96,7 @@ Page_Variant["Page: Variant Produk"] --> Types_Variant["Types: Variant types"]
 
 ## Core Components
 - BOM Management (BomBuilder): Builds hierarchical Bill of Materials for products or subassemblies, supports drag-and-drop composition, blueprint reuse, validation, and persistence to the backend.
-- Product Listing (DaftarBarang): Full CRUD and mutation workflow for finished goods, including search, filter chips, pagination, live updates, bulk operations, and status transitions.
+- Product Listing (DaftarBarang): Full CRUD and mutation workflow for finished goods with comprehensive filter management system including centralized state management, debounced search, and improved filter patching utilities. Search functionality is now integrated into the broader filtering interface.
 - Request Management (DaftarPermintaan): Approvals workflow for material requests with role-based permissions, detail drawer, CSV export, and grouped summaries.
 - Production Reports (LaporanProduksi): Multi-tab reporting for finished goods, material consumption, traceability, and reconciliation with period and master-data filters.
 - Material Consumption (PemakaianMaterial): Tracks material usage per division, integrates approved requests, WIP stock board, create/edit/delete transactions, and CSV exports.
@@ -175,27 +187,36 @@ Key implementation highlights:
 - [bomTree.ts:1-20](file://frontend/src/components/admin/BOM/bomTree.ts#L1-L20)
 
 ### Product Listing (DaftarBarang)
-DaftarBarang provides comprehensive product listing and management:
-- Search mode vs filter mode with separate endpoints.
-- Filter chips for status, variant, style/color/size, warehouse, date range, return history, and packing flags.
-- Pagination with server-side results and summary metrics.
-- Live socket updates debounced to avoid request storms.
-- Create/Edit forms for barang with variant selection, batch detachment, optional kode/tanggal/keterangan.
-- Bulk edit and bulk warehouse mutation.
-- Detail view, history modal, hangtag modal, QR modal, and import modal.
-- Permission checks for admin and scoped actions.
+DaftarBarang provides comprehensive product listing and management with an advanced filter management system:
+
+**Updated** The component now features a comprehensive filter management system with centralized state management, debounced search, and improved filter patching utilities. Search functionality has been integrated into the broader filtering interface rather than operating as a separate feature.
+
+Key features include:
+- **Centralized Filter State Management**: Uses `useBarangFilters` hook for unified filter state with automatic debouncing
+- **Comprehensive Filter Interface**: Collapsible filter panel with status, variant, style/color/size, warehouse, date range, return history, and packing flags
+- **Debounced Search**: 400ms debounced search integrated into the main filter interface
+- **Smart Filter Patching**: Intelligent field relationship handling (e.g., warehouse vs no-warehouse, group vs no-group)
+- **Active Filter Chips**: Visual representation of active filters with individual clear buttons
+- **Filter Count Badge**: Shows number of active filters in the filter button
+- **Server-Side Filtering**: Efficient API calls with combined search and filter parameters
 
 ```mermaid
 sequenceDiagram
 participant User as "Admin User"
 participant Page as "DaftarBarang"
+participant FilterHook as "useBarangFilters"
+participant FilterSection as "FilterSection"
 participant API as "Barang API"
 participant Socket as "LiveSocket"
 participant Modal as "Modals"
 User->>Page : Apply filters/search
-Page->>API : getBarangPage or searchBarang
+Page->>FilterHook : patchFilters()
+FilterHook->>FilterHook : Debounce search (400ms)
+FilterHook->>Page : listParams updated
+Page->>API : getBarangPage(listParams)
 API-->>Page : Rows + meta
 Page->>Page : Render table + summary
+FilterSection->>Page : Active filter chips display
 Socket-->>Page : Event "barang.*"
 Page->>API : Debounced refresh
 User->>Page : Open create/edit/mutasi
@@ -211,6 +232,7 @@ Page->>API : Refresh summary + list
 - [DaftarBarang.tsx:396-423](file://frontend/src/pages/admin/DaftarBarang.tsx#L396-L423)
 - [DaftarBarang.tsx:430-445](file://frontend/src/pages/admin/DaftarBarang.tsx#L430-L445)
 - [DaftarBarang.tsx:659-756](file://frontend/src/pages/admin/DaftarBarang.tsx#L659-L756)
+- [FilterSection.tsx:91-104](file://frontend/src/components/admin/DaftarBarang/FilterSection.tsx#L91-L104)
 
 Table implementation details:
 - BarangTable supports density toggle, column visibility, copy-to-clipboard, mobile cards, desktop table, selection, and action buttons.
@@ -219,6 +241,9 @@ Table implementation details:
 **Section sources**
 - [DaftarBarang.tsx:250-323](file://frontend/src/pages/admin/DaftarBarang.tsx#L250-L323)
 - [DaftarBarang.tsx:396-423](file://frontend/src/pages/admin/DaftarBarang.tsx#L396-L423)
+- [FilterSection.tsx:1-324](file://frontend/src/components/admin/DaftarBarang/FilterSection.tsx#L1-L324)
+- [barangFilters.ts:30-51](file://frontend/src/lib/barangFilters.ts#L30-L51)
+- [useBarangFilters.ts:1-28](file://frontend/src/lib/useBarangFilters.ts#L1-L28)
 - [BarangTable.tsx:96-175](file://frontend/src/components/admin/DaftarBarang/BarangTable.tsx#L96-L175)
 - [BarangTable.tsx:491-644](file://frontend/src/components/admin/DaftarBarang/BarangTable.tsx#L491-L644)
 
@@ -477,6 +502,8 @@ Page_DaftarBarang["Page: DaftarBarang"] --> API_Barang["API: barang"]
 Page_DaftarBarang --> API_Master["API: masterData"]
 Page_DaftarBarang --> API_Gudang["API: gudang"]
 Page_DaftarBarang --> API_Mutasi["API: mutasi"]
+Page_DaftarBarang --> FilterHook["Hook: useBarangFilters"]
+Page_DaftarBarang --> FilterSection["Component: FilterSection"]
 Page_DaftarBarang --> Table_Barang["Component: BarangTable"]
 Page_Pemakaian["Page: PemakaianMaterial"] --> API_Pemakaian["API: pemakaianMaterial"]
 Page_Pemakaian --> API_Permintaan["API: permintaanBarang"]
@@ -493,6 +520,8 @@ Page_Variant --> API_MasterData["API: masterData"]
 
 **Diagram sources**
 - [DaftarBarang.tsx:14-45](file://frontend/src/pages/admin/DaftarBarang.tsx#L14-L45)
+- [FilterSection.tsx:1-45](file://frontend/src/components/admin/DaftarBarang/FilterSection.tsx#L1-L45)
+- [useBarangFilters.ts:1-28](file://frontend/src/lib/useBarangFilters.ts#L1-L28)
 - [PemakaianMaterial.tsx:1-17](file://frontend/src/pages/admin/PemakaianMaterial.tsx#L1-L17)
 - [PlanProduction.tsx:27-49](file://frontend/src/pages/admin/PlanProduction.tsx#L27-L49)
 - [RealisasiProduksi.tsx:1-11](file://frontend/src/pages/admin/RealisasiProduksi.tsx#L1-L11)
@@ -501,6 +530,8 @@ Page_Variant --> API_MasterData["API: masterData"]
 
 **Section sources**
 - [DaftarBarang.tsx:14-45](file://frontend/src/pages/admin/DaftarBarang.tsx#L14-L45)
+- [FilterSection.tsx:1-45](file://frontend/src/components/admin/DaftarBarang/FilterSection.tsx#L1-L45)
+- [useBarangFilters.ts:1-28](file://frontend/src/lib/useBarangFilters.ts#L1-L28)
 - [PemakaianMaterial.tsx:1-17](file://frontend/src/pages/admin/PemakaianMaterial.tsx#L1-L17)
 - [PlanProduction.tsx:27-49](file://frontend/src/pages/admin/PlanProduction.tsx#L27-L49)
 - [RealisasiProduksi.tsx:1-11](file://frontend/src/pages/admin/RealisasiProduksi.tsx#L1-L11)
@@ -513,8 +544,7 @@ Page_Variant --> API_MasterData["API: masterData"]
 - Memoized computations for filtered options and derived statistics improve rendering performance.
 - Skeleton loaders and error banners provide responsive UX during async operations.
 - Local draft persistence avoids repeated network calls for unsaved work.
-
-[No sources needed since this section provides general guidance]
+- **Enhanced**: Centralized filter state management reduces redundant computations and improves filter performance through intelligent patching utilities.
 
 ## Troubleshooting Guide
 Common issues and resolutions:
@@ -523,6 +553,7 @@ Common issues and resolutions:
 - Approval restrictions: Ensure role permits approval; map items to master data where required.
 - Locked dates in Realisasi: Past dates are locked unless manually overridden.
 - Duplicate combinations in Variants: Backend returns conflict; adjust style/color/size selection.
+- **Filter Issues**: Clear all filters using the reset button; check for conflicting filter combinations (e.g., warehouse vs no-warehouse); verify debounced search is working properly.
 
 **Section sources**
 - [BomBuilder.tsx:397-539](file://frontend/src/components/admin/BOM/BomBuilder.tsx#L397-L539)
@@ -532,6 +563,4 @@ Common issues and resolutions:
 - [VariantProduk.tsx:219-264](file://frontend/src/pages/admin/VariantProduk.tsx#L219-L264)
 
 ## Conclusion
-The admin components implement robust, modular interfaces for managing production data across BOMs, products, requests, reports, material consumption, planning, realization, routing, and variants. They emphasize clear state management, validation, user feedback, and separation of concerns between pages, components, and utilities. This structure supports scalable maintenance and extension of the RSV Helmet production system.
-
-[No sources needed since this section summarizes without analyzing specific files]
+The admin components implement robust, modular interfaces for managing production data across BOMs, products, requests, reports, material consumption, planning, realization, routing, and variants. They emphasize clear state management, validation, user feedback, and separation of concerns between pages, components, and utilities. The enhanced filter management system in DaftarBarang demonstrates improved performance and user experience through centralized state management, debounced search, and intelligent filter patching utilities. This structure supports scalable maintenance and extension of the RSV Helmet production system.

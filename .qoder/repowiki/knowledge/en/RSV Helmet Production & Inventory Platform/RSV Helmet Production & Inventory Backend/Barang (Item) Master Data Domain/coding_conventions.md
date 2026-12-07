@@ -1,6 +1,0 @@
-- Controller handlers wrap each mutation in try/catch, extract error messages via `errorMessage`, map them to HTTP codes through `errorStatus`, and special-case duplicate-key messages containing 'sudah ada' to return 409.
-- All multi-step writes (create, update, delete, status change, bulk generate) run inside `prisma.$transaction(async (tx: PrismaTransactionClient) => ...)` blocks, often preceded by a `SELECT ... FOR UPDATE` raw lock on the target row or counter.
-- After any write that affects cached barang data, `clearBarangCache()` is called before returning the result.
-- Barcode identifiers follow the `BC${nomorBatch.padStart(3)}-${kodeVariant}-${DDMMYY}-${counter.padStart(4)}` format produced by a shared `generateKodeBarang` helper.
-- Status values are normalized to uppercase strings validated against the active `StatusBarang` rows in `statusBarang`, and transitions are checked via `isTransitionAllowed` / `getAllowedTransitions` reading from the `statusTransition` table.
-- Role-based visibility is enforced by passing `req.access.statusView` (a `string[] | null`) through `barangScope` and `statusScopeFilter`, where `null` means admin sees everything and an empty array denies all.

@@ -19,12 +19,7 @@ import RekapBarangVariant from "./pages/admin/RekapBarangVariant.tsx";
 import { LiveSocketProvider } from "./lib/LiveSocketContext.tsx";
 import LandingPage from "./pages/public/LandingPage.tsx";
 import LiveView from "./pages/public/LiveView.tsx";
-import PermintaanBarang from "./pages/public/PermintaanBarang.tsx";
-import PratinjauPermintaan from "./pages/public/PratinjauPermintaan.tsx";
 import PengaturanBarangProduksi from "./pages/admin/PengaturanBarangProduksi.tsx";
-import PlanProduction from "./pages/admin/PlanProduction.tsx";
-import RealisasiProduksi from "./pages/admin/RealisasiProduksi.tsx";
-import SpkProduksi from "./pages/admin/SpkProduksi.tsx";
 import IntegrasiJurnal from "./pages/admin/IntegrasiJurnal.tsx";
 import PrintManager from "./pages/public/PrintManager.tsx";
 import ScanQr from "./pages/public/ScanQr.tsx";
@@ -33,19 +28,12 @@ import ArsipStokProduksi from "./pages/admin/ArsipStokProduksi.tsx";
 import KelolaKaryawan from "./pages/admin/KelolaKaryawan.tsx";
 import KelolaDivisi from "./pages/admin/KelolaDivisi.tsx";
 import KelolaBatch from "./pages/admin/KelolaBatch.tsx";
-import Lokasi from "./pages/admin/Lokasi.tsx";
-import InventoryLedger from "./pages/admin/InventoryLedger.tsx";
+import KelolaGudang from "./pages/admin/KelolaGudang.tsx";
 import KelolaItem from "./pages/admin/KelolaItem.tsx";
-import BOM from "./pages/admin/BOM.tsx";import StokItem from "./pages/admin/StokItem.tsx";
+import BOM from "./pages/admin/BOM.tsx";
 import DaftarBOM from "./pages/admin/DaftarBOM.tsx";
-import StokOpname from "./pages/admin/StokOpname.tsx";
 import RiwayatMutasi from "./pages/admin/RiwayatMutasi.tsx";
-import DaftarPermintaan from "./pages/admin/DaftarPermintaan.tsx";
-import PemakaianMaterial from "./pages/admin/PemakaianMaterial.tsx";
-import LaporanProduksi from "./pages/admin/LaporanProduksi.tsx";
-import RoutingProduksi from "./pages/admin/RoutingProduksi.tsx";
 import HomepageGudang from "./pages/gudang/HomepageGudang.tsx";
-import ProduksiHome from "./pages/produksi/ProduksiHome.tsx";
 import Profil from "./pages/Profil.tsx";
 import Login from "./pages/public/Login.tsx";
 import DevWatermark from "./components/DevWatermark.tsx";
@@ -60,8 +48,6 @@ const routes = (
       <Route path="/" element={<LandingPage />} />
       <Route path="/cetak-label" element={<RequireRole roles={["admin", "user"]}><CetakLabel /></RequireRole>} />
       <Route path="/live-view" element={<RequireRole roles={["admin"]}><LiveView /></RequireRole>} />
-      <Route path="/permintaan-barang" element={<PermintaanBarang />} />
-      <Route path="/permintaan-barang/pratinjau" element={<PratinjauPermintaan />} />
       <Route path="/print_manager" element={<PrintManager />} />
       <Route path="/scan-qr" element={<RequireRole roles={["admin", "user"]}><ScanQr /></RequireRole>} />
       <Route path="/profil" element={<RequireRole roles={["admin", "gudang", "user", "produksi", "qc"]}><Profil /></RequireRole>} />
@@ -86,23 +72,14 @@ const routes = (
       <Route path="/admin/role" element={<KelolaPermission />} />
       <Route path="/admin/divisi" element={<KelolaDivisi />} />
       <Route path="/admin/batch" element={<KelolaBatch />} />
-      <Route path="/admin/lokasi" element={<Lokasi />} />
-      <Route path="/admin/ledger-lokasi" element={<InventoryLedger />} />
-      <Route path="/admin/permintaan-barang" element={<DaftarPermintaan />} />
-<Route path="/admin/pemakaian-material" element={<PemakaianMaterial />} />
+      <Route path="/admin/gudang" element={<KelolaGudang />} />
       <Route path="/admin/item" element={<KelolaItem />} />
-      <Route path="/admin/item/stok/:id" element={<StokItem />} />
 <Route path="/admin/bom/daftar" element={<DaftarBOM />} />
-<Route path="/admin/bom" element={<BOM />} />      <Route path="/admin/stok-opname" element={<StokOpname />} />
+<Route path="/admin/bom" element={<BOM />} />
       <Route path="/admin/variant-produk" element={<Navigate to="/admin/pengaturan/variant-produk" replace />} />
       <Route path="/admin/master-data" element={<Navigate to="/admin/pengaturan/master-data" replace />} />
       <Route path="/admin/pengaturan/*" element={<PengaturanBarangProduksi />} />
-      <Route path="/admin/plan-production/*" element={<PlanProduction />} />
-      <Route path="/admin/spk" element={<SpkProduksi />} />
       <Route path="/admin/integrasi-jurnal" element={<IntegrasiJurnal />} />
-      <Route path="/admin/realisasi-produksi" element={<RealisasiProduksi />} />
-      <Route path="/admin/laporan-produksi" element={<LaporanProduksi />} />
-      <Route path="/admin/routing-produksi" element={<RoutingProduksi />} />
       <Route path="/admin/profil" element={<Profil />} />
     </Route>
 
@@ -121,22 +98,11 @@ const routes = (
       <Route path="/gudang/arsip-stok-produksi" element={<ArsipStokProduksi />} />
       <Route path="/gudang/mutasi" element={<RiwayatMutasi />} />
       <Route path="/gudang/item" element={<KelolaItem />} />
-      <Route path="/gudang/item/stok/:id" element={<StokItem />} />
-      <Route path="/gudang/stok-opname" element={<StokOpname />} />
-      <Route path="/gudang/permintaan-barang" element={<DaftarPermintaan />} />
-<Route path="/gudang/pemakaian-material" element={<PemakaianMaterial />} />
+      <Route path="/gudang/gudang" element={<KelolaGudang />} />
       <Route path="/gudang/profil" element={<Profil />} />
     </Route>
 
-    <Route path="/produksi" element={<Navigate to="/produksi/home" replace />} />
-    <Route
-      path="/produksi/home"
-      element={
-        <RequireRole roles={["produksi", "admin"]}>
-          <ProduksiHome />
-        </RequireRole>
-      }
-    />
+    <Route path="/produksi/*" element={<Navigate to="/admin/home" replace />} />
     <Route path="*" element={<NotFound />} />
   </Routes>
 );

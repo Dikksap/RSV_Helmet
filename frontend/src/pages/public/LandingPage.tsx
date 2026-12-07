@@ -209,34 +209,6 @@ const OPERATOR_MODULES: Module[] = [
       </>,
     ),
   },
-  {
-    title: "Permintaan Barang",
-    desc: "Ajukan kebutuhan barang, tanpa perlu login.",
-    to: "/permintaan-barang",
-    isPublic: true,
-    icon: svg(
-      <>
-        <path d="M9 3h6a2 2 0 0 1 2 2v1h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2V5a2 2 0 0 1 2-2z" />
-        <path d="M8 12h8M8 16h5" />
-      </>,
-    ),
-  },
-];
-
-const PRODUKSI_MODULES: Module[] = [
-  {
-    title: "Produksi",
-    desc: "Catat hasil produksi harian dan pemakaian material.",
-    to: "/produksi/home",
-    roles: ["produksi", "admin"],
-    icon: svg(
-      <>
-        <path d="M3 21h18" />
-        <path d="M5 21V8l5 3V8l5 3V5l5 3v13" />
-        <path d="M9 21v-4h6v4" />
-      </>,
-    ),
-  },
 ];
 
 const ADMIN_MODULES: Module[] = [
@@ -268,16 +240,9 @@ const SECTIONS: Section[] = [
   {
     id: "operator",
     title: "Operator",
-    desc: "Aktivitas harian di lapangan: pindai, cetak, dan ajukan permintaan.",
+    desc: "Aktivitas harian di lapangan: pindai dan cetak label QR.",
     accent: "cyan",
     modules: OPERATOR_MODULES,
-  },
-  {
-    id: "produksi",
-    title: "Produksi",
-    desc: "Pencatatan hasil produksi dan pemakaian material.",
-    accent: "amber",
-    modules: PRODUKSI_MODULES,
   },
   {
     id: "admin",
@@ -621,7 +586,7 @@ function LandingPage() {
   const user = role ? getUser() : null;
   const name = user?.name ?? "Operator";
   const dashboardTo =
-    role === "admin" ? "/admin/home" : role === "gudang" ? "/gudang/home" : role === "produksi" ? "/produksi/home" : null;
+    role === "admin" ? "/admin/home" : role === "gudang" ? "/gudang/home" : null;
   const workTo = dashboardTo ?? (role === "user" ? "/scan-qr" : null);
   const canOpenProfile = !!role && ["admin", "gudang", "user", "produksi", "qc"].includes(role);
 
@@ -902,12 +867,12 @@ function LandingPage() {
                     </>
                   )}
                 </button>
-                <Link
-                  to="/permintaan-barang"
+                <a
+                  href="#modul"
                   className={`inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/[0.06] px-6 text-[15px] font-semibold text-white no-underline backdrop-blur transition duration-200 hover:-translate-y-0.5 hover:border-white/35 hover:bg-white/10 active:translate-y-0 active:scale-[0.98] sm:w-auto ${FOCUS}`}
                 >
-                  Permintaan Barang
-                </Link>
+                  Lihat Modul
+                </a>
               </div>
 
               <ul data-reveal="" style={reveal(330, 14)} className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-white/55">
@@ -1062,7 +1027,7 @@ function LandingPage() {
               </span>
             </div>
             <p className="mt-4 max-w-xs text-[13px] leading-relaxed">
-              Sistem inventaris internal untuk memantau pergerakan barang, produksi, dan permintaan gudang.
+              Sistem inventaris internal untuk memantau pergerakan barang, stok, dan master data gudang.
             </p>
           </div>
 
@@ -1078,11 +1043,6 @@ function LandingPage() {
                 <a href="#kapabilitas" className={`rounded text-inherit no-underline transition hover:text-white ${FOCUS}`}>
                   Kapabilitas
                 </a>
-              </li>
-              <li>
-                <Link to="/permintaan-barang" className={`rounded text-inherit no-underline transition hover:text-white ${FOCUS}`}>
-                  Permintaan Barang
-                </Link>
               </li>
               <li>
                 <Link

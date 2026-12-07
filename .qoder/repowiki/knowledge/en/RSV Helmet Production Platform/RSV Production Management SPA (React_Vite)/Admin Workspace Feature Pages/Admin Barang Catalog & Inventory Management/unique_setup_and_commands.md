@@ -1,0 +1,1 @@
+None — standard React/Vite build; no special scripts or env vars required.

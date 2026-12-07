@@ -1,1 +1,0 @@
-Frontend HTTP client modules that wrap the RSV backend REST API, handling authentication, error translation, and typed data access for every business domain.

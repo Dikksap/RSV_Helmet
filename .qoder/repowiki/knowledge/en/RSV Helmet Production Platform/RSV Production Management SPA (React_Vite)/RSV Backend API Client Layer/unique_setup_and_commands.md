@@ -1,0 +1,1 @@
+Requires `VITE_API_URL` env var to point at the running backend (defaults to `http://127.0.0.1:8000/api`); Google login additionally requires Firebase configured in `../lib/firebase`.

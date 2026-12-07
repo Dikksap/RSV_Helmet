@@ -1,6 +1,0 @@
-- Each domain is implemented as a trio of files under `routes/`, `controller/`, and `model/` sharing the same folder name.
-- Controllers delegate all persistence to model functions; routes/controllers never call Prisma directly.
-- Shared services (Prisma client, Redis, JWT, Firebase, image storage) are imported from `src/lib/` rather than instantiated per module.
-- Route handlers validate inputs and return standardized JSON responses; errors propagate through the shared error path.
-- Domain state changes that affect other consumers emit events via the Redis-backed WebSocket broadcaster in `src/websocket/socket.ts`.
-- Database access goes through Prisma generated types from `prisma/schema.prisma`; new tables require a migration under `prisma/migrations/`.

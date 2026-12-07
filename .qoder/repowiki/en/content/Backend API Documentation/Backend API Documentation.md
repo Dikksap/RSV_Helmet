@@ -15,7 +15,17 @@
 - [notifications.ts](file://backend/src/routes/notifications.ts)
 - [auth-middleware.ts](file://backend/src/middleware/auth.ts)
 - [socket.ts](file://backend/src/websocket/socket.ts)
+- [query.controller.ts](file://backend/src/controller/barang/query.controller.ts)
+- [listQuery.ts](file://backend/src/controller/barang/listQuery.ts)
+- [barang.model.ts](file://backend/src/model/barang/barang.ts)
 </cite>
+
+## Update Summary
+**Changes Made**
+- Enhanced Barang (Product Item) Management section with comprehensive query parameter documentation
+- Added detailed filtering and sorting capabilities for the /api/barang endpoint
+- Updated examples to reflect new centralized query parsing system
+- Added documentation for advanced filtering options including entity filters and date ranges
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -200,18 +210,84 @@ WS->>Client : WebSocket message
   - `GET /api/barang/summary`
   - `GET /api/barang/:id/riwayat`
   - `GET /api/barang/:id`
-- Error responses:
-  - 401 for missing or invalid token.
-  - 403 for insufficient permission.
-  - 404 when requested barang does not exist.
-  - 422 for validation errors.
-- Example calls:
-  - Generate barang: `POST /api/barang/generate` with variant context.
-  - Scan barang: `GET /api/barang/scan/<kodeBarang>` to retrieve barcode details.
-  - Update status: `PATCH /api/barang/:id/status` with new status payload.
+
+#### Enhanced Query Parameters for GET /api/barang
+
+**Updated** The barang listing endpoint now supports a comprehensive centralized query parsing system with advanced filtering and sorting capabilities.
+
+##### Query Parameters
+
+**Pagination:**
+- `page`: Page number (default: 1)
+- `limit`: Items per page (default: 20, max: 200). Use `all` or `0` for unlimited results.
+
+**Search & Sorting:**
+- `q`: Search by kodeBarang (max 100 characters)
+- `sort`: Sort options: `terbaru`, `terlama`, `tanggal_desc`, `tanggal_asc`, `kode_asc`, `kode_desc`
+
+**Entity Filters:**
+- `variantId`: Filter by variant ID
+- `batchId`: Filter by batch ID
+- `groupId`: Filter by group ID (for dus packaging)
+- `gudangId`: Filter by warehouse ID
+- `styleId`: Filter by style ID
+- `colorId`: Filter by color ID
+- `sizeId`: Filter by size ID
+
+**Date Range Filters:**
+- `tanggal`: Single date filter (applies to both tanggalAwal and tanggalAkhir)
+- `tanggalAwal`: Start date (YYYY-MM-DD format)
+- `tanggalAkhir`: End date (YYYY-MM-DD format)
+
+**Boolean Filters:**
+- `pernahRetur`: Filter items that have been returned
+- `tanpaDus`: Filter items without packaging group (only when groupId is not specified)
+- `tanpaGudang`: Filter items without warehouse assignment (only when gudangId is not specified)
+
+**Status Filter:**
+- `status`: Filter by status (subject to role-based visibility)
+
+##### Supported Sort Options
+- `terbaru`: Most recently created items
+- `terlama`: Oldest items first
+- `tanggal_desc`: Descending by tanggal field
+- `tanggal_asc`: Ascending by tanggal field
+- `kode_asc`: Ascending by kodeBarang
+- `kode_desc`: Descending by kodeBarang
+
+##### Example Requests
+
+Basic listing with pagination:
+```
+GET /api/barang?page=1&limit=20
+```
+
+Advanced filtering with multiple criteria:
+```
+GET /api/barang?variantId=1&batchId=5&status=PRODUKSI&tanggalAwal=2024-01-01&tanggalAkhir=2024-12-31&sort=tanggal_desc
+```
+
+Search with sorting:
+```
+GET /api/barang?q=HELMET-001&sort=kode_asc
+```
+
+Filter by entity relationships:
+```
+GET /api/barang?styleId=10&colorId=5&sizeId=3&pernahRetur=true
+```
+
+##### Error Responses
+- 400: Invalid query parameters (e.g., invalid sort option, malformed dates)
+- 403: Insufficient permission for requested status
+- 404: Resource not found
+- 422: Validation errors
 
 **Section sources**
 - [barang.ts:1-113](file://backend/src/routes/barang.ts#L1-L113)
+- [query.controller.ts:26-39](file://backend/src/controller/barang/query.controller.ts#L26-L39)
+- [listQuery.ts:47-133](file://backend/src/controller/barang/listQuery.ts#L47-L133)
+- [barang.model.ts:82-174](file://backend/src/model/barang/barang.ts#L82-L174)
 - [auth-middleware.ts:102-124](file://backend/src/middleware/auth.ts#L102-L124)
 
 ### Production Orders
@@ -437,6 +513,8 @@ Socket --> RedisSub["Redis Subscriber"]
 - Cache read-heavy master data at the client layer when appropriate.
 - Ensure idempotency keys are used for inventory movements to prevent duplicate writes.
 - Monitor Redis connectivity; publisher/subscriber errors are logged but should be investigated if they occur frequently.
+- **New**: Leverage the centralized query parsing system for efficient filtering and sorting on the barang listing endpoint.
+- **New**: Use boolean filters like `tanpaDus` and `tanpaGudang` to optimize queries when specific entity IDs are not provided.
 
 [No sources needed since this section provides general guidance]
 
@@ -458,6 +536,10 @@ Common issues and resolutions:
   - Ensure non-Vercel runtime is used for local development.
   - Confirm Redis is reachable and configured via `REDIS_URL`.
   - Check logs for Redis publisher/subscriber errors.
+- **New**: Barang query parameter errors:
+  - Invalid sort options return 400 with supported options listed.
+  - Date range validation ensures `tanggalAwal` is not greater than `tanggalAkhir`.
+  - Boolean filters like `tanpaDus` and `tanpaGudang` only work when their corresponding entity IDs are not specified.
 
 **Section sources**
 - [auth-middleware.ts:16-37](file://backend/src/middleware/auth.ts#L16-L37)
@@ -465,9 +547,11 @@ Common issues and resolutions:
 - [auth-middleware.ts:80-124](file://backend/src/middleware/auth.ts#L80-L124)
 - [socket.ts:108-114](file://backend/src/websocket/socket.ts#L108-L114)
 - [socket.ts:186-191](file://backend/src/websocket/socket.ts#L186-L191)
+- [listQuery.ts:73-79](file://backend/src/controller/barang/listQuery.ts#L73-L79)
+- [listQuery.ts:125-127](file://backend/src/controller/barang/listQuery.ts#L125-L127)
 
 ## Conclusion
-The RSV Helmet backend provides a comprehensive set of REST endpoints organized by functional domains, secured by JWT authentication and fine-grained role/permission checks. Real-time updates are supported through WebSocket events published via Redis. Clients should handle authentication, respect permission boundaries, use idempotency for write operations, and prefer WebSocket for live updates. For further details on setup, migrations, and environment configuration, consult the backend README.
+The RSV Helmet backend provides a comprehensive set of REST endpoints organized by functional domains, secured by JWT authentication and fine-grained role/permission checks. Real-time updates are supported through WebSocket events published via Redis. The enhanced barang listing API now features a centralized query parsing system with advanced filtering and sorting capabilities, making it easier to retrieve and manipulate product data efficiently. Clients should handle authentication, respect permission boundaries, use idempotency for write operations, and prefer WebSocket for live updates. For further details on setup, migrations, and environment configuration, consult the backend README.
 
 [No sources needed since this section summarizes without analyzing specific files]
 
@@ -502,5 +586,10 @@ The RSV Helmet backend provides a comprehensive set of REST endpoints organized 
 - Quality workflows:
   - Create WIP rejects before repair attempts.
   - Review repair attempts to finalize quality decisions.
+- **New**: Barang listing optimization:
+  - Use the centralized query parsing system for complex filtering scenarios.
+  - Combine entity filters (variantId, batchId, groupId, etc.) with date ranges for precise data retrieval.
+  - Utilize boolean filters like `pernahRetur`, `tanpaDus`, and `tanpaGudang` for optimized queries.
+  - Implement proper pagination with reasonable limit values to avoid performance issues.
 
 [No sources needed since this section provides general guidance]
