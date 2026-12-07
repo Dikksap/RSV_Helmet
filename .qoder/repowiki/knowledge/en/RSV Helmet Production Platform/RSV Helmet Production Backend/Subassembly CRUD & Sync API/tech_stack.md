@@ -1,1 +1,0 @@
-Express Router + Prisma client (`../../lib/prisma.js`) against a database with `subassembly`, `item`, and `productVariant` tables; Prisma error codes (`P2002` unique constraint, `P2003` foreign-key violation, `P2025` not found) are used as domain signals.

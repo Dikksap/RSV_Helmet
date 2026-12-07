@@ -1,9 +1,0 @@
-schema_version: 1
-module_path: frontend/produksi_features
-title: Daily Production Recording (Hasil Produksi)
-scope:
-    - frontend/src/pages/produksi/
-    - frontend/src/components/produksi/
-source_files: []
-depends_on: []
-related_to: []

@@ -1,1 +1,0 @@
-Admin dashboard that renders the production report with tabs for finished goods, material consumption, traceability, and reconciliation, driven by shared period/product/division filters.

@@ -1,5 +1,0 @@
-Three-layer separation within the module:
-- `routes/karyawan.ts` defines Express `Router` endpoints under `/api/karyawan`, applies global `authenticate` middleware and per-route `adminOnly` guard for write operations.
-- `controller/karyawan/karyawan.ts` implements HTTP handlers that parse/validate request bodies and params, translate Prisma errors (`P2003` foreign-key violation → 'Divisi tidak ditemukan', `P2025` not-found → 'Karyawan tidak ditemukan') into user-facing JSON, and delegate persistence to the model layer.
-- `model/karyawan/karyawan.ts` is a thin Prisma client wrapper importing the shared `prisma` singleton from `../../lib/prisma.js`; it exposes `getAllKaryawan`, `getKaryawanById`, `createKaryawan`, `updateKaryawan`, `deleteKaryawan`, always including the related `divisi` projection `{ id, nama }`.
-Dependency direction is strictly routes → controller → model; the model has no knowledge of Express or middleware.

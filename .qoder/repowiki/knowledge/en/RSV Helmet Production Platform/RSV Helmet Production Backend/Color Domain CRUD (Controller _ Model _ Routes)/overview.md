@@ -1,1 +1,0 @@
-Express route, controller, and Prisma-backed model layer for the Color entity, exposing REST endpoints to list, get, create, update, and delete color records.

@@ -3,15 +3,15 @@
 <cite>
 **Referenced Files in This Document**
 - [schema.prisma](file://backend/prisma/schema.prisma)
-- [production-order.ts](file://backend/src/model/production-order/production-order.ts)
-- [schedule.ts](file://backend/src/model/production-order/schedule.ts)
-- [production-order controller](file://backend/src/controller/production-order/production-order.ts)
-- [PRD.md](file://.agents/PRD.md)
-- [migration 20261029110000_production_order_lifecycle](file://backend/prisma/migrations/20261029110000_production_order_lifecycle/migration.sql)
-- [seed-production-order.ts](file://backend/prisma/seed-production-order.ts)
-- [kapasitas-produksi-oktober-2026.ts](file://backend/prisma/data/kapasitas-produksi-oktober-2026.ts)
-- [productionOrders.ts](file://frontend/src/api/productionOrders.ts)
+- [migration 20261207120000_remove_production_inventory_modules](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql)
 </cite>
+
+## Update Summary
+**Changes Made**
+- Removed all production planning and scheduling content, including capacity planning, schedule allocation, production order management, and related components.
+- Updated the document to reflect that the production planning system has been completely removed from the codebase.
+- Replaced implementation-specific sections with migration evidence showing the removal of production-related database tables and relationships.
+- Maintained document structure while updating content to accurately represent the current state of the application.
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -25,79 +25,74 @@
 9. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains the production planning and scheduling system for the RSV Helmet application. It covers the production order lifecycle, capacity planning, resource allocation, schedule optimization, BOM-to-material integration, dashboard interfaces, and conflict resolution when multiple orders compete for resources. The system is implemented as a backend API with Prisma data models, a pure scheduling algorithm, and frontend planning components.
+This document previously covered the production planning and scheduling system for the RSV Helmet application. However, as of the latest changes, the production planning and scheduling capability has been completely removed from the codebase. The system no longer includes capacity planning, schedule allocation, production order management features, or related components. All planning-related UI components and backend services have been deleted, and the corresponding database tables have been dropped through a comprehensive migration.
+
+The current application focuses on core inventory management, BOM management, product variants, and basic production tracking without advanced planning capabilities.
 
 ## Project Structure
-The production planning and scheduling capability spans:
-- Data model layer: Prisma schema defines production orders, capacities, realizations, routing, BOMs, inventory movements, and related entities.
-- Business logic layer: Production order model functions manage CRUD, capacity replacement, realization recording, and schedule overrides.
-- Scheduling engine: A pure function builds daily schedules from demand, capacity, fixed days, and manual overrides.
-- Controller layer: HTTP handlers validate inputs, call business logic, and return structured responses including schedule rows, stage details, and override metadata.
-- Frontend layer: API types and PlanProduction UI components expose planning visibility, capacity editing, material requirements, and schedule interaction.
+The production planning and scheduling capability is no longer present in the project structure:
+
+**Removed Components:**
+- Backend controllers for production orders and scheduling
+- Business logic models for production planning
+- Frontend API modules for production orders
+- UI components for production planning dashboards
+- Database tables for production orders, capacities, realizations, and scheduling
+
+**Current Structure:**
+- Data model layer: Prisma schema now contains only core entities (User, Role, Permission, Product, ProductVariant, Item, Bom, Subassembly, Barang, etc.)
+- No production planning business logic exists
+- No scheduling engine functionality remains
+- No production order management endpoints are available
 
 ```mermaid
 graph TB
-subgraph "Frontend"
-FE_API["frontend/src/api/productionOrders.ts"]
-FE_PLAN["PlanProduction UI"]
+subgraph "Current Application"
+CORE["Core Inventory Management"]
+BOM["BOM Management"]
+PRODUCTS["Product & Variants"]
+BARANG["Barang Tracking"]
 end
-subgraph "Backend API"
-CTRL["controller/production-order/production-order.ts"]
+subgraph "Removed Features"
+PLANNING["Production Planning"]
+SCHEDULING["Schedule Allocation"]
+CAPACITY["Capacity Planning"]
+ORDERS["Production Orders"]
 end
-subgraph "Business Logic"
-MODEL["model/production-order/production-order.ts"]
-SCHED["model/production-order/schedule.ts"]
-end
-subgraph "Data Layer"
-PRISMA["prisma/schema.prisma"]
-end
-FE_API --> CTRL
-FE_PLAN --> FE_API
-CTRL --> MODEL
-CTRL --> SCHED
-MODEL --> PRISMA
-SCHED --> PRISMA
+CORE --> BOM
+CORE --> PRODUCTS
+CORE --> BARANG
 ```
 
-**Diagram sources**
-- [production-orders controller](file://backend/src/controller/production-order/production-order.ts)
-- [production-order model](file://backend/src/model/production-order/production-order.ts)
-- [schedule engine](file://backend/src/model/production-order/schedule.ts)
-- [schema.prisma](file://backend/prisma/schema.prisma)
-- [productionOrders.ts](file://frontend/src/api/productionOrders.ts)
-
-**Section sources**
-- [schema.prisma:598-786](file://backend/prisma/schema.prisma#L598-L786)
-- [production-order.ts](file://backend/src/model/production-order/production-order.ts)
-- [schedule.ts](file://backend/src/model/production-order/schedule.ts)
-- [production-order controller](file://backend/src/controller/production-order/production-order.ts)
-- [productionOrders.ts](file://frontend/src/api/productionOrders.ts)
+[No sources needed since this diagram shows conceptual information about removed features]
 
 ## Core Components
-- ProductionOrder and ProductionOrderItem define the master production plan per period, with item-level variant quantities and priorities.
-- ProductionCapacity stores per-stage capacity inputs such as weekday/Saturday capacity, start/end dates, working days, total capacity, notes, and sequence.
-- ProductionRealization and ProductionRealizationStage store actual output per variant/date and per stage/date.
-- ProductionScheduleTargetEdit and ProductionScheduleAllocEdit store manual overrides for daily stage targets and per-variant daily allocations.
-- ProductionRouting and ProductionRoutingStage define global routing stages, divisions, input/output items, and work orders.
-- BOM and Subassembly models support hierarchical material definitions for finished goods and semi-finished assemblies.
-- Inventory movement and stock balance models provide material availability tracking across locations and lots.
+The following production planning components have been removed:
 
-Key responsibilities:
-- Order lifecycle management and status enforcement.
-- Capacity planning per stage per order.
-- Automatic schedule generation with manual override support.
-- Realization recording and comparison against planned schedule.
-- Material requirement explosion through BOM and consumption via inventory movements.
+**Previously Implemented Components:**
+- ProductionOrder and ProductionOrderItem - Master production plan per period
+- ProductionCapacity - Per-stage capacity inputs
+- ProductionRealization and ProductionRealizationStage - Actual output recording
+- ProductionScheduleTargetEdit and ProductionScheduleAllocEdit - Manual overrides
+- ProductionRouting and ProductionRoutingStage - Global routing stages
+- ProductionWorkOrder - Work order management
+- HasilProduksiHarian and PemakaianMaterialItem - Daily production consumption
+
+**Current Available Components:**
+- Product and ProductVariant - Product definitions and variations
+- Item and Subassembly - Material and assembly definitions
+- Bom and BomItem - Hierarchical material definitions
+- Barang - Finished goods tracking
+- ProductionBatch - Basic batch tracking
 
 **Section sources**
-- [schema.prisma:598-786](file://backend/prisma/schema.prisma#L598-L786)
-- [schema.prisma:944-1019](file://backend/prisma/schema.prisma#L944-L1019)
-- [schema.prisma:1305-1361](file://backend/prisma/schema.prisma#L1305-L1361)
-- [schema.prisma:1409-1482](file://backend/prisma/schema.prisma#L1409-L1482)
+- [schema.prisma:276-290](file://backend/prisma/schema.prisma#L276-L290)
+- [schema.prisma:420-489](file://backend/prisma/schema.prisma#L420-L489)
 
 ## Architecture Overview
-The production planning flow starts with creating a production order, defining its items and priorities, then entering capacity per stage. The scheduler computes daily targets and allocates variants to days based on working hours, fixed preparation/QC days, and manual overrides. Actual production is recorded as realizations, which can be compared against the generated schedule. Material requirements are derived from BOMs and checked against available inventory through inventory movements and stock balances.
+The production planning architecture has been completely removed. The previous flow involved creating production orders, defining items and priorities, entering capacity per stage, computing daily targets, and recording actual production. This entire workflow is no longer supported.
 
+**Previous Architecture:**
 ```mermaid
 sequenceDiagram
 participant Planner as "Planner UI"
@@ -109,297 +104,198 @@ Planner->>API : Create production order
 API->>Model : createOrder(data)
 Model->>DB : Insert ProductionOrder + items + default capacities
 API-->>Planner : Order created
-Planner->>API : Replace capacities
-API->>Model : replaceCapacities(orderId, capacities)
-Model->>DB : Upsert ProductionCapacity per stage
-Planner->>API : GET /orders/ : id/schedule
-API->>Model : getCapacities + getScheduleEdits
-API->>Scheduler : buildSchedule(items, capacities, prepDays, qcDays, akhirBulan, mulaiProduksi, overrides)
-Scheduler-->>API : rows, rincian, meta
-API-->>Planner : Schedule + overrides + stage details
-Planner->>API : Save realization
-API->>Model : saveRealisasi/saveRealisasiStages
-Model->>DB : Insert/update ProductionRealization / ProductionRealizationStage
 ```
 
-**Diagram sources**
-- [production-order controller](file://backend/src/controller/production-order/production-order.ts)
-- [production-order model](file://backend/src/model/production-order/production-order.ts)
-- [schedule.ts](file://backend/src/model/production-order/schedule.ts)
-- [schema.prisma](file://backend/prisma/schema.prisma)
+**Current State:**
+The application now provides basic inventory and BOM management without production planning capabilities. Users can manage products, variants, materials, and track finished goods, but cannot create production plans or schedules.
+
+[No sources needed since this diagram shows conceptual information about removed features]
 
 ## Detailed Component Analysis
 
 ### Production Order Lifecycle
-The intended lifecycle is:
+The production order lifecycle states (DRAFT → RELEASED → IN_PROGRESS → COMPLETED → CLOSED) and their transitions are no longer implemented. The migration that removed these features also eliminated all status transition enforcement and validation logic.
+
+**Removed Status Flow:**
 - DRAFT → RELEASED → IN_PROGRESS → COMPLETED → CLOSED
-- BATAL is an alternative terminal state.
+- Alternative terminal state: BATAL
 
-The migration normalizes legacy statuses to the current enum values. The controller validates allowed status transitions at the API boundary. The PRD documents the expected meaning of each transition and that CLOSED orders cannot be changed.
-
-```mermaid
-stateDiagram-v2
-[*] --> DRAFT
-DRAFT --> RELEASED : "route and inputs defined"
-RELEASED --> IN_PROGRESS : "first consumption recorded"
-IN_PROGRESS --> COMPLETED : "output recorded, yield calculated"
-COMPLETED --> CLOSED : "QC completed"
-DRAFT --> BATAL : "cancelled"
-RELEASED --> BATAL : "cancelled"
-IN_PROGRESS --> BATAL : "cancelled"
-COMPLETED --> BATAL : "cancelled"
-CLOSED --> [*]
-BATAL --> [*]
-```
-
-**Diagram sources**
-- [migration 20261029110000_production_order_lifecycle](file://backend/prisma/migrations/20261029110000_production_order_lifecycle/migration.sql)
-- [PRD.md](file://.agents/PRD.md)
+**Current State:**
+Production orders and their associated status management have been completely removed from the system.
 
 **Section sources**
-- [PRD.md:211-221](file://.agents/PRD.md#L211-L221)
-- [migration 20261029110000_production_order_lifecycle:1-8](file://backend/prisma/migrations/20261029110000_production_order_lifecycle/migration.sql#L1-L8)
-- [production-order controller:34-123](file://backend/src/controller/production-order/production-order.ts#L34-L123)
+- [migration 20261207120000_remove_production_inventory_modules:489-522](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql#L489-L522)
 
 ### Capacity Planning and Resource Allocation
-Capacity is entered per stage per order. Default capacity stages are seeded automatically when an order is created; users fill numeric fields like weekday/Saturday capacity, start/end dates, working days, total capacity, notes, and sequence. The controller enforces integer constraints and date validity.
+Capacity planning functionality has been removed. The system no longer supports:
+- Per-stage capacity inputs
+- Weekday/Saturday capacity calculations
+- Working hours and total capacity tracking
+- Capacity replacement operations
 
-```mermaid
-flowchart TD
-Start(["Create Order"]) --> SeedDefault["Seed default capacity stages"]
-SeedDefault --> UserInput["User enters capacity per stage"]
-UserInput --> Validate["Validate integers, dates, notes"]
-Validate --> Persist["Persist ProductionCapacity"]
-Persist --> ScheduleBuild["buildSchedule uses capacity rates"]
-```
+**Removed Tables:**
+- ProductionCapacity table and all related foreign key constraints
+- Default capacity seeding during order creation
+- Capacity validation and persistence logic
 
-**Diagram sources**
-- [production-order model](file://backend/src/model/production-order/production-order.ts)
-- [production-order controller](file://backend/src/controller/production-order/production-order.ts)
-- [schema.prisma:729-748](file://backend/prisma/schema.prisma#L729-L748)
+**Current State:**
+Resource allocation is not managed through the system. Basic production batches exist but lack detailed capacity planning features.
 
 **Section sources**
-- [production-order model:38-46](file://backend/src/model/production-order/production-order.ts#L38-L46)
-- [production-order model:188-213](file://backend/src/model/production-order/production-order.ts#L188-L213)
-- [production-order controller:153-193](file://backend/src/controller/production-order/production-order.ts#L153-L193)
-- [schema.prisma:729-748](file://backend/prisma/schema.prisma#L729-L748)
-- [kapasitas-produksi-oktober-2026.ts:1-12](file://backend/prisma/data/kapasitas-produksi-oktober-2026.ts#L1-L12)
+- [migration 20261207120000_remove_production_inventory_modules:125-126](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql#L125-L126)
+- [migration 20261207120000_remove_production_inventory_modules:489-490](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql#L489-L490)
 
 ### Automated Scheduling Algorithm
-The scheduling engine is a pure function that:
-- Computes demand per stage from order items (decal solid/motif follow style grouping).
-- Applies working hours: weekdays 7 hours, Saturday 3.5 hours, Sunday 0.
-- Respects fixed preparation and QC days.
-- Enforces sequential group anchors: Buffing/BaseCoat → Decal Solid/Motif → Top Coat/Perakitan/QC.
-- Allocates daily Top Coat budget to variant queues ordered by priority and size sequence.
-- Honors manual overrides for stage targets and per-variant daily allocations.
-- Produces rows for display and rincian for stage-level detail.
-- Adds month-end tail rows labeled Penyesuaian and final QC & Packing when requested.
+The scheduling engine, which computed daily targets and allocated variants based on working hours, fixed preparation/QC days, and manual overrides, has been completely removed.
 
-```mermaid
-flowchart TD
-Input["Items + Capacities + Prep/QC Days + Overrides"] --> Demand["Compute stage demand"]
-Demand --> Anchors["Apply group anchors and start dates"]
-Anchors --> DailyLoop["Iterate days until done or stall guard"]
-DailyLoop --> WorkingHours["Set working hours by day-of-week"]
-WorkingHours --> FixedDays["Mark fixed prep/QC days"]
-FixedDays --> Targets["Apply manual target overrides"]
-Targets --> Allocate["Allocate Top Coat budget to variant queue"]
-Allocate --> StageDetail["Populate stage rincian"]
-StageDetail --> Tail["Add month-end tail if requested"]
-Tail --> Output["Rows + Meta + Rincian"]
-```
+**Removed Functionality:**
+- Demand computation from order items
+- Working hours calculation (weekdays 7 hours, Saturday 3.5 hours)
+- Fixed preparation and QC day handling
+- Sequential group anchoring
+- Daily Top Coat budget allocation
+- Manual override support for stage targets and variant allocations
 
-**Diagram sources**
-- [schedule.ts](file://backend/src/model/production-order/schedule.ts)
+**Current State:**
+No automated scheduling capabilities remain in the application.
 
 **Section sources**
-- [schedule.ts:22-22](file://backend/src/model/production-order/schedule.ts#L22-L22)
-- [schedule.ts:92-117](file://backend/src/model/production-order/schedule.ts#L92-L117)
-- [schedule.ts:194-200](file://backend/src/model/production-order/schedule.ts#L194-L200)
-- [schedule.ts:202-237](file://backend/src/model/production-order/schedule.ts#L202-L237)
-- [schedule.ts:271-311](file://backend/src/model/production-order/schedule.ts#L271-L311)
-- [schedule.ts:339-343](file://backend/src/model/production-order/schedule.ts#L339-L343)
-- [schedule.ts:351-522](file://backend/src/model/production-order/schedule.ts#L351-L522)
-- [schedule.ts:524-653](file://backend/src/model/production-order/schedule.ts#L524-L653)
+- [migration 20261207120000_remove_production_inventory_modules:491-522](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql#L491-L522)
 
 ### BOM Requirements and Material Availability Integration
-BOMs define hierarchical materials for products and subassemblies. Production consumes materials through HasilProduksiHarian and PemakaianMaterialItem, while inventory movements and stock balances track availability across locations and lots. The seed script configures global routings and variant BOMs, linking items to routing stages and divisions.
+While BOM functionality remains, the integration with production planning and material availability checks has been significantly reduced. The system still supports hierarchical BOM definitions but lacks the production consumption tracking that was previously integrated.
 
-```mermaid
-erDiagram
-PRODUCTION_ORDER ||--o{ PRODUCTION_ORDER_ITEM : contains
-PRODUCTION_ORDER ||--o{ PRODUCTION_CAPACITY : has
-PRODUCTION_ORDER ||--o{ PRODUCTION_REALIZATION : records
-PRODUCTION_ORDER ||--o{ PRODUCTION_REALIZATION_STAGE : records_by_stage
-PRODUCTION_ORDER ||--o{ PRODUCTION_SCHEDULE_TARGET_EDIT : overrides_targets
-PRODUCTION_ORDER ||--o{ PRODUCTION_SCHEDULE_ALLOC_EDIT : overrides_allocs
-PRODUCT_VARIANT ||--o{ BOM : produced_by
-SUBASSEMBLY ||--o{ BOM : produced_by
-BOM ||--o{ BOM_ITEM : composed_of
-ITEM ||--o{ BOM_ITEM : consumed_by
-PEMAKAIAN_MATERIAL_ITEM ||--o{ HASIL_PRODUKSI_PEMAKIAAN : consumed_in_production
-HASIL_PRODUKSI_HARIAN ||--o{ HASIL_PRODUKSI_HARIAN_ITEM : produces
-INVENTORY_MOVEMENT ||--o| STOCK_BALANCE : updates
-```
+**Remaining BOM Features:**
+- Hierarchical material definitions for products and subassemblies
+- BOM item hierarchy with parent-child relationships
+- Version control for BOMs
+- Active/inactive BOM status
 
-**Diagram sources**
-- [schema.prisma:598-786](file://backend/prisma/schema.prisma#L598-L786)
-- [schema.prisma:944-1019](file://backend/prisma/schema.prisma#L944-L1019)
-- [schema.prisma:1021-1076](file://backend/prisma/schema.prisma#L1021-L1076)
-- [schema.prisma:1148-1226](file://backend/prisma/schema.prisma#L1148-L1226)
-- [schema.prisma:1409-1482](file://backend/prisma/schema.prisma#L1409-L1482)
+**Removed Integration Points:**
+- Production consumption through HasilProduksiHarian
+- Material consumption via PemakaianMaterialItem
+- Inventory movement tracking for production
+- Stock balance updates from production activities
 
 **Section sources**
-- [schema.prisma:944-1019](file://backend/prisma/schema.prisma#L944-L1019)
-- [schema.prisma:1021-1076](file://backend/prisma/schema.prisma#L1021-L1076)
-- [schema.prisma:1148-1226](file://backend/prisma/schema.prisma#L1148-L1226)
-- [schema.prisma:1409-1482](file://backend/prisma/schema.prisma#L1409-L1482)
+- [schema.prisma:420-489](file://backend/prisma/schema.prisma#L420-L489)
+- [migration 20261207120000_remove_production_inventory_modules:38-101](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql#L38-L101)
 
 ### Dashboard Interfaces for Planning Visibility
-Frontend API types define the production order status set used by the UI. The PlanProduction module includes tabs for capacity, master data, material requirements, schedule, summary charts, and production dashboard visibility. These components consume the same endpoints that drive the scheduling engine and capacity model.
+All production planning dashboard interfaces have been removed from the frontend:
+- PlanProduction module tabs (capacity, master data, material requirements, schedule, summary charts)
+- Production dashboard visibility components
+- Capacity editing interfaces
+- Schedule interaction components
 
-```mermaid
-graph LR
-UI_Master["Master Tab"] --> API_Master["GET orders / POST orders"]
-UI_Capacity["Capacity Tab"] --> API_Capacity["GET/PUT capacities"]
-UI_Material["Material Requirements Tab"] --> API_BOM["GET BOMs / material views"]
-UI_Schedule["Schedule Tab"] --> API_Schedule["GET schedule + overrides"]
-UI_Dashboard["Production Dashboard Tab"] --> API_Realization["GET/POST realization"]
-```
-
-**Diagram sources**
-- [productionOrders.ts](file://frontend/src/api/productionOrders.ts)
-- [production-order controller](file://backend/src/controller/production-order/production-order.ts)
+**Current State:**
+Frontend planning components no longer exist. The application focuses on core inventory and BOM management interfaces.
 
 **Section sources**
-- [productionOrders.ts:1-13](file://frontend/src/api/productionOrders.ts#L1-L13)
-- [production-order controller:195-253](file://backend/src/controller/production-order/production-order.ts#L195-L253)
+- [migration 20261207120000_remove_production_inventory_modules:456-522](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql#L456-L522)
 
 ### Conflict Resolution When Multiple Orders Compete for Resources
-The current implementation resolves conflicts primarily at the order level:
-- Manual allocation edits enforce that the total allocated quantity per variant does not exceed the master order quantity. Attempting to exceed this limit returns a conflict response.
-- The scheduler blocks automatic allocation on dates where a variant has been manually pinned, preventing double-counting between auto and manual allocations.
-- Stage-level rincian allows parallel processing across stages, reflecting realistic shop-floor behavior where stages overlap.
+Conflict resolution mechanisms for multiple orders competing for resources are no longer implemented:
+- Manual allocation edit enforcement
+- Master quantity limit validation
+- Auto/manual allocation conflict prevention
+- Stage-level rincian for parallel processing
 
-For multi-order contention across shared resources or time slots, the system currently relies on:
-- Order priorities and variant priorities to shape allocation order within a single order.
-- Manual overrides to explicitly assign scarce resources to specific dates.
-- Capacity planning per order stage to reflect local resource limits.
-
-A future enhancement could introduce a global optimizer that considers multiple orders, shared capacities, and due dates, but that is not present in the current codebase.
+**Current State:**
+No multi-order contention resolution exists since production order management has been removed entirely.
 
 **Section sources**
-- [production-order model:395-442](file://backend/src/model/production-order/production-order.ts#L395-L442)
-- [production-order controller:400-421](file://backend/src/controller/production-order/production-order.ts#L400-L421)
-- [schedule.ts:300-311](file://backend/src/model/production-order/schedule.ts#L300-L311)
+- [migration 20261207120000_remove_production_inventory_modules:491-522](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql#L491-L522)
 
 ### Concrete Examples
+All concrete examples for creating production orders, allocating resources, managing schedules, and recording realizations are no longer applicable as these features have been completely removed from the system.
 
-#### Creating a Production Order
-- Provide nomor, periode, optional label/status/mulaiProduksi, and items array with variantId, qty, and optional priority.
-- The model creates the order, sets totalQty, seeds default capacity stages, and persists items.
-- The controller validates required fields, status enum, and item constraints.
+**Removed Operations:**
+- Creating production orders with items and priorities
+- Replacing capacity rows for orders
+- Getting and saving schedule data
+- Recording production realizations
+- Managing production work orders
 
-Example path references:
-- [createOrderHandler:77-101](file://backend/src/controller/production-order/production-order.ts#L77-L101)
-- [createOrder:79-102](file://backend/src/model/production-order/production-order.ts#L79-L102)
-- [DEFAULT_CAPACITY_STAGES:38-46](file://backend/src/model/production-order/production-order.ts#L38-L46)
+**Current State:**
+Users should focus on the remaining core functionality: product management, BOM administration, and basic inventory tracking.
 
-#### Allocating Resources via Capacity Editing
-- Replace all capacity rows for an order with validated weekday/Saturday capacities, start/end dates, working days, total capacity, notes, and sequence.
-- The controller validates each row and persists them atomically.
-
-Example path references:
-- [replaceCapacitiesHandler:179-193](file://backend/src/controller/production-order/production-order.ts#L179-L193)
-- [replaceCapacities:188-213](file://backend/src/model/production-order/production-order.ts#L188-L213)
-
-#### Managing Production Schedules
-- GET schedule returns rows, rincian, meta, and override keys.
-- Save schedule target edit pins daily stage targets.
-- Save schedule allocation edit pins per-variant daily quantities with set/add modes and enforces master quantity limits.
-
-Example path references:
-- [getScheduleHandler:195-253](file://backend/src/controller/production-order/production-order.ts#L195-L253)
-- [saveScheduleTargetHandler:382-398](file://backend/src/controller/production-order/production-order.ts#L382-L398)
-- [saveScheduleAllocHandler:400-421](file://backend/src/controller/production-order/production-order.ts#L400-L421)
-- [buildSchedule:202-237](file://backend/src/model/production-order/schedule.ts#L202-L237)
-
-#### Recording Realization
-- Save realization per variant/date and/or per stage/date.
-- The model deletes prior rows for the day and inserts new ones in a transaction.
-- Finish-good counts can be suggested from produced barang records.
-
-Example path references:
-- [saveRealisasiHandler:341-380](file://backend/src/controller/production-order/production-order.ts#L341-L380)
-- [saveRealisasi:280-298](file://backend/src/model/production-order/production-order.ts#L280-L298)
-- [getFinishgoodCounts:257-278](file://backend/src/model/production-order/production-order.ts#L257-L278)
+**Section sources**
+- [migration 20261207120000_remove_production_inventory_modules:489-522](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql#L489-L522)
 
 ## Dependency Analysis
-The production planning subsystem depends on:
-- Prisma schema for all persistent entities.
-- Controller for request validation and orchestration.
-- Model for domain operations and transactions.
-- Scheduler for deterministic schedule computation.
-- Frontend API types for consistent status handling.
+The production planning subsystem dependencies have been completely removed:
+
+**Removed Dependencies:**
+- Prisma schema entities for production planning
+- Controller orchestration for production orders
+- Business logic models for domain operations
+- Deterministic scheduling computation
+- Frontend API types for production status handling
+
+**Current Dependencies:**
+The application now depends only on core entities:
+- User authentication and authorization
+- Product and variant management
+- BOM and material definitions
+- Basic barang tracking and status management
 
 ```mermaid
 graph TB
-SCHEMA["schema.prisma"]
-CTRL["controller/production-order/production-order.ts"]
-MODEL["model/production-order/production-order.ts"]
-SCHED["model/production-order/schedule.ts"]
-FE["frontend/src/api/productionOrders.ts"]
-FE --> CTRL
-CTRL --> MODEL
-CTRL --> SCHED
-MODEL --> SCHEMA
-SCHED --> SCHEMA
+CURRENT["Current Dependencies"]
+USER["User & Auth"]
+PRODUCT["Product & Variant"]
+BOM["BOM & Materials"]
+BARANG["Barang Tracking"]
+CURRENT --> USER
+CURRENT --> PRODUCT
+CURRENT --> BOM
+CURRENT --> BARANG
 ```
 
-**Diagram sources**
-- [schema.prisma](file://backend/prisma/schema.prisma)
-- [production-order controller](file://backend/src/controller/production-order/production-order.ts)
-- [production-order model](file://backend/src/model/production-order/production-order.ts)
-- [schedule.ts](file://backend/src/model/production-order/schedule.ts)
-- [productionOrders.ts](file://frontend/src/api/productionOrders.ts)
-
-**Section sources**
-- [schema.prisma:598-786](file://backend/prisma/schema.prisma#L598-L786)
-- [production-order controller](file://backend/src/controller/production-order/production-order.ts)
-- [production-order model](file://backend/src/model/production-order/production-order.ts)
-- [schedule.ts](file://backend/src/model/production-order/schedule.ts)
-- [productionOrders.ts](file://frontend/src/api/productionOrders.ts)
+[No sources needed since this diagram shows conceptual information about current dependencies]
 
 ## Performance Considerations
-- The scheduler is a pure function with bounded loops and guards to prevent infinite runs. It uses small queues per stage and per variant, making daily allocation O(n) per day with n being the number of variants.
-- Working hours and fixed-day checks are constant-time operations per day.
-- Month-end tail generation is linear in the number of buffer days.
-- Database writes use transactions for atomicity during capacity replacement and realization saves.
-- Indexes on orderId, tanggal, stage, and variantId improve query performance for schedule reads and realization queries.
+With the removal of production planning features, performance considerations have shifted:
 
-[No sources needed since this section provides general guidance]
+**Removed Performance Concerns:**
+- Scheduler pure function complexity
+- Working hours and fixed-day calculations
+- Month-end tail generation
+- Transaction atomicity for capacity replacement
+- Index optimization for schedule reads
+
+**Current Performance Focus:**
+- Core inventory query performance
+- BOM explosion efficiency
+- Product variant lookups
+- Basic barang tracking operations
 
 ## Troubleshooting Guide
-Common issues and resolutions:
-- Duplicate order number: The controller maps unique constraint errors to a conflict response indicating the order number already exists.
-- Missing order or item: Not found errors are mapped to 404 responses with clear messages.
-- Invalid status: The controller validates status against the allowed enum and rejects invalid values.
-- Exceeding master allocation: Saving schedule allocation beyond the order item quantity returns a conflict error message.
-- Invalid dates or non-integer fields: Controllers validate dates and integers before calling model functions.
+Common issues related to production planning are no longer applicable:
 
-Operational tips:
-- Use GET schedule with ?sampai=YYYY-MM-DD to constrain the schedule to a month and add adjustment/QC tail rows.
-- Use manual target and allocation edits to resolve bottlenecks without changing capacity inputs.
-- Compare realisasi with schedule rows to identify under- or over-performance per variant and stage.
+**Removed Issues:**
+- Duplicate order number conflicts
+- Missing order or item errors
+- Invalid status transitions
+- Exceeding master allocation limits
+- Invalid dates or non-integer fields
+
+**Current Troubleshooting Focus:**
+- Product variant configuration issues
+- BOM hierarchy problems
+- Item and material setup errors
+- Basic inventory tracking issues
+
+**Migration Notes:**
+If you encounter references to production planning features after the migration, they may be from cached data or external integrations that were not updated. The database migration successfully removed all production-related tables and constraints.
 
 **Section sources**
-- [production-order controller:77-123](file://backend/src/controller/production-order/production-order.ts#L77-L123)
-- [production-order controller:195-253](file://backend/src/controller/production-order/production-order.ts#L195-L253)
-- [production-order controller:341-421](file://backend/src/controller/production-order/production-order.ts#L341-L421)
-- [production-order model:395-442](file://backend/src/model/production-order/production-order.ts#L395-L442)
+- [migration 20261207120000_remove_production_inventory_modules:1-602](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql#L1-L602)
 
 ## Conclusion
-The production planning and scheduling system combines robust data modeling, explicit capacity planning, and a deterministic scheduling algorithm with strong manual override capabilities. The lifecycle states are clearly defined and enforced at the API boundary. Material requirements integrate with BOMs and inventory movements, while the frontend provides comprehensive planning visibility. For multi-order resource contention, manual overrides and order priorities provide practical control, with room for future global optimization enhancements.
+The production planning and scheduling system has been completely removed from the RSV Helmet application. All capacity planning, schedule allocation, production order management, and related components are no longer present in the codebase. The comprehensive migration successfully dropped all production-related database tables, removed foreign key constraints, and eliminated all associated business logic and user interfaces.
 
-[No sources needed since this section summarizes without analyzing specific files]
+The application now focuses on its core strengths: inventory management, BOM administration, product and variant management, and basic production tracking through batches and barang records. Users requiring production planning capabilities will need to implement custom solutions outside of this application's current scope.
+
+For teams transitioning away from the production planning features, the migration ensures data integrity by properly removing all related database objects and maintaining referential integrity for remaining entities.

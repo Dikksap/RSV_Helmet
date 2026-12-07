@@ -1,1 +1,0 @@
-Express route and controller layer that manages allowed status transitions between barang statuses, backed by Prisma's statusTransition table.

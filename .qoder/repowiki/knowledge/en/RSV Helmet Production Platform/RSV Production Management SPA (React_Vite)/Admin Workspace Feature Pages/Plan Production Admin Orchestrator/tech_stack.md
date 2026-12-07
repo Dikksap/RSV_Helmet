@@ -1,1 +1,0 @@
-React + react-router-dom (useSearchParams/useNavigate/Routes) for URL-driven tab selection; Chart.js is consumed only by the dashboard summary children; Tailwind CSS classes are defined inline as constants at the top of PlanProduction.tsx and reused across all child tabs.

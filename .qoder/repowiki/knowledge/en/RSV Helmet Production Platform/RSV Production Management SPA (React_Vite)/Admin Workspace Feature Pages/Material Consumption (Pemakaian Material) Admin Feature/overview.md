@@ -1,1 +1,0 @@
-Admin page for recording, editing, viewing, and deleting material consumption transactions with per-division WIP stock monitoring and CSV export.

@@ -1,5 +1,0 @@
-- Draft mutations use a `patch(fn)` helper that deep-clones the current draft via `JSON.parse(JSON.stringify(prev))` before applying the update, keeping the tree immutable at the React level.
-- User-facing notices are surfaced through a single `flash(message)` callback that sets a notice state cleared after 2500ms, instead of inline error states per action.
-- Destructive actions (reset BOM, delete blueprint, delete saved BOM) require a double-click confirmation gated by an `armed` key and a 3-second timer rather than native `confirm()` dialogs.
-- Tree operations are isolated in pure functions exported from `bomTree.ts` (`unitCost`, `sumTree`, `flatten`, `cloneNodes`, `findNode`, `normalizeNodes`) and imported by `BomBuilder`, separating domain logic from presentation.
-- Server-side models (`Bom`, `BomItem`, `Item`, `Subassembly`, `ProductVariant`) are imported directly from their `src/api/*` modules and used as TypeScript types in both pages and components, keeping the UI aligned with the API contract.

@@ -11,46 +11,53 @@
 - [permintaanBarang.ts](file://backend/src/model/permintaanBarang/permintaanBarang.ts)
 </cite>
 
+## Update Summary
+**Changes Made**
+- Updated Introduction to reflect the removal of request approval system components
+- Removed all component-specific sections as PermintaanBarang components have been deleted
+- Updated Architecture Overview to show conceptual structure only
+- Removed Detailed Component Analysis section entirely
+- Updated Dependency Analysis to reflect current state
+- Enhanced Troubleshooting Guide with deprecation information
+- Added comprehensive notes about the dropped changes
+
 ## Table of Contents
 1. [Introduction](#introduction)
 2. [Project Structure](#project-structure)
-3. [Core Components](#core-components)
-4. [Architecture Overview](#architecture-overview)
-5. [Detailed Component Analysis](#detailed-component-analysis)
-6. [Dependency Analysis](#dependency-analysis)
-7. [Performance Considerations](#performance-considerations)
-8. [Troubleshooting Guide](#troubleshooting-guide)
-9. [Conclusion](#conclusion)
+3. [Architecture Overview](#architecture-overview)
+4. [Dependency Analysis](#dependency-analysis)
+5. [Performance Considerations](#performance-considerations)
+6. [Troubleshooting Guide](#troubleshooting-guide)
+7. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains the request management and approval workflow components for material requests. It focuses on:
-- The PermintaanPaper component used for printable document generation.
-- The BarisBarangCard component for individual item rows.
-- The Section component for organized content grouping.
-- The formUi utilities that standardize form styling and required-field indicators.
-- The backend approval logic in permintaanBarang.ts, including multi-step approval behavior, conditional rendering signals, stock movement, and error handling.
-- The PDF generation pipeline through permintaanPdf.ts.
+**Updated** This document previously covered the request management and approval workflow components for material requests, including PermintaanPaper, BarisBarangCard, Section, formUi utilities, and backend approval logic. However, **all PermintaanBarang components and related UI elements have been removed** from the codebase as part of dropped changes.
 
-Where applicable, this guide includes diagrams, validation patterns, state synchronization guidance, and examples of how approval status affects UI behavior and document output.
+The request approval system for materials and goods has been completely removed, including:
+- Approval workflows and request tracking functionality
+- Automated request processing features
+- All PermintaanBarang frontend components (PermintaanPaper, BarisBarangCard, Section, formUi)
+- Backend approval business logic in permintaanBarang.ts
+- PDF generation pipeline through permintaanPdf.ts
+- Related types and utilities
+
+This document now serves as historical reference documentation for the removed components and their intended functionality.
 
 ## Project Structure
-The request management feature spans frontend React components and a backend model:
-- Frontend components live under `frontend/src/components/PermintaanBarang`.
-- PDF generation utilities live under `frontend/src/lib`.
-- Backend business logic lives under `backend/src/model/permintaanBarang`.
+**Updated** The request management feature previously spanned frontend React components and a backend model, but all PermintaanBarang-related files have been deleted from both frontend and backend directories.
 
 ```mermaid
 graph TB
-subgraph "Frontend"
-FP["PermintaanPaper.tsx"]
-FB["BarisBarangCard.tsx"]
-FS["Section.tsx"]
-FF["formUi.tsx"]
-FT["types.ts"]
-FPDF["permintaanPdf.ts"]
+subgraph "Historical Frontend Structure"
+FP["PermintaanPaper.tsx<br/>(DELETED)"]
+FB["BarisBarangCard.tsx<br/>(DELETED)"]
+FS["Section.tsx<br/>(DELETED)"]
+FF["formUi.tsx<br/>(DELETED)"]
+FT["types.ts<br/>(DELETED)"]
+FPDF["permintaanPdf.ts<br/>(DELETED)"]
 end
-subgraph "Backend"
-BM["permintaanBarang.ts"]
+subgraph "Historical Backend Structure"
+BM["permintaanBarang.ts<br/>(DELETED)"]
 end
 FP --> FT
 FB --> FT
@@ -68,33 +75,8 @@ FPDF --> BM
 - [permintaanPdf.ts:36-179](file://frontend/src/lib/permintaanPdf.ts#L36-L179)
 - [permintaanBarang.ts:476-667](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L476-L667)
 
-**Section sources**
-- [PermintaanPaper.tsx:15-160](file://frontend/src/components/PermintaanBarang/PermintaanPaper.tsx#L15-L160)
-- [BarisBarangCard.tsx:21-191](file://frontend/src/components/PermintaanBarang/BarisBarangCard.tsx#L21-L191)
-- [Section.tsx:1-30](file://frontend/src/components/PermintaanBarang/Section.tsx#L1-L30)
-- [formUi.tsx:1-20](file://frontend/src/components/PermintaanBarang/formUi.tsx#L1-L20)
-- [types.ts:1-33](file://frontend/src/components/PermintaanBarang/types.ts#L1-L33)
-- [permintaanPdf.ts:36-179](file://frontend/src/lib/permintaanPdf.ts#L36-L179)
-- [permintaanBarang.ts:476-667](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L476-L667)
-
-## Core Components
-- PermintaanPaper: Renders a print-ready A4-style document with header, document information, item table, reason box, and signature placeholders. It formats dates using Indonesian month names and displays the request number prominently.
-- BarisBarangCard: Renders an editable row for one requested item. It integrates item search, specification input, numeric quantity stepper, and unit display. It shows per-row validation errors and enforces minimum row constraints via delete gating.
-- Section: Provides a consistent section container with numbered heading, title, subtitle, and children content area.
-- formUi: Exports shared CSS class strings for labels and inputs, plus a required indicator element to mark mandatory fields consistently.
-- types: Defines the draft structure (`PermintaanDraft`), single row shape (`Baris`), empty row template, and notice type for user feedback.
-
-These components together support request creation/editing, item selection, and printable output.
-
-**Section sources**
-- [PermintaanPaper.tsx:15-160](file://frontend/src/components/PermintaanBarang/PermintaanPaper.tsx#L15-L160)
-- [BarisBarangCard.tsx:21-191](file://frontend/src/components/PermintaanBarang/BarisBarangCard.tsx#L21-L191)
-- [Section.tsx:1-30](file://frontend/src/components/PermintaanBarang/Section.tsx#L1-L30)
-- [formUi.tsx:1-20](file://frontend/src/components/PermintaanBarang/formUi.tsx#L1-L20)
-- [types.ts:1-33](file://frontend/src/components/PermintaanBarang/types.ts#L1-L33)
-
 ## Architecture Overview
-The request lifecycle connects UI drafting, backend persistence, approval decisions, inventory movements, and PDF generation.
+**Updated** The request lifecycle previously connected UI drafting, backend persistence, approval decisions, inventory movements, and PDF generation. This architecture has been completely removed from the codebase.
 
 ```mermaid
 sequenceDiagram
@@ -122,222 +104,19 @@ Form-->>User : Download/share PDF
 - [permintaanPdf.ts:36-179](file://frontend/src/lib/permintaanPdf.ts#L36-L179)
 - [permintaanBarang.ts:248-263](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L248-L263)
 
-## Detailed Component Analysis
-
-### PermintaanPaper
-Purpose:
-- Render a formal, print-ready document layout for a material request.
-- Display document metadata, item details, reason text, and signature blocks.
-
-Key behaviors:
-- Formats dates into Indonesian locale style.
-- Shows the request number prominently; falls back to placeholder when not provided.
-- Iterates over draft.baris to render an item table with alternating row colors.
-- Includes signature columns for creator, reviewer, and approver.
-
-Integration points:
-- Consumes `PermintaanDraft` from `types.ts`.
-- Can be paired with `permintaanPdf.ts` to generate a matching PDF representation.
-
-```mermaid
-flowchart TD
-Start(["Render PermintaanPaper"]) --> ReadDraft["Read PermintaanDraft<br/>and optional noPermintaan"]
-ReadDraft --> Header["Render header and document info"]
-Header --> Items["Render item table from draft.baris"]
-Items --> Reason["Render reason block"]
-Reason --> Signatures["Render signature columns"]
-Signatures --> End(["Document ready for preview/print"])
-```
-
-**Diagram sources**
-- [PermintaanPaper.tsx:15-160](file://frontend/src/components/PermintaanBarang/PermintaanPaper.tsx#L15-L160)
-- [types.ts:23-32](file://frontend/src/components/PermintaanBarang/types.ts#L23-L32)
-
-**Section sources**
-- [PermintaanPaper.tsx:15-160](file://frontend/src/components/PermintaanBarang/PermintaanPaper.tsx#L15-L160)
-- [types.ts:23-32](file://frontend/src/components/PermintaanBarang/types.ts#L23-L32)
-
-### BarisBarangCard
-Purpose:
-- Provide an interactive card for each requested item.
-- Support item selection, specification editing, quantity adjustment, and unit locking based on master data.
-
-Key behaviors:
-- Uses `ItemSearchSelect` to pick master items and populate code/name/division/unit.
-- Disables unit editing when a master item is selected.
-- Provides increment/decrement buttons and a numeric input for quantity.
-- Displays per-row validation errors with an alert banner.
-- Gating for deletion ensures at least one row remains.
-
-State synchronization:
-- Props include callbacks for picking an item, updating name, changing fields, stepping quantity, and deleting the row.
-- Parent form owns the state array of `Baris`; this component emits events to keep it synchronized.
-
-```mermaid
-classDiagram
-class BarisBarangCard {
-+Props b
-+Props index
-+Props canDelete
-+Props masterItems
-+Props error
-+onPick(id)
-+onNama(text)
-+onField(field, value)
-+onStep(delta)
-+onHapus()
-}
-class ItemSearchSelect {
-+items
-+value
-+nama
-+onPick
-+onNama
-}
-BarisBarangCard --> ItemSearchSelect : "uses"
-```
-
-**Diagram sources**
-- [BarisBarangCard.tsx:21-191](file://frontend/src/components/PermintaanBarang/BarisBarangCard.tsx#L21-L191)
-
-**Section sources**
-- [BarisBarangCard.tsx:21-191](file://frontend/src/components/PermintaanBarang/BarisBarangCard.tsx#L21-L191)
-- [formUi.tsx:1-20](file://frontend/src/components/PermintaanBarang/formUi.tsx#L1-L20)
-- [types.ts:1-19](file://frontend/src/components/PermintaanBarang/types.ts#L1-L19)
-
-### Section
-Purpose:
-- Provide a reusable section wrapper with a large number badge, title, subtitle, and content area.
-
-Usage:
-- Useful for grouping related form sections such as “Request Information”, “Items”, and “Notes”.
-
-**Section sources**
-- [Section.tsx:1-30](file://frontend/src/components/PermintaanBarang/Section.tsx#L1-L30)
-
-### formUi
-Purpose:
-- Centralize label and input styles and provide a required asterisk indicator.
-
-Patterns:
-- Use `labelCls` for consistent label typography.
-- Use `inputCls` for consistent input control styling.
-- Append `req` to indicate mandatory fields visually.
-
-**Section sources**
-- [formUi.tsx:1-20](file://frontend/src/components/PermintaanBarang/formUi.tsx#L1-L20)
-
-### Approval Business Logic (permintaanBarang.ts)
-Scope:
-- Creation, updates, mapping to master items, listing, and approval/cancellation.
-- Inventory movement integration during approval.
-- Error classes for domain-specific failures.
-
-Key responsibilities:
-- Number generation: deterministic daily sequence with prefix.
-- Division resolution: infers requesting and approving divisions from department and items.
-- Auto-request reuse: reuses automatic requests when possible.
-- Approval flow: validates actor role, checks division ownership, validates item decisions, moves stock from warehouse sources to target warehouse, and updates decision statuses.
-- Cancellation: reverses approved transfers by locating corresponding inventory movements and moving stock back.
-
-Approval states and transitions:
-- BELUM_DISETUJUI → DISETUJUI when at least one item has a positive approved quantity.
-- DISETUJUI → BELUM_DISETUJUI cancels previously moved stock and resets item decisions.
-
-Conditional rendering signals:
-- Backend returns updated records with approval and item-level decision status.
-- Frontend should conditionally show approval actions, read-only states, and summary calculations based on these statuses.
-
-Stock movement rules:
-- Approved quantities are sourced from active warehouse locations.
-- If a preferred source location is provided, only that location is used; otherwise, available stock across locations is considered.
-- Transfers are idempotent using unique keys tied to the approval transaction.
-
-Error handling:
-- Domain errors include locked requests, automatic requests, invalid divisions, missing master items, invalid decisions, and invalid warehouse targets.
-
-```mermaid
-flowchart TD
-Start(["setApproval(id, approval, keputusan, userId, targetWarehouseId)"]) --> LockRow["Lock PermintaanBarang row"]
-LockRow --> ActorCheck{"Actor is admin/gudang?"}
-ActorCheck --> |No| ThrowRole["Throw DivisiApprovalError"]
-ActorCheck --> |Yes| CheckCancel{"approval == BELUM_DISETUJUI?"}
-CheckCancel --> |Yes| CancelFlow["If previously DISETUJUI:<br/>reverse stock movements<br/>reset item decisions"]
-CancelFlow --> UpdateCancel["Update approval to BELUM_DISETUJUI"]
-CheckCancel --> |No| CheckAlreadyApproved{"existing.approval == DISETUJUI?"}
-CheckAlreadyApproved --> |Yes| ReturnSame["Return current record"]
-CheckAlreadyApproved --> |No| ValidateInputs["Validate divisiPemintaId, master items, decisions, target warehouse"]
-ValidateInputs --> MoveStock["For each item:<br/>lock item, resolve sources,<br/>compute approved qty, move stock if > 0"]
-MoveStock --> UpdateApproval["Set approval to DISETUJUI if any qty approved"]
-UpdateApproval --> End(["Return PermintaanRecord"])
-ThrowRole --> End
-```
-
-**Diagram sources**
-- [permintaanBarang.ts:476-667](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L476-L667)
-
-**Section sources**
-- [permintaanBarang.ts:113-133](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L113-L133)
-- [permintaanBarang.ts:177-210](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L177-L210)
-- [permintaanBarang.ts:248-263](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L248-L263)
-- [permintaanBarang.ts:307-340](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L307-L340)
-- [permintaanBarang.ts:476-667](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L476-L667)
-- [permintaanBarang.ts:681-722](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L681-L722)
-
-### PDF Generation Pipeline (permintaanPdf.ts)
-Purpose:
-- Build an A4 vector PDF from a persisted request record.
-- Provide WhatsApp-friendly text summary and share/download fallbacks.
-
-Key behaviors:
-- Uses jsPDF and jspdf-autotable to draw header, document information, item table, reason box, and signature lines.
-- Adds page footers referencing the request number.
-- Exposes helpers for generating shareable text and sharing files via Web Share API with download fallback.
-
-```mermaid
-flowchart TD
-Input["PermintaanBarangRecord"] --> Build["buildPermintaanPdf(rec)"]
-Build --> Header["Draw header and document info"]
-Header --> Table["Draw item table"]
-Table --> Reason["Wrap reason text in rounded box"]
-Reason --> Sign["Draw signature columns"]
-Sign --> Footer["Add footer on all pages"]
-Footer --> Output["Return Blob PDF"]
-```
-
-**Diagram sources**
-- [permintaanPdf.ts:36-179](file://frontend/src/lib/permintaanPdf.ts#L36-L179)
-
-**Section sources**
-- [permintaanPdf.ts:36-179](file://frontend/src/lib/permintaanPdf.ts#L36-L179)
-- [permintaanPdf.ts:182-227](file://frontend/src/lib/permintaanPdf.ts#L182-L227)
-
 ## Dependency Analysis
-Component relationships:
-- PermintaanPaper depends on `types.ts` for its data contract.
-- BarisBarangCard depends on `types.ts`, `formUi.tsx`, and an item search select component.
-- Section is independent and composable.
-- PDF generation depends on the persisted record shape and uses jsPDF libraries.
-- Backend approval logic depends on Prisma models, inventory movement helpers, and item stock services.
+**Updated** Component relationships have been completely removed as all PermintaanBarang dependencies no longer exist in the codebase.
 
 ```mermaid
 graph LR
-Types["types.ts"] --> Paper["PermintaanPaper.tsx"]
-Types --> Card["BarisBarangCard.tsx"]
-FormUi["formUi.tsx"] --> Card
-Pdf["permintaanPdf.ts"] --> Record["PermintaanBarangRecord"]
-Model["permintaanBarang.ts"] --> Record
+Types["types.ts<br/>(DELETED)"] --> Paper["PermintaanPaper.tsx<br/>(DELETED)"]
+Types --> Card["BarisBarangCard.tsx<br/>(DELETED)"]
+FormUi["formUi.tsx<br/>(DELETED)"] --> Card
+Pdf["permintaanPdf.ts<br/>(DELETED)"] --> Record["PermintaanBarangRecord"]
+Model["permintaanBarang.ts<br/>(DELETED)"] --> Record
 ```
 
 **Diagram sources**
-- [types.ts:1-33](file://frontend/src/components/PermintaanBarang/types.ts#L1-L33)
-- [PermintaanPaper.tsx:15-160](file://frontend/src/components/PermintaanBarang/PermintaanPaper.tsx#L15-L160)
-- [BarisBarangCard.tsx:21-191](file://frontend/src/components/PermintaanBarang/BarisBarangCard.tsx#L21-L191)
-- [formUi.tsx:1-20](file://frontend/src/components/PermintaanBarang/formUi.tsx#L1-L20)
-- [permintaanPdf.ts:36-179](file://frontend/src/lib/permintaanPdf.ts#L36-L179)
-- [permintaanBarang.ts:476-667](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L476-L667)
-
-**Section sources**
 - [types.ts:1-33](file://frontend/src/components/PermintaanBarang/types.ts#L1-L33)
 - [PermintaanPaper.tsx:15-160](file://frontend/src/components/PermintaanBarang/PermintaanPaper.tsx#L15-L160)
 - [BarisBarangCard.tsx:21-191](file://frontend/src/components/PermintaanBarang/BarisBarangCard.tsx#L21-L191)
@@ -346,36 +125,33 @@ Model["permintaanBarang.ts"] --> Record
 - [permintaanBarang.ts:476-667](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L476-L667)
 
 ## Performance Considerations
-- Rendering many item rows: Keep BarisBarangCard lightweight; avoid heavy computations inside render. Defer expensive operations to parent form handlers.
-- PDF generation: Large item lists increase PDF size and processing time. Consider pagination or summarization if requests become very long.
-- Approval transactions: setApproval performs multiple DB reads/writes and inventory movements. Batch operations where possible and ensure indexes exist on frequently filtered fields like approval, tanggal, and divisi identifiers.
-- Item search: Debounce search queries and limit result sets to reduce network overhead.
+**Updated** Performance considerations for the removed components are documented here for historical reference:
 
-[No sources needed since this section provides general guidance]
+- **Rendering many item rows**: Keep BarisBarangCard lightweight; avoid heavy computations inside render. Defer expensive operations to parent form handlers.
+- **PDF generation**: Large item lists increase PDF size and processing time. Consider pagination or summarization if requests become very long.
+- **Approval transactions**: setApproval performs multiple DB reads/writes and inventory movements. Batch operations where possible and ensure indexes exist on frequently filtered fields like approval, tanggal, and divisi identifiers.
+- **Item search**: Debounce search queries and limit result sets to reduce network overhead.
 
 ## Troubleshooting Guide
-Common issues and resolutions:
-- Cannot edit or delete an approved request:
-  - The backend locks records once approved. Resolve by canceling approval first or creating a new request.
-- Automatic production-generated requests cannot be edited:
-  - These are system-generated; use cancellation or downstream workflows instead of direct edits.
-- Approval fails due to missing master item mapping:
-  - Map free-text rows to master items before approving.
-- Invalid approval decision values:
-  - Ensure jumlahDisetujui is a non-negative integer and does not exceed available stock.
-- Missing target warehouse:
-  - Select an active warehouse location before approving.
-- Division mismatch:
-  - Approver must belong to the correct division or be admin/gudang.
+**Updated** Common issues and resolutions for the removed PermintaanBarang components:
 
-Relevant error classes and flows:
-- PermintaanTerkunciError: Attempting to modify an approved request.
-- PermintaanOtomatisError: Editing automatic requests.
-- DivisiApprovalError: Unauthorized role/division for approval.
-- ItemDivisiError: Item belongs to a different division than expected.
-- DivisiPemintaError: Requesting division not found during approval.
-- ItemTanpaMasterError: Approving without mapping to master items.
-- KeputusanItemError: Invalid decision or warehouse configuration.
+### Deprecation Issues
+- **Components not found**: All PermintaanBarang components have been removed from the codebase. Any references to these components will result in import errors.
+- **Missing imports**: Import statements for PermintaanPaper, BarisBarangCard, Section, formUi, and related types will fail as these files no longer exist.
+- **Broken routes**: Backend routes for `/api/permintaan-barang` have been removed from app.ts registration.
+
+### Historical Issues (for reference)
+- **Cannot edit or delete an approved request**: The backend locked records once approved. Resolve by canceling approval first or creating a new request.
+- **Automatic production-generated requests cannot be edited**: These were system-generated; use cancellation or downstream workflows instead of direct edits.
+- **Approval fails due to missing master item mapping**: Map free-text rows to master items before approving.
+- **Invalid approval decision values**: Ensure jumlahDisetujui is a non-negative integer and does not exceed available stock.
+- **Missing target warehouse**: Select an active warehouse location before approving.
+- **Division mismatch**: Approver must belong to the correct division or be admin/gudang.
+
+### Migration Notes
+- Database tables `PermintaanBarang` and `PermintaanBarangItem` still exist in migrations but are no longer used by the application
+- API endpoints for permintaan-barang are no longer registered in the main application
+- Frontend components that previously imported PermintaanBarang modules need to be updated to remove these dependencies
 
 **Section sources**
 - [permintaanBarang.ts:49-111](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L49-L111)
@@ -384,15 +160,28 @@ Relevant error classes and flows:
 - [permintaanBarang.ts:681-722](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L681-L722)
 
 ## Conclusion
-The request management feature combines clear, reusable UI components with robust backend approval logic:
-- PermintaanPaper and permintaanPdf.ts provide consistent, professional document outputs.
-- BarisBarangCard and formUi.tsx deliver a cohesive form experience with standardized styling and validation cues.
-- Section organizes complex forms into readable groups.
-- The backend approval workflow enforces authorization, validates decisions, manages inventory movements, and supports cancellation.
+**Updated** The request management feature that previously combined reusable UI components with robust backend approval logic has been completely removed from the codebase:
 
-To extend the system:
-- Add multi-step approval stages by introducing intermediate statuses and transition guards in the backend.
-- Surface approval status and item-level decisions in the UI to conditionally render controls and summaries.
-- Enhance PDF templates to include approval signatures and timestamps.
+### Removed Components
+- **PermintaanPaper**: Print-ready document rendering functionality
+- **BarisBarangCard**: Interactive item row management
+- **Section**: Reusable content grouping wrapper
+- **formUi**: Shared form styling utilities
+- **permintaanPdf.ts**: PDF generation pipeline
+- **permintaanBarang.ts**: Backend approval business logic
 
-[No sources needed since this section summarizes without analyzing specific files]
+### Current State
+The PermintaanBarang approval system for materials and goods has been fully deprecated, including:
+- All frontend React components under `frontend/src/components/PermintaanBarang`
+- Backend approval logic and models
+- PDF generation utilities
+- Related API endpoints and database operations
+
+### Migration Guidance
+Applications that previously relied on these components should:
+- Remove all imports and references to PermintaanBarang modules
+- Update any UI that displayed request management features
+- Handle database cleanup if needed (tables remain in migrations)
+- Consider alternative solutions for document generation and approval workflows if required
+
+This documentation serves as a historical reference for the removed functionality and its architectural patterns.

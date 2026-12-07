@@ -1,1 +1,0 @@
-Scripts require a live database configured for the project's Prisma client and are intended to be run directly as Node/TS files (e.g. via `tsx backend/scripts/e2e-hp-finishgood.ts`). They assume pre-seeded reference data such as items `SM0026`/`SM0029`/`SM0005`, product variants, and division IDs (3=Decal Solid, 5=Top Coat, 6=Perakitan).

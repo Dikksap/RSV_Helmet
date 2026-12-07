@@ -1,1 +1,0 @@
-Express route, controller, and Prisma model layer exposing CRUD endpoints for the production batch resource with capacity management and status transitions.

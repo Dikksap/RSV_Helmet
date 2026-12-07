@@ -1,1 +1,0 @@
-Admin page for browsing, filtering, creating, editing, bulk-editing, deleting, exporting, and tracking warehouse mutations of production items (barang) with live WebSocket updates.

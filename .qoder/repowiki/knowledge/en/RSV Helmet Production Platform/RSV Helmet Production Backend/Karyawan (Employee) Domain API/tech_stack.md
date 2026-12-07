@@ -1,1 +1,0 @@
-Express Router + TypeScript controllers backed by Prisma Client against a PostgreSQL schema with `karyawan` and `divisi` tables linked via `divisiId`.

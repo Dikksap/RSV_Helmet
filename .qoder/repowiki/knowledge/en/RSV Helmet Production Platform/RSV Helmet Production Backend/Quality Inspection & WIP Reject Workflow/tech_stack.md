@@ -1,1 +1,0 @@
-Express Router + Prisma client; domain state persisted in PostgreSQL tables `QualityInspection`, `QualityInspectionLine`, `RepairAssignment`, `RepairAttempt`, `WipReject`, `WipRejectRepairAttempt`, `ProductionRouting`; inventory side-effects go through `../inventory/inventory.js`.

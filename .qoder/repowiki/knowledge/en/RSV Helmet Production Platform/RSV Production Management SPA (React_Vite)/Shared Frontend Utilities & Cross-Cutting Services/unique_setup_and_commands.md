@@ -1,1 +1,0 @@
-Requires environment variables `VITE_WS_URL` (WebSocket endpoint), `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` for Google sign-in to be enabled; silent print only works inside the Electron wrapper where `window.electron` is present.

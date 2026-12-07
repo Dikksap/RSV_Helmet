@@ -1,1 +1,0 @@
-Frontend for recording daily production output, WIP consumption, routing/BOM browsing, stock views, and reports across production divisions.

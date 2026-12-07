@@ -1,9 +1,0 @@
-schema_version: 1
-module_path: frontend/admin_features/variant_product
-title: Product Variant Management Admin Page
-scope:
-    - frontend/src/pages/admin/VariantProduk.tsx
-    - frontend/src/components/admin/VariantProduk/
-source_files: []
-depends_on: []
-related_to: []

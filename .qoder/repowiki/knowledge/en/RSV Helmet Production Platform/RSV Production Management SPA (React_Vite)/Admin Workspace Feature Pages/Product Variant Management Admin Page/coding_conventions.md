@@ -1,5 +1,0 @@
-- Modal open/edit state is modeled as a plain object (`ProductModalState`, `VariantModalState`) initialized from shared constants (`EMPTY_PRODUCT_MODAL`, `EMPTY_VARIANT_MODAL`) and patched via an `onChange` callback that spreads partial updates.
-- Derived filter options (styles, colors, sizes) are computed with `useMemo` over the flattened `allRows`, progressively scoping by previously selected filters before applying `uniqueBy` and locale-aware sorting.
-- API mutations follow a uniform pattern: set loading on the modal, call the API function, show a localized flash notice on success, reset the modal to its empty constant, and re-fetch data via `loadProducts()`.
-- User-facing errors are surfaced through `window.alert` with Indonesian messages that include the HTTP status code hint (e.g. "400", "409 duplicate kombinasi"), while successful operations use a `flash` helper that auto-dismisses after 3 seconds.
-- Presentational components receive a `state` prop plus separate `onClose` / `onChange` / `onSubmit` handlers rather than lifting individual field setters, keeping modals stateless except for their own `open` flag.

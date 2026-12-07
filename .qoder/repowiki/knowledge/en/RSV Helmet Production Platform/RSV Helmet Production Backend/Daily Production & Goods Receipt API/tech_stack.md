@@ -1,1 +1,0 @@
-Express Router + Prisma client generated at `generated/prisma/client.js`; transactional writes go through `prisma.$transaction` and the shared `postInventoryMovementInTransaction` inventory service rather than direct stock updates.

@@ -1,1 +1,0 @@
-Express for HTTP routing, `ws` for WebSocket, `ioredis` for Redis pub/sub, Prisma-generated types imported from `../../generated/prisma/client.js`, and environment-driven deployment via `VERCEL` flag.

@@ -1,5 +1,0 @@
-- Data fetching uses a `useEffect` guarded by `orderId === null` early return, wrapping `Promise.all([...])` with `.catch` setting an error state and `.finally` clearing loading.
-- Derived values are memoized with `useMemo` keyed on their input arrays (e.g. `summarizeSchedule(rows)`, `recomputeRingkasan(...)`, `gaps`, `curve`).
-- Chart.js modules are imported directly from `chart.js` and registered once at module scope before any chart component is used.
-- Color theming is centralized via a shared `PALETTE` array indexed by `i % PALETTE.length` across Doughnut slices and Gantt bars.
-- Date/time formatting goes through local helpers (`fmtLong`, `fmtPcsDus`, `fmtCap`, `fmtDus`) from `./utils` rather than inline `toLocaleString` calls in JSX.

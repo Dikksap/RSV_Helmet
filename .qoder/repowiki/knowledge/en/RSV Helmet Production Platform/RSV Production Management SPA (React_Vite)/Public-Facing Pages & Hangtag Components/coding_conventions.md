@@ -1,6 +1,0 @@
-- Pages compose their own inline SVG icons through a local `svg(children, cls)` helper instead of importing an icon library, keeping dependencies minimal.
-- Focus accessibility is centralized in a `FOCUS` string constant (`focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A8E8]`) reused across buttons and interactive elements.
-- Role-based access on the landing page is declared as plain data (`Module.roles` / `Module.isPublic`) and evaluated by a single `accessFor` helper, rather than per-card logic.
-- User feedback uses a typed toast state `{ type: 'success' | 'error'; msg }` paired with `beep()` for audio confirmation, shown in a fixed top banner with `aria-live`.
-- Heavy or long-lived side effects (scroll progress, reveal-on-scroll, interval timers) are wrapped in custom hooks (`useScrollChrome`, `useRevealOnScroll`, `useEscape`) that clean up listeners in their return functions.
-- Print-related assets (SVGs used inside hangtags) are imported with the Vite `?inline` suffix so they become data URLs and survive Electron's isolated print document.

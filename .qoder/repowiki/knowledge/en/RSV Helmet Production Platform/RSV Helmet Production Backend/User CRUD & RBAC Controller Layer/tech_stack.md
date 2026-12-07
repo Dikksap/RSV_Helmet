@@ -1,1 +1,0 @@
-Express Router for routing, Prisma client for data access, bcryptjs (cost factor 10) for password hashing, and a custom `UserError` exception type carrying a string `code` for error classification.

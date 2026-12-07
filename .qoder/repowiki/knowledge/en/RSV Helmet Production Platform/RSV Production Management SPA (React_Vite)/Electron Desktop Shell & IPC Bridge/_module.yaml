@@ -1,8 +1,0 @@
-schema_version: 1
-module_path: frontend/electron_desktop
-title: Electron Desktop Shell & IPC Bridge
-scope:
-    - frontend/electron/
-source_files: []
-depends_on: []
-related_to: []

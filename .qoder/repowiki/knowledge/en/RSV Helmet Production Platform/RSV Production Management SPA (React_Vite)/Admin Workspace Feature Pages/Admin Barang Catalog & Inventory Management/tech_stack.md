@@ -1,1 +1,0 @@
-React + TypeScript, Tailwind CSS utility classes, FontAwesome icons, WebSocket-driven live updates via `useLiveSocketContext`, CSV export through `lib/csv.downloadCsv`, date presets from `lib/datePresets`.

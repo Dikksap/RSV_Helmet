@@ -1,1 +1,0 @@
-Express route and controller exposing admin-only endpoints to list and clear persisted notification history backed by a Redis sorted set.

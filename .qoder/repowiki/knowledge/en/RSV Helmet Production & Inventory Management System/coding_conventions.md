@@ -1,0 +1,6 @@
+- Each domain is organized as a triplet of `routes/<domain>.ts` → `controller/<domain>/<file>.ts` → `model/<domain>/<file>.ts`, keeping HTTP routing, request handling, and business logic in separate layers.
+- Shared infrastructure (Prisma client, JWT, Firebase, Redis, image storage, date helpers, token blacklist) is exposed as singletons under `backend/src/lib/` rather than being instantiated inside controllers.
+- Database schema changes are tracked as timestamp-prefixed migration folders under `prisma/migrations/` with a corresponding `migration.sql`, and ERD output is regenerated via the `prisma-erd-generator` Prisma generator.
+- RBAC is enforced through lowercase `kode` fields on `Role`/`Permission` models with a `RolePermission` join table and a separate `RoleBarangStatusPermission` matrix controlling visibility per barang status.
+- Frontend pages are grouped by role layout (`AdminLayout`, `GudangLayout`, `PublicLayout`, `SupervisorLayout`) and each role's pages live under `src/pages/<role>/`, with reusable UI widgets under `src/components/admin/<Domain>/`.
+- API client modules under `frontend/src/api/*.ts` mirror backend route names one-to-one and are consumed directly by pages, avoiding ad-hoc fetch calls scattered across components.

@@ -1,1 +1,0 @@
-Provides per-role application shells (admin, gudang, supervisor) with a shared sidebar/topbar/command-palette chrome and public landing layout.

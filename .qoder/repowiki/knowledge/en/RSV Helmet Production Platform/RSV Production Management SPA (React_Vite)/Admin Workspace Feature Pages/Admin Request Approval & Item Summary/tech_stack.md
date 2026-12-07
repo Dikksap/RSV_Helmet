@@ -1,1 +1,0 @@
-React + TypeScript with Tailwind CSS classes, FontAwesome icons, and CSV export via the shared `lib/csv` module; data layer goes through typed API clients under `src/api/`.

@@ -1,1 +1,0 @@
-React + TypeScript with Tailwind CSS for styling; `react-chartjs-2` / `chart.js` for the dashboard charts; dates handled as ISO strings (`YYYY-MM-DD`) with no external date library.

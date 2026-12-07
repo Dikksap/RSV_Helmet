@@ -1,5 +1,0 @@
-- External dependencies (Redis, Firebase, Prisma) are exposed as module-level singletons imported once, not constructed per request.
-- Fail-open error handling: Redis/cache operations wrap calls in try/catch that log errors and return safe defaults (null, empty array, false) instead of propagating failures.
-- Custom domain-specific Error classes (e.g. `FirebaseConfigError`, `FirebaseTokenError`, `InvalidImageError`) are defined alongside their consumers and used to distinguish configuration vs. runtime failures.
-- Environment-driven configuration reads `process.env.*` with fallback defaults at the top of each module, keeping controllers free of config logic.
-- Express middleware augments the global `Request` interface via `declare global namespace Express` to attach typed `user` and `access` properties.

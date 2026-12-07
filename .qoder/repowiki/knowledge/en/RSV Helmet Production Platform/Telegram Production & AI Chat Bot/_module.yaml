@@ -1,8 +1,0 @@
-schema_version: 1
-module_path: telegram_bot
-title: Telegram Production & AI Chat Bot
-scope:
-    - telegram_bot/
-source_files: []
-depends_on: []
-related_to: []

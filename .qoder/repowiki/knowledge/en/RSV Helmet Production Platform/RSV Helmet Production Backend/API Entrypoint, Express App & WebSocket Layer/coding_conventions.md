@@ -1,3 +1,0 @@
-- Route modules are mounted in `src/app.ts` using `app.use("/api/<domain>", <router>)` with kebab-case path segments matching the router filename.
-- Real-time events are modeled as discriminated unions on a `type` string field (e.g. `product.created`, `barang.status_updated`) and sent through the shared `broadcast()` helper rather than direct WebSocket sends.
-- Redis usage always pairs a publisher and a subscriber connection (`redisPub` / `redisSub`) instead of sharing one client, following the comment that a single ioredis client cannot be used for both cache and subscribe simultaneously.

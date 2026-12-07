@@ -1,1 +1,0 @@
-React + TypeScript; feature folders pair `.tsx` UI files with `.ts` pure-logic modules and co-located `*.test.ts` unit tests.

@@ -1,1 +1,0 @@
-React + TypeScript with Tailwind CSS for styling, FontAwesome icons for table actions, and direct fetch-based API clients under `src/api/` (no React Query).

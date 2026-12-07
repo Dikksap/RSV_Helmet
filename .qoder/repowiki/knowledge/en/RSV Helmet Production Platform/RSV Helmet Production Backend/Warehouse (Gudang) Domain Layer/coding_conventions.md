@@ -1,4 +1,0 @@
-- HTTP handlers wrap each call in try/catch and map Prisma error codes to specific status codes (P2002 → 409, P2025 → 404) before falling back to 500.
-- Request body fields are validated at the controller layer with explicit type checks and length limits, returning 400 JSON messages for each invalid field.
-- Multi-step database mutations use `prisma.$transaction` to atomically update the `gudang` row and its paired `inventoryLocation` record.
-- List queries include a `_count.barang` projection and later recompute it through `recountByScope` so visibility-scoped counts match the caller's status filter.

@@ -1,6 +1,0 @@
-Three-layer split inside the module:
-- `src/middleware/auth.ts` defines the auth pipeline: `authenticate` (Bearer + JWT verify + token-blacklist check), `authorize` (loads fresh role/permissions from DB into `req.access`), `requireRole`, and `requirePermission`. It augments Express's `Request` type with `user?: TokenPayload` and `access?: RoleAccess` via a global namespace declaration.
-- `src/routes/auth.ts` wires the router, mounting controller handlers behind the middleware chain — public endpoints (`/login`, `/google`) are unguarded; profile endpoints (`/me`, `/me/avatar`) require both `authenticate` and `authorize`; logout requires only `authenticate`.
-- `src/controller/auth/auth.ts` holds all handler logic: credential login via bcrypt, Google login via Firebase ID-token verification, profile CRUD, avatar storage through `lib/imageStorage.js` (WebP normalization), and logout via `lib/tokenBlacklist.js`. All handlers return a uniform JSON shape and delegate to shared libs rather than touching DB or crypto directly.
-
-Dependency direction is strictly inward: routes → controllers → libs/models; middleware sits beside routes and is consumed by them. The controller never imports Express Router, keeping it testable as plain functions.

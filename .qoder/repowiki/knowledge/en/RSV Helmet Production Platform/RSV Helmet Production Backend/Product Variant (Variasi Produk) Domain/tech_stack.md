@@ -1,1 +1,0 @@
-TypeScript + Express Router, Prisma ORM (raw `$queryRaw` for view reads, typed model API for mutations), Redis for short-lived list/detail cache, and a WebSocket `broadcast` channel for real-time variant change notifications.

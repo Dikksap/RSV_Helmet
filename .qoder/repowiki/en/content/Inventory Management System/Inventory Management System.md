@@ -2,18 +2,20 @@
 
 <cite>
 **Referenced Files in This Document**
-- [inventory.ts](file://backend/src/model/inventory/inventory.ts)
-- [inventory controller](file://backend/src/controller/inventory/inventory.ts)
 - [schema.prisma](file://backend/prisma/schema.prisma)
-- [PRD.md](file://.agents/PRD.md)
-- [rsv-backend.agent.md](file://.github/agents/rsv-backend.agent.md)
-- [inventory balance migration](file://backend/prisma/migrations/20261029132700_inventory_balance_and_legacy_raw_opening/migration.sql)
-- [stock adjustment approval migration](file://backend/prisma/migrations/20261029150000_stock_adjustment_approval/migration.sql)
-- [ERP QC inventory shipment migration](file://backend/prisma/migrations/20261024233000_add_erp_qc_inventory_shipment/migration.sql)
-- [HP canonical and FG traceability migration](file://backend/prisma/migrations/20261109120000_hp_canonical_and_fg_traceability/migration.sql)
-- [daily production model](file://backend/src/model/hasilProduksiHarian/hasilProduksiHarian.ts)
-- [e2e HP finish good script](file://backend/scripts/e2e-hp-finishgood.ts)
+- [remove production inventory modules migration](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql)
+- [mutasiGudang route](file://backend/src/routes/mutasiGudang.ts)
+- [mutasiGudang controller](file://backend/src/controller/mutasiGudang/mutasiGudang.ts)
+- [mutasiGudang model](file://backend/src/model/mutasiGudang/mutasiGudang.ts)
+- [RiwayatMutasiGudang schema comment:202-224](file://backend/prisma/schema.prisma#L202-L224)
 </cite>
+
+## Update Summary
+**Changes Made**
+- Removed documentation for the dropped `InventoryMovement`, `StockBalance`, `StockAdjustment`, `InventoryLocation`, finished goods receipt, stock adjustment approval, and production integration features.
+- Replaced advanced inventory ledger content with the current warehouse mutation system built on `Barang.gudangId` and `RiwayatMutasiGudang`.
+- Updated examples, diagrams, and troubleshooting guidance to reflect per-item location tracking instead of item-level stock balances.
+- Clarified that the remaining functionality is a simplified append-only warehouse movement log without complex stock tracking or production posting.
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -27,27 +29,28 @@
 9. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains the inventory management system with a focus on its append-only ledger design, location-based stock balances, warehouse operations, stock adjustments with approvals, audit trails, and integration with production workflows. The system treats `InventoryMovement` as the single source of truth for inventory changes. Stock balances are maintained per item or individual barang, batch, WIP lot, and inventory location. All stock changes go through centralized model functions so that idempotency, negative-balance prevention, transfer grouping, and synchronization between physical and system inventory remain consistent.
+This document describes the current inventory management behavior after the removal of advanced inventory modules. The system no longer maintains an `InventoryMovement` ledger, `StockBalance` table, `StockAdjustment` workflow, `InventoryLocation` abstraction, or automatic production consumption posting. Instead, it tracks individual helmet units through `Barang` records and records their physical location changes using the append-only `RiwayatMutasiGudang` history table.
 
-The target behavior is defined by the product requirements: only one ledger exists, balances must match aggregated movements, all stock changes must pass through the central service, movement and balance updates happen atomically, locking prevents race conditions, negative stock at the same truth source is rejected, adjustments require reasons and supervisor approval, transfers create paired movements, and production posting/output must be atomic and idempotent.
+The active design treats each `Barang` as one unit with a single `gudangId`. Warehouse operations update that location and create a corresponding history row inside a database transaction. There is no aggregate stock balance, no approved stock adjustment request flow, no paired transfer ledger entries, and no automatic material deduction from production. Reporting focuses on where specific items are located and how they moved between warehouses.
 
 **Section sources**
-- [PRD.md:174-199](file://.agents/PRD.md#L174-L199)
-- [rsv-backend.agent.md:17-25](file://.github/agents/rsv-backend.agent.md#L17-L25)
+- [remove production inventory modules migration:448-602](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql#L448-L602)
+- [schema.prisma:202-224](file://backend/prisma/schema.prisma#L202-L224)
 
 ## Project Structure
-The inventory subsystem spans three main layers:
+The surviving inventory-related code is organized around warehouse mutations rather than a general-purpose inventory ledger:
 
-- Controller layer: validates HTTP input, enforces permissions, maps request parameters to domain inputs, and returns serialized responses.
-- Model layer: implements business rules, append-only ledger posting, balance updates, adjustment workflow, reversals, and reporting helpers.
-- Database schema: defines master data (`Item`, `Barang`, `Gudang`, `Divisi`), locations (`InventoryLocation`), ledger (`InventoryMovement`), balances (`StockBalance`), adjustments (`StockAdjustment`), and related production/QC/shipment tables.
+- Route layer: exposes mutation listing, per-item mutation history, per-warehouse mutation history, single-item mutation recording, and bulk mutation recording.
+- Controller layer: validates input, resolves `barangId` from optional `kodeBarang`, enforces permissions, and returns serialized mutation rows.
+- Model layer: performs atomic updates to `Barang.gudangId` and inserts `RiwayatMutasiGudang` rows within transactions.
+- Database schema: keeps master data such as `Item`, `Barang`, `Gudang`, and `Divisi`, but removes inventory locations, movements, balances, adjustments, and related production tables.
 
 ```mermaid
 graph TB
 Client["Client Application"]
 Routes["Express Routes"]
-Controller["Inventory Controller"]
-Model["Inventory Model"]
+Controller["Warehouse Mutation Controller"]
+Model["Warehouse Mutation Model"]
 Prisma["Prisma Client"]
 DB["MySQL Database"]
 Client --> Routes
@@ -58,478 +61,275 @@ Prisma --> DB
 ```
 
 **Diagram sources**
-- [inventory controller:1-458](file://backend/src/controller/inventory/inventory.ts#L1-L458)
-- [inventory.ts:1091-1534](file://backend/src/model/inventory/inventory.ts#L1091-L1534)
-- [schema.prisma:1446-1524](file://backend/prisma/schema.prisma#L1446-L1524)
+- [mutasiGudang route:1-22](file://backend/src/routes/mutasiGudang.ts#L1-L22)
+- [mutasiGudang controller:23-101](file://backend/src/controller/mutasiGudang/mutasiGudang.ts#L23-L101)
+- [mutasiGudang model:34-144](file://backend/src/model/mutasiGudang/mutasiGudang.ts#L34-L144)
 
 **Section sources**
-- [inventory controller:1-458](file://backend/src/controller/inventory/inventory.ts#L1-L458)
-- [inventory.ts:1-1534](file://backend/src/model/inventory/inventory.ts#L1-L1534)
-- [schema.prisma:1446-1524](file://backend/prisma/schema.prisma#L1446-L1524)
+- [mutasiGudang route:1-22](file://backend/src/routes/mutasiGudang.ts#L1-L22)
+- [mutasiGudang controller:1-171](file://backend/src/controller/mutasiGudang/mutasiGudang.ts#L1-L171)
+- [mutasiGudang model:1-205](file://backend/src/model/mutasiGudang/mutasiGudang.ts#L1-L205)
+- [schema.prisma:175-224](file://backend/prisma/schema.prisma#L175-L224)
 
 ## Core Components
-- Append-only ledger: `InventoryMovement` records every stock change without edit or delete. Corrections use reversal or approved adjustments.
-- Location-based balances: `StockBalance` stores quantity per combination of item/barang, batch, WIP lot, and active inventory location.
-- Inventory locations: `InventoryLocation` represents warehouses and divisions; locations can be mapped from `Gudang` and `Divisi`.
-- Adjustments: `StockAdjustment` captures system vs physical quantities, reason, requester, approver/reviewer, status, and the resulting movement.
-- Production integration: daily production records consume materials and post outputs through the same ledger.
-- Finished goods receipt: finished goods are posted separately from QC decisions into an inventory location.
+- Per-item location tracking: `Barang.gudangId` stores the current warehouse for each physical item.
+- Append-only movement history: `RiwayatMutasiGudang` records source warehouse, destination warehouse, quantity, timestamp, user, and optional notes.
+- Single-unit semantics: each `Barang` represents one helmet, so mutation quantity is always one.
+- Transactional consistency: location updates and history insertion happen together; partial failures do not leave inconsistent state.
+- Bulk operations: multiple items can be moved atomically to one destination while validating all inputs first.
+- Read endpoints: list filtered history, view history by item, and view history by warehouse.
 
-Key responsibilities:
-- Validate movement inputs and enforce decimal precision.
-- Prevent negative balances at the affected location/batch/lot.
-- Ensure idempotency via unique keys.
-- Group paired transfer movements.
-- Synchronize legacy `Item.stok` only for one-way movements.
+Removed capabilities include:
+- Centralized `InventoryMovement` ledger.
+- Composite `StockBalance` rows keyed by item, barang, batch, WIP lot, and location.
+- `StockAdjustment` requests, approvals, and audit-linked adjustments.
+- `InventoryLocation` mapping between warehouses and divisions.
+- Automatic production material consumption and finished goods receipt posting.
+- Complex FIFO allocation across multiple balance rows.
 
 **Section sources**
-- [schema.prisma:1446-1524](file://backend/prisma/schema.prisma#L1446-L1524)
-- [inventory.ts:1061-1534](file://backend/src/model/inventory/inventory.ts#L1061-L1534)
-- [PRD.md:174-199](file://.agents/PRD.md#L174-L199)
+- [schema.prisma:175-224](file://backend/prisma/schema.prisma#L175-L224)
+- [mutasiGudang model:29-76](file://backend/src/model/mutasiGudang/mutasiGudang.ts#L29-L76)
+- [mutasiGudang model:85-144](file://backend/src/model/mutasiGudang/mutasiGudang.ts#L85-L144)
+- [remove production inventory modules migration:455-602](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql#L455-L602)
 
 ## Architecture Overview
-The inventory architecture centers on a transactional ledger model. Controllers expose endpoints for locations, balances, movements, adjustments, and reversals. The model performs validation, locking, idempotency checks, balance updates, and audit linking.
+The current architecture is intentionally narrow. Controllers accept warehouse mutation requests, validate them, and delegate to the model. The model checks the current `Barang.gudangId`, validates both warehouses when present, updates the item’s location, and appends a history row. Listing and lookup queries filter by item, warehouse, date range, or barcode.
 
 ```mermaid
 sequenceDiagram
 participant Client as "Client"
-participant Controller as "Inventory Controller"
-participant Model as "Inventory Model"
+participant Route as "Warehouse Mutation Route"
+participant Controller as "Mutation Controller"
+participant Model as "Mutation Model"
 participant DB as "Database"
-Client->>Controller : POST /api/inventory/movements
-Controller->>Controller : Validate input and permissions
-Controller->>Model : postInventoryMovement(...)
-Model->>DB : Check idempotency key
-Model->>DB : Lock locations and balances
-Model->>DB : Create InventoryMovement
-Model->>DB : Update StockBalance rows
-Model-->>Controller : Movement result
-Controller-->>Client : 201 Movement JSON
+Client->>Route : POST /api/mutasi-gudang
+Route->>Controller : Authenticate and authorize
+Controller->>Model : catatMutasi(...)
+Model->>DB : Start transaction
+Model->>DB : Read Barang.gudangId
+Model->>DB : Validate Gudang references
+Model->>DB : Update Barang.gudangId
+Model->>DB : Insert RiwayatMutasiGudang
+Model-->>Controller : History row
+Controller-->>Client : 201 Mutation JSON
 ```
 
 **Diagram sources**
-- [inventory controller:233-302](file://backend/src/controller/inventory/inventory.ts#L233-L302)
-- [inventory.ts:1091-1124](file://backend/src/model/inventory/inventory.ts#L1091-L1124)
-- [inventory.ts:1218-1383](file://backend/src/model/inventory/inventory.ts#L1218-L1383)
+- [mutasiGudang route:15-19](file://backend/src/routes/mutasiGudang.ts#L15-L19)
+- [mutasiGudang controller:23-60](file://backend/src/controller/mutasiGudang/mutasiGudang.ts#L23-L60)
+- [mutasiGudang model:34-76](file://backend/src/model/mutasiGudang/mutasiGudang.ts#L34-L76)
 
 ## Detailed Component Analysis
 
-### Append-Only Ledger Design
-The ledger is append-only. Every stock event creates a new row in `InventoryMovement`. There is no endpoint to update or delete historical movements. Corrections are expressed as:
-- Reversal: a new movement that swaps source and destination and links back to the original movement.
-- Adjustment: a supervised process that posts an `ADJUSTMENT` movement after approval.
+### Current Append-Only Warehouse Movement Log
+The only surviving append-only record is `RiwayatMutasiGudang`. It captures:
+- `barangId`: the tracked item.
+- `gudangAsalId`: optional source warehouse.
+- `gudangTujuanId`: optional destination warehouse.
+- `jumlah`: always one because each `Barang` is one unit.
+- `tanggal`: movement timestamp.
+- `keterangan`: optional note.
+- `userId`: optional user who caused the change.
 
-Important behaviors:
-- Idempotency: duplicate submissions with the same `idempotencyKey` return the existing movement if the payload matches.
-- Validation: exactly one of `itemId` or `barangId` is required; quantity must be positive with up to six decimal places; locations must exist and be active; opening movements must credit one location; transfers must involve two different locations.
-- Balance consistency: when a source location is debited, the current balance must cover the requested quantity.
-- One-way projection: `Item.stok` is updated only for one-way movements (opening or consumption); transfers do not change total item stock.
+There is no endpoint to edit or delete historical rows. Corrections must be expressed as additional moves or external reconciliation.
+
+**Section sources**
+- [schema.prisma:202-224](file://backend/prisma/schema.prisma#L202-L224)
+- [mutasiGudang model:34-76](file://backend/src/model/mutasiGudang/mutasiGudang.ts#L34-L76)
+
+### Per-Item Location Tracking
+Each `Barang` has a nullable `gudangId`. A null value means the item currently has no assigned warehouse. Movement validation requires the recorded source warehouse to match the item’s current location before allowing a move. This prevents accidental transfers from a warehouse the item does not occupy.
 
 ```mermaid
 flowchart TD
-Start(["Post Movement"]) --> Validate["Validate itemId/barangId, quantity, locations, type"]
-Validate --> Idempotent{"Idempotency Key Exists?"}
-Idempotent --> |Yes| Compare["Compare prior movement fields"]
-Compare --> |Same| ReturnPrior["Return Existing Movement"]
-Compare --> |Different| Conflict["Throw IDEMPOTENCY_CONFLICT"]
-Idempotent --> |No| Lock["Lock Locations and Balances"]
-Lock --> SourceCheck{"Source Location Has Enough Stock?"}
-SourceCheck --> |No| Insufficient["Throw INSUFFICIENT_STOCK"]
-SourceCheck --> |Yes| CreateLedger["Create InventoryMovement"]
-CreateLedger --> UpdateBalances["Update StockBalance Rows"]
-UpdateBalances --> SyncItem{"One-Way Movement?"}
-SyncItem --> |Yes| SyncStok["Sync Item.stok"]
-SyncItem --> |No| SkipStok["Skip Total Item Stock Change"]
-SyncStok --> End(["Return Movement"])
-SkipStok --> End
+Start(["Record Warehouse Mutation"]) --> Resolve["Resolve barangId from ID or kodeBarang"]
+Resolve --> Load["Load Barang.gudangId"]
+Load --> SourceCheck{"Source warehouse matches current location?"}
+SourceCheck --> |No| Error["Throw source mismatch error"]
+SourceCheck --> |Yes| DestinationCheck{"Destination warehouse exists?"}
+DestinationCheck --> |No| NotFound["Throw warehouse not found error"]
+DestinationCheck --> |Yes| SameCheck{"Source equals destination?"}
+SameCheck --> |Yes| Conflict["Throw same warehouse conflict"]
+SameCheck --> |No| Update["Update Barang.gudangId"]
+Update --> Record["Insert RiwayatMutasiGudang"]
+Record --> Cache["Clear barang cache"]
+Cache --> End(["Return history row"])
 ```
 
 **Diagram sources**
-- [inventory.ts:1447-1529](file://backend/src/model/inventory/inventory.ts#L1447-L1529)
-- [inventory.ts:1111-1124](file://backend/src/model/inventory/inventory.ts#L1111-L1124)
-- [inventory.ts:1218-1383](file://backend/src/model/inventory/inventory.ts#L1218-L1383)
+- [mutasiGudang controller:23-60](file://backend/src/controller/mutasiGudang/mutasiGudang.ts#L23-L60)
+- [mutasiGudang model:34-76](file://backend/src/model/mutasiGudang/mutasiGudang.ts#L34-L76)
 
 **Section sources**
-- [inventory.ts:1091-1534](file://backend/src/model/inventory/inventory.ts#L1091-L1534)
-
-### Stock Balance Calculations
-Stock balances are stored in `StockBalance` with a composite key derived from:
-- Item or barang identity
-- Batch identity
-- WIP lot identity
-- Inventory location identity
-
-Balances are updated atomically with ledger entries. Aggregation queries support:
-- Per-location balance
-- Warehouse-wide totals
-- Item totals across active locations
-- Incoming/outgoing summaries over date ranges
-
-Legacy migration created opening movements for raw material items and mapped default inventory locations where needed.
-
-```mermaid
-erDiagram
-INVENTORY_MOVEMENT {
-bigint id PK
-int itemId
-int barangId
-int batchId
-int pemakaianMaterialItemId
-int fromLocationId
-int toLocationId
-enum type
-decimal quantity
-string idempotencyKey UK
-string sourceType
-string sourceId
-text reason
-int userId
-datetime occurredAt
-bigint reversalOfId
-string groupUuid
-}
-STOCK_BALANCE {
-bigint id PK
-string balanceKey UK
-int itemId
-int barangId
-int batchId
-int pemakaianMaterialItemId
-int locationId
-decimal quantity
-datetime updatedAt
-}
-INVENTORY_LOCATION {
-int id PK
-string code
-string name
-enum type
-int gudangId
-int divisiId
-boolean isActive
-}
-ITEM {
-int id PK
-string kode
-string nama
-string unit
-decimal stok
-}
-BARANG {
-int id PK
-string kodeBarang
-int batchId
-}
-PRODUCTION_BATCH {
-int id PK
-int nomorBatch
-}
-PEMAKAIAN_MATERIAL_ITEM {
-int id PK
-int itemId
-}
-INVENTORY_MOVEMENT }o--|| INVENTORY_LOCATION : "fromLocationId"
-INVENTORY_MOVEMENT }o--|| INVENTORY_LOCATION : "toLocationId"
-STOCK_BALANCE }o--|| INVENTORY_LOCATION : "locationId"
-STOCK_BALANCE }o--o| ITEM : "itemId"
-STOCK_BALANCE }o--o| BARANG : "barangId"
-STOCK_BALANCE }o--o| PRODUCTION_BATCH : "batchId"
-STOCK_BALANCE }o--o| PEMAKAIAN_MATERIAL_ITEM : "pemakaianMaterialItemId"
-```
-
-**Diagram sources**
-- [schema.prisma:1446-1482](file://backend/prisma/schema.prisma#L1446-L1482)
-- [schema.prisma:1490-1524](file://backend/prisma/schema.prisma#L1490-L1524)
-- [inventory.ts:1385-1398](file://backend/src/model/inventory/inventory.ts#L1385-L1398)
-
-**Section sources**
-- [inventory.ts:309-364](file://backend/src/model/inventory/inventory.ts#L309-L364)
-- [inventory.ts:619-759](file://backend/src/model/inventory/inventory.ts#L619-L759)
-- [inventory balance migration:8-24](file://backend/prisma/migrations/20261029132700_inventory_balance_and_legacy_raw_opening/migration.sql#L8-L24)
-- [inventory balance migration:118-143](file://backend/prisma/migrations/20261029132700_inventory_balance_and_legacy_raw_opening/migration.sql#L118-L143)
-
-### Location-Based Inventory Tracking
-Locations represent both warehouses and production divisions:
-- Warehouse locations map to `Gudang`.
-- Division locations map to `Divisi`.
-- Legacy stock was migrated into the new ledger, including opening movements for raw material items.
-- Default inventory locations can be assigned to items, with safeguards against moving items with non-zero balances away from their current location.
-
-Reporting supports:
-- Listing active locations filtered by division or warehouse.
-- Getting balances per warehouse.
-- Summarizing incoming and outgoing movements by item within a date range.
-
-**Section sources**
-- [inventory.ts:32-122](file://backend/src/model/inventory/inventory.ts#L32-L122)
-- [inventory.ts:124-241](file://backend/src/model/inventory/inventory.ts#L124-L241)
-- [inventory.ts:674-759](file://backend/src/model/inventory/inventory.ts#L674-L759)
-- [inventory balance migration:103-143](file://backend/prisma/migrations/20261029132700_inventory_balance_and_legacy_raw_opening/migration.sql#L103-L143)
+- [schema.prisma:342-374](file://backend/prisma/schema.prisma#L342-L374)
+- [mutasiGudang model:34-76](file://backend/src/model/mutasiGudang/mutasiGudang.ts#L34-L76)
 
 ### Warehouse Operations
 
 #### Item Receipts and Opening Balances
-Opening balances are recorded as `OPENING` movements into a target location. Legacy raw material balances were imported idempotently using a dedicated migration. Manual opening movements can also be posted through the inventory movement endpoint when appropriate.
+Opening receipts are now represented by assigning a `Barang` to a warehouse. Because there is no legacy `Item.stok` projection or opening movement ledger, the authoritative state is the `Barang.gudangId` value plus its history row. Historical raw material opening logic previously handled by removed inventory migrations no longer applies.
 
 **Section sources**
-- [inventory.ts:221-233](file://backend/src/model/inventory/inventory.ts#L221-L233)
-- [inventory balance migration:125-143](file://backend/prisma/migrations/20261029132700_inventory_balance_and_legacy_raw_opening/migration.sql#L125-L143)
+- [remove production inventory modules migration:448-454](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql#L448-L454)
+- [schema.prisma:342-374](file://backend/prisma/schema.prisma#L342-L374)
 
 #### Transfers
-Transfers move stock between locations without changing total item stock. The implementation:
-- Validates that both locations are active and valid.
-- Checks available balances before posting.
-- Creates paired source and destination movements.
-- Groups paired movements with a deterministic UUID.
-- Supports FIFO-style allocation across multiple balance rows.
+Transfers move one or more `Barang` records from their current warehouse to another. The single-item operation validates the exact source warehouse. The bulk operation derives the source warehouse from each item’s current location and fails atomically if any item is already at the destination or if any referenced item is missing.
 
 ```mermaid
 sequenceDiagram
 participant Client as "Client"
-participant Controller as "Inventory Controller"
-participant Model as "Inventory Model"
+participant Controller as "Bulk Mutation Controller"
+participant Model as "Bulk Mutation Model"
 participant DB as "Database"
-Client->>Controller : Transfer request
-Controller->>Model : transferItemBetweenWarehouses(...)
-Model->>DB : Lock item and locations
-Model->>DB : Read available balances
-Model->>DB : Post source movement
-Model->>DB : Post destination movement
-Model-->>Controller : Repeated or successful transfer
-Controller-->>Client : Transfer result
+Client->>Controller : Bulk transfer request
+Controller->>Model : catatMutasiBulk(...)
+Model->>DB : Start transaction
+Model->>DB : Validate destination warehouse
+Model->>DB : Load all barangs
+Model->>DB : Check destination conflicts
+Model->>DB : UpdateMany Barang.gudangId
+Model->>DB : CreateMany RiwayatMutasiGudang
+Model-->>Controller : Success rows and summary
+Controller-->>Client : 201 Result
 ```
 
 **Diagram sources**
-- [inventory.ts:366-497](file://backend/src/model/inventory/inventory.ts#L366-L497)
-- [inventory.ts:1400-1413](file://backend/src/model/inventory/inventory.ts#L1400-L1413)
+- [mutasiGudang controller:63-101](file://backend/src/controller/mutasiGudang/mutasiGudang.ts#L63-L101)
+- [mutasiGudang model:90-144](file://backend/src/model/mutasiGudang/mutasiGudang.ts#L90-L144)
 
 **Section sources**
-- [inventory.ts:321-497](file://backend/src/model/inventory/inventory.ts#L321-L497)
+- [mutasiGudang model:90-144](file://backend/src/model/mutasiGudang/mutasiGudang.ts#L90-L144)
 
-#### Adjustments
-Adjustments allow correcting differences between system and physical inventory. The workflow:
-1. Requester submits a `StockAdjustment` with system quantity, physical quantity, reason, and scope.
-2. Supervisor approves or rejects the adjustment.
-3. Approved adjustments post an `ADJUSTMENT` movement and link it to the adjustment record.
-4. Rejected adjustments remain auditable with reviewer notes.
-
-Self-approval is blocked unless the reviewer is explicitly marked as admin. Stale adjustments are rejected if the underlying balance has changed since the snapshot.
-
-```mermaid
-stateDiagram-v2
-[*] --> PENDING
-PENDING --> APPROVED : "Supervisor approves"
-PENDING --> REJECTED : "Supervisor rejects"
-APPROVED --> [*]
-REJECTED --> [*]
-```
-
-**Diagram sources**
-- [schema.prisma:1484-1524](file://backend/prisma/schema.prisma#L1484-L1524)
-- [inventory.ts:803-998](file://backend/src/model/inventory/inventory.ts#L803-L998)
-- [stock adjustment approval migration:1-31](file://backend/prisma/migrations/20261029150000_stock_adjustment_approval/migration.sql#L1-L31)
+### Stock Adjustment Requests and Approval Workflow
+The previous `StockAdjustment` table, approval states, stale-balance detection, and audit linkage have been removed. There is no longer a supervised adjustment workflow. Physical discrepancies must be reconciled by moving items into the correct warehouse or by external reconciliation processes.
 
 **Section sources**
-- [inventory.ts:803-1055](file://backend/src/model/inventory/inventory.ts#L803-L1055)
-- [inventory controller:304-431](file://backend/src/controller/inventory/inventory.ts#L304-L431)
-- [stock adjustment approval migration:1-31](file://backend/prisma/migrations/20261029150000_stock_adjustment_approval/migration.sql#L1-L31)
+- [remove production inventory modules migration:275-294](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql#L275-L294)
+- [remove production inventory modules migration:555-558](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql#L555-L558)
 
-#### Stocktaking Processes
-WIP stocktaking uses sessions and lines to capture physical counts. Discrepancies are recorded with reasons and should flow through approved adjustments rather than direct ledger edits. The system explicitly forbids silent negative balances and requires audit trails for all corrections.
-
-**Section sources**
-- [schema.prisma:1526-1558](file://backend/prisma/schema.prisma#L1526-L1558)
-- [rsv-backend.agent.md:17-25](file://.github/agents/rsv-backend.agent.md#L17-L25)
-
-### Approval Workflows for Inventory Adjustments
-The approval workflow enforces:
-- Scope checks based on division or warehouse role.
-- Non-self-approval unless admin.
-- Stale-balance detection.
-- Audit linkage between adjustment and resulting movement.
-- Distinct statuses: `PENDING`, `APPROVED`, `REJECTED`.
-
-Permissions include `INVENTORY_ADJUST_APPROVE`, granted to the supervisor role by migration.
+### Stocktaking Processes
+WIP stocktaking sessions, lines, discrepancy capture, and linked adjustment flows were removed along with the broader inventory module. The remaining capability is to query `RiwayatMutasiGudang` for known movements and reconcile physical counts against item locations and history.
 
 **Section sources**
-- [inventory.ts:890-1055](file://backend/src/model/inventory/inventory.ts#L890-L1055)
-- [inventory controller:390-431](file://backend/src/controller/inventory/inventory.ts#L390-L431)
-- [stock adjustment approval migration:13-31](file://backend/prisma/migrations/20261029150000_stock_adjustment_approval/migration.sql#L13-L31)
-
-### Audit Trail for Inventory Changes
-Every movement includes:
-- Type: `OPENING`, `PRODUCTION`, `TRANSFER`, `QC`, `REPAIR`, `SHIPMENT`, `RETURN`, `ADJUSTMENT`, `REVERSAL`.
-- Source type and source ID for traceability.
-- User who caused the change.
-- Occurred timestamp.
-- Optional reversal link.
-- Optional group UUID for paired transfers.
-
-Reversals cannot bypass production transactions or adjustment-linked movements; they must follow the intended correction path.
-
-**Section sources**
-- [schema.prisma:1446-1459](file://backend/prisma/schema.prisma#L1446-L1459)
-- [inventory.ts:1126-1216](file://backend/src/model/inventory/inventory.ts#L1126-L1216)
+- [remove production inventory modules migration:325-386](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql#L325-L386)
+- [remove production inventory modules migration:563-585](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql#L563-L585)
 
 ### Integration Between Inventory and Production
-
-#### Automatic Material Consumption
-Daily production records define input, output, and consumption lines. The production model posts inventory movements for:
-- Input items consumed from a division location.
-- Output items credited to a division location.
-- Non-variant, non-SM output items treated as regular item stock movements.
-
-Consumption uses FIFO allocation across available balances and ensures sufficient stock before posting.
+Automatic material consumption, daily production output posting, finished goods receipt linking, ERP shipment tables, and related production routing tables were removed. The current system does not automatically deduct materials or post finished goods into inventory. Production and inventory are no longer coupled through the removed `HasilProduksiHarian`, `PemakaianMaterial`, `QualityInspectionLine`, `FinishedGoodsReceipt`, and shipment models.
 
 **Section sources**
-- [daily production model:1000-1039](file://backend/src/model/hasilProduksiHarian/hasilProduksiHarian.ts#L1000-L1039)
-- [inventory.ts:503-560](file://backend/src/model/inventory/inventory.ts#L503-L560)
-
-#### Finished Goods Receipt Posting
-Finished goods receipts are separate from QC decisions. A receipt links approved inspection lines to individual barang records and posts finished goods into an inventory location. This keeps QC outcomes and physical receipt events distinct while maintaining full traceability.
-
-**Section sources**
-- [ERP QC inventory shipment migration:163-191](file://backend/prisma/migrations/20261024233000_add_erp_qc_inventory_shipment/migration.sql#L163-L191)
-- [schema.prisma:1696-1727](file://backend/prisma/schema.prisma#L1696-L1727)
-- [HP canonical and FG traceability migration:25-54](file://backend/prisma/migrations/20261109120000_hp_canonical_and_fg_traceability/migration.sql#L25-L54)
+- [remove production inventory modules migration:1-454](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql#L1-L454)
+- [remove production inventory modules migration:455-602](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql#L455-L602)
 
 ### Concrete Examples
 
-#### Example 1: Manual Opening Movement
-A manual opening movement credits a single location for an item. The controller derives the movement type as `OPENING` when only `toLocationId` is provided. The model validates that opening movements have exactly one destination location and then posts the ledger entry and balance update.
+#### Example 1: Single Item Warehouse Move
+A client posts a mutation with `barangId` and a destination warehouse. The controller accepts either `barangId` or `kodeBarang`. The model loads the current `Barang.gudangId`, validates the source warehouse, validates the destination warehouse, updates the location, and inserts one history row.
 
 Expected outcome:
-- One `OPENING` movement.
-- Positive balance at the target location.
-- No source location debit.
+- `Barang.gudangId` points to the destination warehouse.
+- One `RiwayatMutasiGudang` row records the move.
+- The barang cache is cleared.
 
 **Section sources**
-- [inventory controller:233-302](file://backend/src/controller/inventory/inventory.ts#L233-L302)
-- [inventory.ts:1513-1518](file://backend/src/model/inventory/inventory.ts#L1513-L1518)
-- [inventory.ts:1218-1383](file://backend/src/model/inventory/inventory.ts#L1218-L1383)
+- [mutasiGudang controller:23-60](file://backend/src/controller/mutasiGudang/mutasiGudang.ts#L23-L60)
+- [mutasiGudang model:34-76](file://backend/src/model/mutasiGudang/mutasiGudang.ts#L34-L76)
 
-#### Example 2: Warehouse Transfer
-A client requests a transfer of a positive quantity from one warehouse location to another. The controller requires `INVENTORY_MOVE` permission. The model locks both locations, reads available balances, and posts paired `TRANSFER` movements. If the same idempotency key is repeated with identical details, the prior movement is returned.
+#### Example 2: Bulk Transfer to One Warehouse
+A client sends up to 500 `barangIds` and one destination warehouse. The model validates the destination, loads all items, rejects the request if any item is already at the destination, then updates all locations and creates one history row per item.
 
 Expected outcome:
-- Source balance decreases.
-- Destination balance increases.
-- Total item stock remains unchanged.
-- Paired movements share a deterministic group UUID.
+- All affected `Barang.gudangId` values point to the destination.
+- One history row per item.
+- Either all changes succeed or none do.
 
 **Section sources**
-- [inventory controller:233-302](file://backend/src/controller/inventory/inventory.ts#L233-L302)
-- [inventory.ts:366-497](file://backend/src/model/inventory/inventory.ts#L366-L497)
-- [inventory.ts:1400-1413](file://backend/src/model/inventory/inventory.ts#L1400-L1413)
+- [mutasiGudang controller:63-101](file://backend/src/controller/mutasiGudang/mutasiGudang.ts#L63-L101)
+- [mutasiGudang model:90-144](file://backend/src/model/mutasiGudang/mutasiGudang.ts#L90-L144)
 
-#### Example 3: Stock Adjustment Approval
-An operator measures physical stock and submits an adjustment request. The system computes the difference from the current system balance. A supervisor reviews the request and approves it. The model posts an `ADJUSTMENT` movement and links it to the adjustment.
+#### Example 3: Querying Movement History
+A client lists mutations filtered by item, warehouse, barcode, or date range. The model builds a `where` clause, counts total rows, and returns paginated results with included barang, warehouse, and user details.
 
 Expected outcome:
-- Adjustment status becomes `APPROVED`.
-- A new movement reflects the signed difference.
-- The adjustment record contains the movement ID and reviewer information.
+- Paginated response with `data` and `meta`.
+- Results ordered by newest first.
+- Optional filtering by item, warehouse, barcode, or date range.
 
 **Section sources**
-- [inventory.ts:803-998](file://backend/src/model/inventory/inventory.ts#L803-L998)
-- [inventory controller:334-408](file://backend/src/controller/inventory/inventory.ts#L334-L408)
-
-#### Example 4: Daily Production Consumption and Output
-A daily production record consumes an input item and produces an output item. The production model posts consumption and output movements under the same production header. An end-to-end test asserts that two movements are created and that the output lot balance is consistent.
-
-Expected outcome:
-- One consumption movement.
-- One output movement.
-- Output lot tracking remains consistent.
-
-**Section sources**
-- [daily production model:1000-1039](file://backend/src/model/hasilProduksiHarian/hasilProduksiHarian.ts#L1000-L1039)
-- [e2e HP finish good script:28-64](file://backend/scripts/e2e-hp-finishgood.ts#L28-L64)
+- [mutasiGudang controller:103-148](file://backend/src/controller/mutasiGudang/mutasiGudang.ts#L103-L148)
+- [mutasiGudang model:156-185](file://backend/src/model/mutasiGudang/mutasiGudang.ts#L156-L185)
 
 ## Dependency Analysis
-The inventory model depends on several domain areas:
+The current warehouse mutation subsystem depends on:
 
-- Master data: `Item`, `Barang`, `ProductionBatch`, `Gudang`, `Divisi`.
-- Locations: `InventoryLocation`.
-- Ledger and balances: `InventoryMovement`, `StockBalance`.
-- Adjustments: `StockAdjustment`.
-- Production: `HasilProduksiHarian`, `ProduksiHarian`, `PemakaianMaterialItem`.
-- Quality and shipments: `QualityInspectionLine`, `FinishedGoodsReceipt`, `CustomerShipment`.
+- Master data: `Barang`, `Gudang`, `User`.
+- Movement history: `RiwayatMutasiGudang`.
+- Caching: `clearBarangCache` invalidates cached barang data after mutations.
+
+Removed dependencies include:
+- `InventoryLocation`, `InventoryMovement`, `StockBalance`, `StockAdjustment`.
+- `HasilProduksiHarian`, `ProduksiHarian`, `PemakaianMaterial`, `PemakaianMaterialItem`.
+- `QualityInspectionLine`, `FinishedGoodsReceipt`, `CustomerShipment`.
+- Production routing, work orders, realization, schedule edits, and WIP transfer tables.
 
 ```mermaid
 graph LR
-Item["Item"]
 Barang["Barang"]
-Batch["ProductionBatch"]
-Location["InventoryLocation"]
-Movement["InventoryMovement"]
-Balance["StockBalance"]
-Adjustment["StockAdjustment"]
-HP["HasilProduksiHarian"]
-Lot["PemakaianMaterialItem"]
-FG["FinishedGoodsReceipt"]
-Item --> Movement
-Barang --> Movement
-Batch --> Movement
-Location --> Movement
-Movement --> Balance
-Adjustment --> Movement
-HP --> Movement
-Lot --> Movement
-FG --> Movement
+Gudang["Gudang"]
+User["User"]
+History["RiwayatMutasiGudang"]
+Cache["Barang Cache"]
+Barang --> History
+Gudang --> History
+User --> History
+Barang --> Cache
 ```
 
 **Diagram sources**
-- [schema.prisma:1446-1524](file://backend/prisma/schema.prisma#L1446-L1524)
-- [schema.prisma:1696-1727](file://backend/prisma/schema.prisma#L1696-L1727)
-- [inventory.ts:1218-1383](file://backend/src/model/inventory/inventory.ts#L1218-L1383)
+- [schema.prisma:175-224](file://backend/prisma/schema.prisma#L175-L224)
+- [schema.prisma:342-374](file://backend/prisma/schema.prisma#L342-L374)
+- [mutasiGudang model:34-76](file://backend/src/model/mutasiGudang/mutasiGudang.ts#L34-L76)
 
 **Section sources**
-- [schema.prisma:1446-1524](file://backend/prisma/schema.prisma#L1446-L1524)
-- [inventory.ts:1218-1383](file://backend/src/model/inventory/inventory.ts#L1218-L1383)
+- [schema.prisma:175-224](file://backend/prisma/schema.prisma#L175-L224)
+- [schema.prisma:342-374](file://backend/prisma/schema.prisma#L342-L374)
+- [mutasiGudang model:1-205](file://backend/src/model/mutasiGudang/mutasiGudang.ts#L1-L205)
 
 ## Performance Considerations
-- Use indexed columns for frequent filters: item/barang IDs, location IDs, occurrence timestamps, source types, and group UUIDs.
-- Prefer aggregation queries over reading full ledgers for balance calculations.
-- Limit pagination for movement and adjustment lists to avoid large scans.
-- Keep idempotency keys stable and scoped to the operation to prevent accidental reuse.
-- Avoid bypassing the central model; direct writes can break balance consistency and audit integrity.
+- Indexes exist on `RiwayatMutasiGudang.barangId`, `tanggal`, `gudangAsalId`, `gudangTujuanId`, and `userId`, supporting common filters.
+- Pagination limits movement listing to avoid large scans.
+- Bulk mutation uses `updateMany` and `createMany` inside a single transaction.
+- Clearing the barang cache after mutations keeps downstream reads consistent.
+- Avoid bypassing the mutation controller; direct writes to `Barang.gudangId` would break the append-only history invariant.
 
 [No sources needed since this section provides general guidance]
 
 ## Troubleshooting Guide
 Common errors and their meanings:
-- `INVALID_MOVEMENT`: Invalid input, mismatched batch, invalid location, or incorrect movement type.
-- `LOCATION_NOT_FOUND`: Location missing or inactive.
-- `ITEM_NOT_FOUND`: Item or barang reference missing.
-- `LOT_NOT_FOUND`: WIP lot reference missing or mismatched.
-- `INSUFFICIENT_STOCK`: Source balance insufficient for consumption or transfer.
-- `IDEMPOTENCY_CONFLICT`: Duplicate key used for a different movement.
-- `MOVEMENT_NOT_FOUND`: Reversal target missing.
-- `ALREADY_REVERSED`: Original movement already reversed.
-- `MOVEMENT_HAS_DEPENDENCY`: Cannot reverse production-linked or adjustment-linked movements directly.
-- `SCOPE_DENIED`: Adjustment or reversal outside allowed division scope.
-- `ADJUSTMENT_NOT_FOUND`: Adjustment record missing.
-- `ADJUSTMENT_ALREADY_REVIEWED`: Adjustment already approved or rejected.
-- `ADJUSTMENT_SELF_APPROVAL`: Requester attempted self-approval.
-- `STALE_ADJUSTMENT`: Underlying balance changed since adjustment snapshot.
-- `NO_DIFFERENCE`: Physical quantity equals system quantity; no adjustment needed.
+- `BARANG_TIDAK_DITEMUKAN`: Item not found during single mutation.
+- `GUDANG_TIDAK_DITEMUKAN`: Referenced warehouse not found.
+- `GUDANG_ASL_TIDAK_SSESUAI_LOKASI_BARANG_Saat_INI`: Recorded source warehouse does not match the item’s current location.
+- `GUDANG_ASL_DAN_TUJUAN_TIDAK_BOLEH_SAMA`: Source and destination are identical.
+- `BARANG_SUDAH_DI_GUDANG_TUJUAN`: Bulk item is already at the destination.
+- `BARANG_TIDAK_DITEMUKAN_BULK`: One or more bulk item IDs are missing.
+- `FIELD_BARANG_ID_ATAU_KODE_BARANG_WAJIB_ISI_VALID`: Neither valid `barangId` nor `kodeBarang` was provided.
+- `MINIMAL_SATU_DARI_GUDANG_ASL_ID_ATAU_GUDANG_TUJUAN_ID_WAJIB_ISI`: No source or destination warehouse was supplied.
+- Invalid numeric or date query parameters return explicit validation messages.
 
 Recommended steps:
-- Verify item/barang and location IDs.
-- Confirm the movement type matches the intent.
-- Check available balances before consumption or transfer.
-- Review idempotency keys for duplicates.
-- For production-related issues, reverse through the originating production workflow rather than reversing the movement directly.
-- For adjustment issues, re-request after confirming the latest system balance.
+- Confirm the item exists and its current `Barang.gudangId`.
+- Use the correct source warehouse for single-item moves.
+- For bulk moves, ensure no item is already at the destination.
+- Filter movement history by item, warehouse, or date range when investigating discrepancies.
+- Do not assume aggregate stock totals exist; inspect per-item locations and history.
 
 **Section sources**
-- [inventory.ts:5-28](file://backend/src/model/inventory/inventory.ts#L5-L28)
-- [inventory.ts:1126-1216](file://backend/src/model/inventory/inventory.ts#L1126-L1216)
-- [inventory.ts:803-1055](file://backend/src/model/inventory/inventory.ts#L803-L1055)
-- [inventory controller:57-79](file://backend/src/controller/inventory/inventory.ts#L57-L79)
+- [mutasiGudang controller:23-101](file://backend/src/controller/mutasiGudang/mutasiGudang.ts#L23-L101)
+- [mutasiGudang model:34-144](file://backend/src/model/mutasiGudang/mutasiGudang.ts#L34-L144)
 
 ## Conclusion
-The inventory management system enforces a strict append-only ledger with location-based balances, controlled adjustments, and strong auditability. All stock changes flow through centralized model functions that validate inputs, lock resources, prevent negative balances, and synchronize balances atomically. Warehouse operations, production consumption, finished goods receipts, and stock adjustments are integrated consistently, ensuring real-time visibility across locations while preserving historical correctness. When extending the system, always use the inventory model’s posting functions and preserve the invariant that the ledger is the single source of truth.
+After removing the advanced inventory modules, the system retains a focused warehouse mutation capability. Each `Barang` carries a single warehouse location, and every change is recorded in `RiwayatMutasiGudang`. The implementation emphasizes transactional safety, append-only history, and clear per-item visibility rather than aggregate stock balances, approval workflows, or production integration. When extending the system, preserve the invariant that location changes must update `Barang.gudangId` and create a corresponding history row through the existing mutation functions.
 
 [No sources needed since this section summarizes without analyzing specific files]

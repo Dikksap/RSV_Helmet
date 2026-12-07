@@ -1,1 +1,0 @@
-Vitest-based integration tests that mount Express apps and HTTP-test the backend's routes, middleware, and model layers via mocked dependencies.

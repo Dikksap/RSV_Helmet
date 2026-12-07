@@ -1,5 +1,0 @@
-Three-layer split following a classic MVC-like pattern:
-- `routes/colors.ts` mounts an Express Router under `/api/colors`, applying the global `authenticate` middleware to every route and the `adminOnly` guard on POST/PUT/DELETE.
-- `controller/color/color.ts` contains one handler per HTTP verb; it validates request params/body, delegates to the model layer, and translates Prisma errors (`P2002` unique, `P2025` not found, `P2003` foreign-key constraint) into user-facing JSON responses with Indonesian messages.
-- `model/color/color.ts` is a thin persistence wrapper around the generated Prisma client (`prisma.color.*`) — no business logic, just CRUD queries with `orderBy: { nama: 'asc' }` on listing.
-Dependency direction is strictly routes → controller → model → Prisma; there are no cross-domain imports inside this module.

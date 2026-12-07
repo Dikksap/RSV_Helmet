@@ -1,1 +1,0 @@
-Express Router + TypeScript; Prisma ORM for all database operations (including `$transaction` for atomic permission/status updates); error code P2002 mapped to HTTP 409 for unique constraint violations.

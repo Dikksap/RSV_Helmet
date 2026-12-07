@@ -1,7 +1,0 @@
-Single-page admin feature composed of a stateful container (`pages/admin/PemakaianMaterial.tsx`) and a set of presentational/stateless sub-components under `components/admin/PemakaianMaterial/`.
-
-- Container (`PemakaianMaterial.tsx`): owns all React state (rows, divisi, permintaan, stokDivisi, filters, pagination, three modal states), performs parallel data fetching via `api/pemakaianMaterial`, `api/divisi`, `api/permintaanBarang`, computes client-side search filtering and summary KPIs, and wires CRUD callbacks to the child components. Two tabs (`riwayat` / `stok`) switch between `PemakaianTable` and `StokDivisiBoard`.
-- Presentational components: `PemakaianHeader`, `PemakaianStats`, `PemakaianFilter`, `PemakaianTable`, `StokDivisiBoard`, plus three modals (`ModalCatatPemakaian`, `ModalDetailPemakaian`, `ModalHapusPemakaian`). All are re-exported through `index.ts`.
-- Shared types in `types.ts` define the cross-component contracts (`ActiveTab`, `PemakaianFilterState`, `PemakaianPaginationState`, `ModalFormState`, `ModalFormItemState`, `ModalDetailState`, `ModalDeleteState`, `SummaryStatItem`).
-- Pure helper `wip.ts` exposes `saldoWip(stokDivisi, divisiId, itemId)` used by the form to pre-fill stock balances; it is the only business logic outside the container.
-- Data layer dependency direction is one-way: this module imports from `../../api/*` and `../../lib/csv`; nothing inside the component folder imports back into the page or API layer.

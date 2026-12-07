@@ -1,5 +1,0 @@
-- Domain errors are thrown as typed subclasses of `WipTransferError` (e.g. `WipTransferKurangError`) carrying a string `code` constant, and controllers catch them to map to specific HTTP status codes and JSON payloads.
-- All multi-step mutations run inside `prisma.$transaction` blocks, with helper functions prefixed `*InTx` (e.g. `createInTx`, `approveInTx`) that receive a `PrismaTransactionClient` instead of the global `prisma`.
-- User context is normalized into a `WipTransferAccess` object (`userId`, `admin`, `divisiId`) at the controller boundary and passed down to every domain function for authorization checks.
-- Business rule failures use named constants exported from the model (e.g. `DIVISI_TIDAK_DITEMUKAN`, `ITEM_DUPLIKAT`, `APPROVAL_TIDAK_VALID`) rather than ad-hoc strings when constructing `WipTransferError`.
-- Number/date parameters are validated with small type guards (`idPositif`, `isArahValid`) before being used in Prisma queries.

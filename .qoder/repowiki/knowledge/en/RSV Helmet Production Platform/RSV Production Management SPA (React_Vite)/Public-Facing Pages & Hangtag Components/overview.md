@@ -1,1 +1,0 @@
-React pages and shared components exposed to the public entry point: landing page, login, QR scanning, label printing, product request redirect, and the hangtag print template.

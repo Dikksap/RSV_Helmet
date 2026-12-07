@@ -1,1 +1,0 @@
-TypeScript + Express Router, Prisma ORM (uses Prisma error codes P2002 for unique violations and P2025 for not-found), transactional writes across `gudang` and `inventoryLocation` tables.

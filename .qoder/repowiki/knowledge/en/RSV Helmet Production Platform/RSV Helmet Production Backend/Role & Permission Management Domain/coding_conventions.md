@@ -1,4 +1,0 @@
-- HTTP handlers wrap body in try/catch and return uniform `{ message }` JSON responses with Indonesian text, mapping Prisma unique-constraint error code `P2002` to HTTP 409.
-- Input validation is performed inline at the controller boundary before calling the model — IDs parsed via a local `parseId` helper, string fields trimmed/lowercased, and set membership checked against known enums fetched from the DB.
-- Mutating endpoints replace entire sets atomically via `prisma.$transaction([...])`, first deleting existing rows then `createMany`-ing the new grant set.
-- Admin role (`ADMIN_ROLE`) is treated as a special case that bypasses normal permission/status checks, both in `getRoleAccess` (returns all permissions, null statusView) and in `setRoleBarangStatusHandler` (rejects writes).

@@ -1,1 +1,0 @@
-Express route, controller, and domain logic for recording manual material consumption against approved purchase requests, including inventory ledger posting and division stock reporting.

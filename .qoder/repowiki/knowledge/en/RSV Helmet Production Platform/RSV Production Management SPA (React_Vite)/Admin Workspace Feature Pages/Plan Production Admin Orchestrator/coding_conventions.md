@@ -1,4 +1,0 @@
-- Each tab is a separate component under `components/admin/PlanProduction/` and receives its data as props rather than reading API state directly.
-- Mutations inside tabs report changes via an `onChanged` callback that triggers the parent's reload functions and `loadList()`, keeping list and detail caches in sync.
-- Async requests use a ref-based request counter pattern (`listReq`/`detailReq`/`capReq`) to ignore stale responses after rapid re-renders.
-- Tab navigation is declared centrally via the `TABS` array in `utils.ts` and rendered both as NavLink entries and as Route definitions.

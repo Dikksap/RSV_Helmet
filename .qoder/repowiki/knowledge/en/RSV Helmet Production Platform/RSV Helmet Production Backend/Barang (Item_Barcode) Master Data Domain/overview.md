@@ -1,1 +1,0 @@
-Express route, controller, and Prisma-backed domain logic for barang (item/barcode) master data: CRUD, scanning, status transitions, bulk generation, querying, exporting, and statistics.

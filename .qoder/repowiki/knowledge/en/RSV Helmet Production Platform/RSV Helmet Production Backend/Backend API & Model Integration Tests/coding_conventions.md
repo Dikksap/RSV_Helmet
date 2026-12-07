@@ -1,4 +1,0 @@
-- External modules are isolated via `vi.mock('../src/...')` before importing them, replacing DB models, controllers, Redis, and middleware with `vi.fn()` stubs.
-- Each test mounts the real route handler onto a fresh `express()` instance under an `/api/<feature>` path and exercises it with `supertest`.
-- Shared setup (clearing mocks, seeding default mock return values) is placed in a `beforeEach` hook at the top of the file.
-- Assertions cover both success paths and error branches (401/403/409/500), often verifying the exact `res.body.message` string returned by the controller.

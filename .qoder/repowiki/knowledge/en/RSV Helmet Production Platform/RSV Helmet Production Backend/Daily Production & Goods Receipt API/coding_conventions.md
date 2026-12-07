@@ -1,6 +1,0 @@
-- HTTP handlers wrap their body in try/catch and funnel every thrown value through a shared `respondError` helper that maps `ProduksiHarianError`/`InventoryError.code` values to specific HTTP statuses.
-- External input is validated through dedicated parsers (`parseId`, `parseDate`, `parseQuantity`) that return `null` on invalid values, letting handlers reject requests with explicit 400 messages before reaching the model.
-- Business errors are raised as `new ProduksiHarianError(code, message)` with uppercase Indonesian code tokens (e.g. `INPUT_TIDAK_VALID`, `ITEM_TIDAK_DITEMUKAN`, `STOK_TIDAK_CUKUR`) rather than plain `Error` instances.
-- Division-scoped mutations call `scopeDivision(req, res, divisiId)` after parsing the ID so admin users bypass the check while non-admins are constrained to `req.access.divisiId`.
-- Mutating operations execute inside `prisma.$transaction`, lock items via `lockItem` before stock reads, and post inventory movements through `postInventoryMovementInTransaction` with deterministic `idempotencyKey` values built from the produced record id.
-- Response objects are passed through a recursive `serialize` helper that converts `bigint` to strings and invokes `toJSON()` on Prisma payload objects before being sent over the wire.

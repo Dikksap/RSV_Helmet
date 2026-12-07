@@ -1,1 +1,0 @@
-bcryptjs for password hashing, Firebase Admin SDK for Google ID-token verification, custom JWT signing/verification via `lib/jwt.js`, and an in-memory token blacklist via `lib/tokenBlacklist.js` for logout revocation.

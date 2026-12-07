@@ -1,1 +1,0 @@
-Shared React components and pure helper functions used across the PlanProduction admin feature for inline editing, KPI display, capacity scheduling math, and schedule summarization.

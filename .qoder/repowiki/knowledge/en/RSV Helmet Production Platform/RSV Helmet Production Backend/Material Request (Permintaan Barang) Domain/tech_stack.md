@@ -1,1 +1,0 @@
-TypeScript + Express; Prisma ORM with generated enums from `generated/prisma/enums.js`; raw SQL `FOR UPDATE` locking via `tx.$queryRaw` for optimistic concurrency on `PermintaanBarang` rows.

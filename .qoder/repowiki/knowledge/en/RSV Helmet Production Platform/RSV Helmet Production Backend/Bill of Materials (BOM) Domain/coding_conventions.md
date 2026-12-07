@@ -1,5 +1,0 @@
-- Request parsing helpers return a discriminated union `{ value } | { error }` so callers can branch on `'error' in result` instead of throwing exceptions.
-- Business-rule violations are surfaced as dedicated Error subclasses (`BomTidakDitemukanError`, `BomSiklikusError`, `BomTerkunciError`, `BomError`) carrying a stable string `code`, which controllers translate into specific HTTP statuses.
-- Mutating operations wrap Prisma calls in `prisma.$transaction` and perform pre-checks (cycle detection, lock checks) before entering the transaction.
-- Nested BOM item trees are represented both as flat records (`parentBomItemId`, `level`) and as recursive `children` arrays, converted via `nestBomItems` / `flattenItems` at the model boundary.
-- The effective BOM selection always filters by `isActive` plus `berlakuMulai`/`berlakuSelesai` against a business date, and throws an explicit `BOM_AMBIGU` error when multiple versions qualify rather than silently picking one.

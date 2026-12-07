@@ -1,1 +1,0 @@
-Express routes and business logic for creating, approving, and adjusting Work-In-Progress (WIP) transfers between production divisions with FIFO lot allocation and inventory movement tracking.

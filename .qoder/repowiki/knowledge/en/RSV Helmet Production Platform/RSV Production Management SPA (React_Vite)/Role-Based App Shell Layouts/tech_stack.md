@@ -1,1 +1,0 @@
-React Router v6 (`useNavigate`, `useLocation`, `Outlet`, `NavLink`) for routing; FontAwesome (`@fortawesome/free-solid-svg-icons`) for nav icons; Tailwind CSS utility classes for styling; Firebase sign-out integration via `../lib/firebase`.

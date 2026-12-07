@@ -1,1 +1,0 @@
-Admin UI for creating, editing, and listing Bill of Materials — a tree builder with drag-and-drop composition plus a searchable list view that expands component hierarchies.

@@ -54,6 +54,19 @@ export const labelSizeMm: Record<LabelSize, { width: number; height: number }> =
     custom: { width: 80, height: 80 },
   };
 
+// Label pilihan ukuran untuk dropdown — satu sumber untuk CetakLabel & modal scan.
+export const LABEL_SIZE_OPTIONS: [LabelSize, string][] = [
+  ["100x75mm", "100 × 75 mm (Hangtag)"],
+  ["50x50mm", "50 × 50 mm (Sticker)"],
+  ["33x15mm", "33 × 15 mm (Kecil)"],
+  ["58x58mm", "58 × 58 mm (Thermal)"],
+  ["100x100mm", "100 × 100 mm"],
+  ["100x140mm", "100 × 140 mm"],
+  ["100x200mm", "100 × 200 mm"],
+  ["4x6inch", "4 × 6 inch"],
+  ["custom", "Custom…"],
+];
+
 // Satu-satunya sumber ukuran. Turunan dihitung, bukan ditulis ulang,
 // supaya tambah/ubah ukuran tidak bisa drift antar tabel.
 function mapSizes<T>(fn: (mm: { width: number; height: number }) => T): Record<LabelSize, T> {

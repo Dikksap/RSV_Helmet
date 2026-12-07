@@ -1,1 +1,0 @@
-Express route, controller, and Prisma-backed domain logic for creating, approving, and managing material requests with warehouse stock allocation.

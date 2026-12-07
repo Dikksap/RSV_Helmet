@@ -1,5 +1,0 @@
-- Domain-level failures are thrown as `PemakaianError` instances carrying a string `code` constant (e.g. `PERMINTAAN_TIDAK_DITEMUKAN`, `JUMLAH_PEMAKAIAN_INVALID`) rather than generic `Error`s, so the controller can map them to specific HTTP statuses.
-- Mutating model functions execute their database work inside `prisma.$transaction(async (tx) => ...)` callbacks, passing the transaction client down to helper functions like `validateAndPrepare` and `createInTx`.
-- Controller input parsing uses small typed helpers (`parsePositiveInt`, `parseDecimal`, `parseTanggal`, `parseOptionalString`, `parseId`) that return `null` on invalid input, with the caller returning a 400 JSON body containing a human-readable message.
-- Write handlers follow a uniform try/catch pattern: parse → call model → return success, with a shared `handleError` function mapping domain and Prisma error codes to 400/404/409/500 responses instead of per-handler switch statements.
-- Query date ranges are expressed as `{ dari?: Date; sampai?: Date }` objects validated by `parseRentangTanggal`, which enforces inclusive YYYY-MM-DD semantics and rejects end < start.

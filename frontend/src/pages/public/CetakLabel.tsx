@@ -5,6 +5,7 @@ import { getProducts, type Product } from "../../api/products";
 import {
   fetchPrinters,
   isInElectron,
+  LABEL_SIZE_OPTIONS,
   loadDefaultPrinter,
   printHangtagSilently,
   resolveLabelMm,
@@ -30,18 +31,6 @@ const CARD = "rounded-2xl border border-[#E5E9F0] bg-white";
 const FIELD =
   "h-10 w-full rounded-lg border border-[#E5E9F0] bg-white px-3 text-sm text-[#0F1C2E] focus:border-[#00A8E8] focus:outline-none focus:ring-2 focus:ring-[#00A8E8]/25 disabled:opacity-60";
 const SUB_BTN = `h-10 rounded-lg border border-[#E5E9F0] bg-white text-sm font-semibold text-[#475569] transition hover:border-[#1E3A5F]/40 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`;
-
-const SIZE_OPTIONS: [LabelSize, string][] = [
-  ["100x75mm", "100 × 75 mm (Hangtag)"],
-  ["50x50mm", "50 × 50 mm (Sticker)"],
-  ["33x15mm", "33 × 15 mm (Kecil)"],
-  ["58x58mm", "58 × 58 mm (Thermal)"],
-  ["100x100mm", "100 × 100 mm"],
-  ["100x140mm", "100 × 140 mm"],
-  ["100x200mm", "100 × 200 mm"],
-  ["4x6inch", "4 × 6 inch"],
-  ["custom", "Custom…"],
-];
 
 const MODEL_SUBTITLE: Record<string, string> = {
   windbreaker: "Open Face Series",
@@ -551,7 +540,7 @@ function CetakLabel() {
                       <label className="text-xs font-medium text-[#64748B]">
                         Ukuran kertas
                         <select value={printSize} disabled={busy} onChange={(e) => setPrintSize(e.target.value as LabelSize)} className={`${FIELD} mt-1`}>
-                          {SIZE_OPTIONS.map(([v, l]) => (
+                          {LABEL_SIZE_OPTIONS.map(([v, l]) => (
                             <option key={v} value={v}>
                               {l}
                             </option>

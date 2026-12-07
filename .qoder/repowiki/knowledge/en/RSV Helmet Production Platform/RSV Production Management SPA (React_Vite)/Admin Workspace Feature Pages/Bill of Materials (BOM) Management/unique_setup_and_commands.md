@@ -1,1 +1,0 @@
-Draft state is keyed by `rsv-bom-builder-v1` in `window.localStorage`; clearing browser storage resets the builder to its initial empty state.

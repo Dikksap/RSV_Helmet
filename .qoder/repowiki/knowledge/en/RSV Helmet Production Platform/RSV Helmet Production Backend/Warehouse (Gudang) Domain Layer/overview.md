@@ -1,1 +1,0 @@
-Express route, controller, and Prisma-backed model layer for managing warehouses — their CRUD, soft-deactivation, and allowed item-type configuration.

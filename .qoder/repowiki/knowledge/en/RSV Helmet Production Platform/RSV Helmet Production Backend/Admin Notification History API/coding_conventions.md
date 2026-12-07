@@ -1,3 +1,0 @@
-- Redis operations are wrapped in try/catch blocks that swallow errors and return safe defaults (empty array, null id), implementing a fail-open policy for the notification subsystem.
-- Handlers are thin wrappers that call a single domain function from `notificationCache` and immediately serialize the result onto the Response object.
-- Route-level auth is composed by applying `authenticate` at router scope and adding `adminOnly` as middleware only on mutating endpoints.

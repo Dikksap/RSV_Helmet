@@ -1,1 +1,0 @@
-Express route handlers and Prisma-backed domain logic for inventory locations, stock movements, balances, and the stock-adjustment approval workflow.

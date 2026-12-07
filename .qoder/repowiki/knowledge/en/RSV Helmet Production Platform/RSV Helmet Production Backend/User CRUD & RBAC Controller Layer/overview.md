@@ -1,1 +1,0 @@
-Express route handlers and Prisma-backed user domain logic for creating, reading, updating, and deleting users with role validation against the Role table.

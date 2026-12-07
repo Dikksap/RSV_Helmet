@@ -1,1 +1,0 @@
-Express route handlers and middleware for email/password and Google login, JWT session management, user profile updates, avatar upload/serve/delete, and role/permission authorization.

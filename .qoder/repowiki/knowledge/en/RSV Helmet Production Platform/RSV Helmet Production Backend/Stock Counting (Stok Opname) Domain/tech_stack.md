@@ -1,1 +1,0 @@
-Express Router + Prisma Client transactions; business adjustments are posted through the shared `postInventoryMovementInTransaction` ledger API rather than direct stock updates.

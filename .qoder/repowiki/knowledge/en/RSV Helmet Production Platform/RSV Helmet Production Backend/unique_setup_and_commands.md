@@ -1,1 +1,0 @@
-`npx prisma migrate deploy` applies versioned migrations before running; `npm run seed` runs Prisma seed scripts; `npm test` runs the full Vitest suite against a live database; `docker compose up` starts the API alongside its dependencies.

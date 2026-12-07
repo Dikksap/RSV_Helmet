@@ -1,6 +1,0 @@
-- Environment-driven configuration is read through `readFirebaseWebConfig(import.meta.env)` and validated with a dedicated `isFirebaseWebConfigComplete` helper before use.
-- WebSocket connections implement a self-healing pattern: `connect()` creates a socket, on `close` schedules a retry via `window.setTimeout(connect, RECONNECT_DELAY_MS)`, and cleanup sets a `disposed` flag plus clears pending timers.
-- User-facing error messages are localized to Indonesian via explicit switch/case maps over Firebase error codes rather than surfacing raw codes to operators.
-- Printable output is produced by pure `build*Html` functions returning HTML strings, then passed to `window.electron.printSilent` — the Electron boundary is checked at call sites with a descriptive error message.
-- Label dimensions are declared once in a base record (`labelSizeMm`) and derived into microns/page-size via a `mapSizes` mapper so size definitions cannot drift between representations.
-- Optional browser APIs (AudioContext, navigator.vibrate, window.electron) are guarded with try/catch or existence checks so failures degrade silently without breaking the calling flow.

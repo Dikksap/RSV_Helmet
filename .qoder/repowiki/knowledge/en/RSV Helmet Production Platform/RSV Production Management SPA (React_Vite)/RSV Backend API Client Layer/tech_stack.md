@@ -1,1 +1,0 @@
-Plain `fetch`-based HTTP client against a Python FastAPI backend at `/api`; Google OAuth flows go through Firebase (`../lib/firebase`); base URL driven by Vite's `import.meta.env.VITE_API_URL`.

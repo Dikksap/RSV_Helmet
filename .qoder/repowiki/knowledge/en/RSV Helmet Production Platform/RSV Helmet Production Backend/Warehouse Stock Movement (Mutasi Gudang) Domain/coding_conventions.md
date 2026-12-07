@@ -1,5 +1,0 @@
-- Controller handlers wrap their logic in try/catch and re-throw business failures as `MutasiError` instances so the catch block can map them to the correct HTTP status.
-- Numeric ID parameters and query strings are validated through the local `parseId` helper which returns `null` for non-positive integers, and callers respond with 400 when validation fails.
-- Date query parameters are parsed via `parseTanggal`, which rejects empty/null values and invalid dates, returning `null` on failure for uniform 400 handling.
-- Write operations mutate data inside `prisma.$transaction` callbacks and call `clearBarangCache()` after successful completion to keep the barang cache consistent.
-- List endpoints return a `{ data, meta: { page, limit, total, totalPages } }` envelope computed from a parallel `[count, findMany]` transaction pair.

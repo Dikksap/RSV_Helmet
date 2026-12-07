@@ -1,1 +1,0 @@
-Firebase Authentication (Google provider) via `firebase/app` + `firebase/auth`; native `WebSocket` for live events; Electron IPC (`window.electron.getPrinters` / `printSilent`) for silent label printing; Web Audio API + `navigator.vibrate` for beep feedback; raw CSS import via Vite's `?raw` query.

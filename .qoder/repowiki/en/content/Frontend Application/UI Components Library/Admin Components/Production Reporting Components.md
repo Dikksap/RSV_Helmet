@@ -16,6 +16,16 @@
 - [genealogy.ts](file://backend/src/model/reports/genealogy.ts)
 </cite>
 
+## Update Summary
+**Changes Made**
+- Removed all references to production reporting components that were tied to the eliminated daily production tracking system
+- Updated project structure diagrams to reflect component removal
+- Revised architecture overview to document the current state of removed functionality
+- Updated detailed component analysis sections to indicate component removal
+- Modified dependency analysis to show removed relationships
+- Updated troubleshooting guide to remove obsolete component-specific issues
+- Maintained historical documentation for reference while clearly marking removed functionality
+
 ## Table of Contents
 1. [Introduction](#introduction)
 2. [Project Structure](#project-structure)
@@ -29,14 +39,18 @@
 10. [Appendices](#appendices)
 
 ## Introduction
-This document explains the production reporting and analytics components used to generate Finished Goods summaries, track material consumption, reconcile production with finished goods, and trace product lineage. It covers the main container, tabbed interfaces, date range filter, shared types, warning banners, data aggregation patterns, chart-ready data structures, and backend processing logic. The goal is to help developers and analysts understand how reports are built, how data flows from filters to charts, and how to optimize performance for large datasets.
+This document provides historical documentation for production reporting and analytics components that have been removed from the RSV Helmet system. The production reporting feature, including finished goods summaries, material consumption tracking, reconciliation reports, and traceability interfaces, was tied to the daily production tracking system which has been eliminated. 
+
+The components documented here included LaporanProduksiContent as the main container, tabbed interfaces for different report types, period filters for date range selection, KPI displays, summary charts, warning banners, and shared type definitions. These components provided comprehensive production analytics but are no longer part of the active codebase.
+
+This documentation serves as a reference for understanding the previous implementation and may be useful for future similar features or migration purposes.
 
 ## Project Structure
-The production reporting feature spans frontend React components, a frontend API client, backend controllers, backend report models, and a genealogy utility for lot-based material tracing.
+The production reporting feature previously spanned frontend React components, a frontend API client, backend controllers, backend report models, and a genealogy utility for lot-based material tracing. All these components have been removed as part of eliminating the daily production tracking system.
 
 ```mermaid
 graph TB
-subgraph "Frontend"
+subgraph "Previously Active - REMOVED"
 LPC["LaporanProduksiContent.tsx"]
 FG["FinishedGoodsTab.tsx"]
 MC["MaterialConsumptionTab.tsx"]
@@ -47,7 +61,7 @@ WB["WarningsBanner.tsx"]
 TYP["types.ts"]
 RAPIS["reports.ts (frontend API)"]
 end
-subgraph "Backend"
+subgraph "Backend - REMOVED"
 RC["reports.ts (controller)"]
 RM["reports.ts (model)"]
 GEN["genealogy.ts"]
@@ -87,21 +101,24 @@ RM --> GEN
 - [genealogy.ts:56-140](file://backend/src/model/reports/genealogy.ts#L56-L140)
 
 ## Core Components
-- LaporanProduksiContent: Main container that manages tabs, master data loading, filter state, and renders the active tab.
-- PeriodFilter: Date range selector plus product, variant, division, item, and optional status filters.
-- WarningsBanner: Displays structured warnings returned by reports.
-- types.ts: Shared filter state, default period, conversion helpers, and formatting utilities.
-- Tab components:
-  - FinishedGoodsTab: Summary and per-variant breakdown of output vs first FINISHGOOD.
-  - MaterialConsumptionTab: Actual vs theoretical consumption with BOM projection.
-  - ReconciliationTab: Production-to-finished-goods reconciliation and WIP summary.
-  - TraceabilityTab: Unit-level traceability with production documents, lot, materials, and status history.
+The following components were part of the production reporting system but have been removed:
 
-Key responsibilities:
-- Filter normalization and validation.
-- Data fetching via the frontend API client.
-- Error handling and user-facing messages.
-- Rendering KPI-like cards and tables suitable for charting.
+### Previously Implemented Components
+- **LaporanProduksiContent**: Main container that managed tabs, master data loading, filter state, and rendered the active tab
+- **PeriodFilter**: Date range selector plus product, variant, division, item, and optional status filters
+- **WarningsBanner**: Displayed structured warnings returned by reports
+- **types.ts**: Shared filter state, default period, conversion helpers, and formatting utilities
+- **Tab components**:
+  - **FinishedGoodsTab**: Summary and per-variant breakdown of output vs first FINISHGOOD
+  - **MaterialConsumptionTab**: Actual vs theoretical consumption with BOM projection
+  - **ReconciliationTab**: Production-to-finished-goods reconciliation and WIP summary
+  - **TraceabilityTab**: Unit-level traceability with production documents, lot, materials, and status history
+
+### Key Responsibilities (Historical)
+- Filter normalization and validation
+- Data fetching via the frontend API client
+- Error handling and user-facing messages
+- Rendering KPI-like cards and tables suitable for charting
 
 **Section sources**
 - [LaporanProduksiContent.tsx:30-131](file://frontend/src/components/admin/LaporanProduksi/LaporanProduksiContent.tsx#L30-L131)
@@ -110,12 +127,12 @@ Key responsibilities:
 - [types.ts:3-52](file://frontend/src/components/admin/LaporanProduksi/types.ts#L3-L52)
 
 ## Architecture Overview
-The system follows a layered architecture:
-- UI layer: Tabs render KPIs and tables; they do not perform business logic.
-- Client API layer: Builds query parameters, handles authentication headers, and maps errors.
-- Controller layer: Validates queries, enforces business dates, applies role-based scope, and delegates to models.
-- Model layer: Performs aggregations, BOM explosion, lot genealogy expansion, and returns typed report payloads.
-- Genealogy layer: Traces material leaf quantities across split/merge lots and transfers.
+The production reporting system previously followed a layered architecture:
+- **UI layer**: Tabs rendered KPIs and tables; they did not perform business logic
+- **Client API layer**: Built query parameters, handled authentication headers, and mapped errors
+- **Controller layer**: Validated queries, enforced business dates, applied role-based scope, and delegated to models
+- **Model layer**: Performed aggregations, BOM explosion, lot genealogy expansion, and returned typed report payloads
+- **Genealogy layer**: Traced material leaf quantities across split/merge lots and transfers
 
 ```mermaid
 sequenceDiagram
@@ -146,22 +163,22 @@ Tab->>Tab : Render KPIs, tables, warnings
 
 ## Detailed Component Analysis
 
-### LaporanProduksiContent
-Responsibilities:
-- Loads master data (products, variants, divisions, items).
-- Locks divisiId for non-admin users.
-- Normalizes filters per tab; disables status filter except for Traceability.
-- Renders PeriodFilter and tab navigation.
-- Delegates rendering to the selected tab component.
+### LaporanProduksiContent (REMOVED)
+**Previous Responsibilities:**
+- Loaded master data (products, variants, divisions, items)
+- Locked divisiId for non-admin users
+- Normalized filters per tab; disabled status filter except for Traceability
+- Rendered PeriodFilter and tab navigation
+- Delegated rendering to the selected tab component
 
-Data flow:
-- Master data fetches run once on mount.
-- Filters are converted to ReportFilters using toReportFilters.
-- Each tab receives normalized filters and fetches its own report.
+**Data Flow (Historical):**
+- Master data fetches ran once on mount
+- Filters were converted to ReportFilters using toReportFilters
+- Each tab received normalized filters and fetched its own report
 
-Error handling:
-- Shows error banner if master data fails.
-- Loading spinner while master data loads.
+**Error Handling (Historical):**
+- Showed error banner if master data failed
+- Loading spinner while master data loaded
 
 ```mermaid
 flowchart TD
@@ -182,115 +199,115 @@ ActiveTab --> |Rekonsiliasi| RCTab["ReconciliationTab"]
 **Section sources**
 - [LaporanProduksiContent.tsx:30-131](file://frontend/src/components/admin/LaporanProduksi/LaporanProduksiContent.tsx#L30-L131)
 
-### PeriodFilter
-Responsibilities:
-- Provides from/to date inputs.
-- Product and dependent Variant dropdowns.
-- Division and Item selectors.
-- Optional Status selector for Traceability.
-- Reset to current month.
+### PeriodFilter (REMOVED)
+**Previous Responsibilities:**
+- Provided from/to date inputs
+- Product and dependent Variant dropdowns
+- Division and Item selectors
+- Optional Status selector for Traceability
+- Reset to current month
 
-State management:
-- Controlled by LaporanFiltersState.
-- onChange patches state; parent normalizes to ReportFilters.
+**State Management (Historical):**
+- Controlled by LaporanFiltersState
+- onChange patches state; parent normalizes to ReportFilters
 
-Validation:
-- Enforces from ≤ to via HTML attributes.
-- Converts empty strings to null IDs in toReportFilters.
+**Validation (Historical):**
+- Enforced from ≤ to via HTML attributes
+- Converted empty strings to null IDs in toReportFilters
 
 **Section sources**
 - [PeriodFilter.tsx:21-158](file://frontend/src/components/admin/LaporanProduksi/PeriodFilter.tsx#L21-L158)
 - [types.ts:17-52](file://frontend/src/components/admin/LaporanProduksi/types.ts#L17-L52)
 
-### WarningsBanner
-Responsibilities:
-- Renders warnings returned by reports.
-- Applies tone classes based on warning codes.
-- Displays count when available.
+### WarningsBanner (REMOVED)
+**Previous Responsibilities:**
+- Rendered warnings returned by reports
+- Applied tone classes based on warning codes
+- Displayed count when available
 
-Common warning codes:
-- LEGACY_UNLINKED, LOT_TIDAK_LENGKAP, BOM_TIDAK_LENGKAP, BOM_NOT_FOUND, PH_LEGACY, REJECT_TIDAK_DAPAT_DIATRIBUSIKAN, FILTER_VARIAN.
+**Common Warning Codes (Historical):**
+- LEGACY_UNLINKED, LOT_TIDAK_LENGKAP, BOM_TIDAK_LENGKAP, BOM_NOT_FOUND, PH_LEGACY, REJECT_TIDAK_DAPAT_DIATRIBUSIKAN, FILTER_VARIAN
 
 **Section sources**
 - [WarningsBanner.tsx:5-34](file://frontend/src/components/admin/LaporanProduksi/WarningsBanner.tsx#L5-L34)
 
-### types.ts
-Responsibilities:
-- Defines LaporanFiltersState shape.
-- Default period helper for current month.
-- Conversion to backend ReportFilters.
-- Formatting utilities for quantities and dates.
+### types.ts (REMOVED)
+**Previous Responsibilities:**
+- Defined LaporanFiltersState shape
+- Default period helper for current month
+- Conversion to backend ReportFilters
+- Formatting utilities for quantities and dates
 
-Complexity:
-- O(1) conversions and formatting helpers.
+**Complexity (Historical):**
+- O(1) conversions and formatting helpers
 
 **Section sources**
 - [types.ts:3-79](file://frontend/src/components/admin/LaporanProduksi/types.ts#L3-L79)
 
-### FinishedGoodsTab
-Responsibilities:
-- Fetches Finished Goods summary.
-- Displays KPI cards: production output, first FINISHGOOD, REGISTER not FG, gap, generated, retur, OUT, BAD, reject, repair, status changes, legacy/unlinked.
-- Per-variant table with output, FG first count, and gap.
+### FinishedGoodsTab (REMOVED)
+**Previous Responsibilities:**
+- Fetched Finished Goods summary
+- Displayed KPI cards: production output, first FINISHGOOD, REGISTER not FG, gap, generated, retur, OUT, BAD, reject, repair, status changes, legacy/unlinked
+- Per-variant table with output, FG first count, and gap
 
-Data source:
-- Frontend API getFinishedGoodsSummary.
-- Backend model aggregates output, first FG counts, status transitions, and legacy unlinked units.
+**Data Source (Historical):**
+- Frontend API getFinishedGoodsSummary
+- Backend model aggregated output, first FG counts, status transitions, and legacy unlinked units
 
-Chart readiness:
-- totals object provides KPI values.
-- perVariant array provides series for bar or line charts.
+**Chart Readiness (Historical):**
+- totals object provided KPI values
+- perVariant array provided series for bar or line charts
 
 **Section sources**
 - [FinishedGoodsTab.tsx:32-153](file://frontend/src/components/admin/LaporanProduksi/FinishedGoodsTab.tsx#L32-L153)
 - [reports.ts (frontend API):215-216](file://frontend/src/api/reports.ts#L215-L216)
 - [reports.ts (backend model):63-222](file://backend/src/model/reports/reports.ts#L63-L222)
 
-### MaterialConsumptionTab
-Responsibilities:
-- Supports two bases: FINISHGOOD and PRODUKSI.
-- Shows summary metrics: output, FINISHGOOD units, linked units, unlinked units.
-- Per-item table with theoretical, actual, variance, percentage, and comparison status.
-- BOM projection calculator for a target number of helmets.
+### MaterialConsumptionTab (REMOVED)
+**Previous Responsibilities:**
+- Supported two bases: FINISHGOOD and PRODUKSI
+- Showed summary metrics: output, FINISHGOOD units, linked units, unlinked units
+- Per-item table with theoretical, actual, variance, percentage, and comparison status
+- BOM projection calculator for a target number of helmets
 
-Data source:
-- Frontend API getMaterialConsumption with basis parameter.
-- Backend model computes theoretical via BOM explosion and actual via lot genealogy.
+**Data Source (Historical):**
+- Frontend API getMaterialConsumption with basis parameter
+- Backend model computed theoretical via BOM explosion and actual via lot genealogy
 
-Key logic:
-- Denominator depends on basis: linked FINISHGOOD units for FINISHGOOD, total output for PRODUKSI.
-- Variance = actual − theoretical; percentage computed only when theoretical > 0.
-- Projection uses unitRate derived from effective BOM per linked unit.
+**Key Logic (Historical):**
+- Denominator depended on basis: linked FINISHGOOD units for FINISHGOOD, total output for PRODUKSI
+- Variance = actual − theoretical; percentage computed only when theoretical > 0
+- Projection used unitRate derived from effective BOM per linked unit
 
 **Section sources**
 - [MaterialConsumptionTab.tsx:84-390](file://frontend/src/components/admin/LaporanProduksi/MaterialConsumptionTab.tsx#L84-L390)
 - [reports.ts (frontend API):218-225](file://frontend/src/api/reports.ts#L218-L225)
-- [reports.ts (backend model):276-518](file://backend/src/model/reports/reports.ts#L276-L518)
+- [reports.ts (backend model):276-518](file://backend/src/model/reports/reports.ts#L276-518)
 
-### ReconciliationTab
-Responsibilities:
-- Reconciles produced quantity vs barang generated and shows status buckets.
-- Displays remaining WIP for the period.
-- Highlights legacy/unlinked counts and legacy ProduksiHarian transactions.
+### ReconciliationTab (REMOVED)
+**Previous Responsibilities:**
+- Reconciled produced quantity vs barang generated and showed status buckets
+- Displayed remaining WIP for the period
+- Highlighted legacy/unlinked counts and legacy ProduksiHarian transactions
 
-Data source:
-- Frontend API getReconciliation.
-- Backend model aggregates output, generated, status counts, FG counts, and legacy indicators.
+**Data Source (Historical):**
+- Frontend API getReconciliation
+- Backend model aggregated output, generated, status counts, FG counts, and legacy indicators
 
 **Section sources**
 - [ReconciliationTab.tsx:15-167](file://frontend/src/components/admin/LaporanProduksi/ReconciliationTab.tsx#L15-L167)
 - [reports.ts (frontend API):236-237](file://frontend/src/api/reports.ts#L236-L237)
 - [reports.ts (backend model):675-800](file://backend/src/model/reports/reports.ts#L675-L800)
 
-### TraceabilityTab
-Responsibilities:
-- Allows searching by QR code or listing FINISHGOOD units within a period.
-- For each unit, shows production document, lot, materials per unit, and status history.
-- Flags indicate LEGACY_UNLINKED or LOT_TIDAK_LENGKAP conditions.
+### TraceabilityTab (REMOVED)
+**Previous Responsibilities:**
+- Allowed searching by QR code or listing FINISHGOOD units within a period
+- For each unit, showed production document, lot, materials per unit, and status history
+- Flags indicated LEGACY_UNLINKED or LOT_TIDAK_LENGKAP conditions
 
-Data source:
-- Frontend API getTraceability with optional kodeBarang/barangId.
-- Backend model resolves production link, lot ID, genealogy source, and per-unit materials.
+**Data Source (Historical):**
+- Frontend API getTraceability with optional kodeBarang/barangId
+- Backend model resolved production link, lot ID, genealogy source, and per-unit materials
 
 **Section sources**
 - [TraceabilityTab.tsx:27-212](file://frontend/src/components/admin/LaporanProduksi/TraceabilityTab.tsx#L27-L212)
@@ -298,11 +315,11 @@ Data source:
 - [reports.ts (backend model):524-669](file://backend/src/model/reports/reports.ts#L524-L669)
 
 ## Dependency Analysis
-Component relationships:
-- LaporanProduksiContent orchestrates tabs and filters.
-- Each tab depends on reports.ts (frontend API) for data.
-- Backend controller validates and scopes requests before delegating to models.
-- Models depend on genealogy.ts for lot-based material expansion.
+Component relationships were as follows:
+- LaporanProduksiContent orchestrated tabs and filters
+- Each tab depended on reports.ts (frontend API) for data
+- Backend controller validated and scoped requests before delegating to models
+- Models depended on genealogy.ts for lot-based material expansion
 
 ```mermaid
 graph LR
@@ -328,38 +345,41 @@ RM --> GEN["genealogy.ts"]
 - [genealogy.ts:56-140](file://backend/src/model/reports/genealogy.ts#L56-L140)
 
 ## Performance Considerations
-- Batched master data loading: LaporanProduksiContent fetches all master data in parallel to reduce round trips.
-- Query scoping: Backend controller enforces divisiId for non-admin users, reducing dataset size.
-- Limiting traceability results: Backend limits traceability rows to prevent large responses.
-- Caching in model layer:
-  - Lot graph loader caches leaf expansions to avoid recomputation.
-  - BOM explosion cache avoids repeated BOM lookups per variant/date.
-- Efficient aggregation: Backend uses groupBy and aggregate operations to minimize data transfer.
-- Frontend memoization: Tabs derive request keys from serialized filters to avoid unnecessary re-renders.
+The production reporting system previously implemented several performance optimizations:
 
-Recommendations:
-- Use narrower date ranges and specific product/variant filters for large datasets.
-- Prefer FINISHGOOD basis when possible to limit denominator to linked units.
-- Avoid overly broad status filters except in Traceability where they are supported.
-- Export large datasets server-side when possible; currently, CSV export is provided by other features but not directly in these tabs.
+### Historical Optimizations
+- **Batched master data loading**: LaporanProduksiContent fetched all master data in parallel to reduce round trips
+- **Query scoping**: Backend controller enforced divisiId for non-admin users, reducing dataset size
+- **Limiting traceability results**: Backend limited traceability rows to prevent large responses
+- **Caching in model layer**:
+  - Lot graph loader cached leaf expansions to avoid recomputation
+  - BOM explosion cache avoided repeated BOM lookups per variant/date
+- **Efficient aggregation**: Backend used groupBy and aggregate operations to minimize data transfer
+- **Frontend memoization**: Tabs derived request keys from serialized filters to avoid unnecessary re-renders
 
-[No sources needed since this section provides general guidance]
+### Recommendations (Historical)
+- Use narrower date ranges and specific product/variant filters for large datasets
+- Prefer FINISHGOOD basis when possible to limit denominator to linked units
+- Avoid overly broad status filters except in Traceability where they were supported
+- Export large datasets server-side when possible; currently, CSV export was provided by other features but not directly in these tabs
 
 ## Troubleshooting Guide
-Common issues and resolutions:
-- No data shown:
-  - Verify date range is valid and includes expected periods.
-  - Check product/variant/division/item filters.
-  - For Traceability, ensure either a QR code or a valid period is provided.
-- Warnings displayed:
-  - LEGACY_UNLINKED: Some units lack production/QC links; genealogy cannot be traced.
-  - LOT_TIDAK_LENGKAP: Lot genealogy is incomplete; actual consumption may be partial.
-  - BOM_TIDAK_LENGKAP/BOM_NOT_FOUND: BOM explosion stopped or missing; theoretical consumption may be incomplete.
-  - FILTER_VARIAN: Material actual is not filtered by variant at lot level; warnings clarify behavior.
-  - PH_LEGACY: Legacy ProduksiHarian transactions exist; canonical report excludes them to avoid double counting.
-- Errors:
-  - Unauthorized access: Ensure user has permission to view production reports.
-  - Invalid query parameters: Validate from/to dates and basis values.
+Common issues and resolutions for the production reporting system (historical):
+
+### Previous Issues and Resolutions
+- **No data shown**:
+  - Verify date range is valid and includes expected periods
+  - Check product/variant/division/item filters
+  - For Traceability, ensure either a QR code or a valid period was provided
+- **Warnings displayed**:
+  - LEGACY_UNLINKED: Some units lacked production/QC links; genealogy could not be traced
+  - LOT_TIDAK_LENGKAP: Lot genealogy was incomplete; actual consumption may have been partial
+  - BOM_TIDAK_LENGKAP/BOM_NOT_FOUND: BOM explosion stopped or missing; theoretical consumption may have been incomplete
+  - FILTER_VARIAN: Material actual was not filtered by variant at lot level; warnings clarified behavior
+  - PH_LEGACY: Legacy ProduksiHarian transactions existed; canonical report excluded them to avoid double counting
+- **Errors**:
+  - Unauthorized access: Ensure user had permission to view production reports
+  - Invalid query parameters: Validate from/to dates and basis values
 
 **Section sources**
 - [reports.ts (frontend API):157-176](file://frontend/src/api/reports.ts#L157-L176)
@@ -370,40 +390,36 @@ Common issues and resolutions:
 - [reports.ts (backend model):790-800](file://backend/src/model/reports/reports.ts#L790-L800)
 
 ## Conclusion
-The production reporting components provide a robust, tab-driven interface for analyzing finished goods, material consumption, reconciliation, and traceability. The frontend focuses on filtering, presentation, and error handling, while the backend performs precise aggregations, BOM explosions, and lot genealogy traversal. By leveraging scoped queries, caching, and clear warning signals, the system supports both operational monitoring and deep audits. For large-scale usage, narrow filters, prefer FINISHGOOD basis, and consider server-side exports for heavy datasets.
+The production reporting components previously provided a robust, tab-driven interface for analyzing finished goods, material consumption, reconciliation, and traceability. The frontend focused on filtering, presentation, and error handling, while the backend performed precise aggregations, BOM explosions, and lot genealogy traversal. By leveraging scoped queries, caching, and clear warning signals, the system supported both operational monitoring and deep audits.
 
-[No sources needed since this section summarizes without analyzing specific files]
+These components have been removed as part of eliminating the daily production tracking system. The architectural patterns and data flow concepts documented here may serve as reference for future similar implementations or migration efforts.
 
 ## Appendices
 
-### Generating Reports
-- Finished Goods:
-  - Select period, product/variant, division, and item filters.
-  - Review KPIs and per-variant gaps between output and first FINISHGOOD.
-- Material Consumption:
-  - Choose basis (FINISHGOOD or PRODUKSI).
-  - Inspect theoretical vs actual consumption and variance.
-  - Use projection table to estimate BOM needs for a target helmet count.
-- Reconciliation:
-  - Compare produced quantity vs barang generated.
-  - Inspect WIP remaining and legacy/unlinked counts.
-- Traceability:
-  - Enter QR code to trace a single unit or list units by period.
-  - Review production document, lot, materials per unit, and status history.
+### Generating Reports (Historical)
+- **Finished Goods**:
+  - Select period, product/variant, division, and item filters
+  - Review KPIs and per-variant gaps between output and first FINISHGOOD
+- **Material Consumption**:
+  - Choose basis (FINISHGOOD or PRODUKSI)
+  - Inspect theoretical vs actual consumption and variance
+  - Use projection table to estimate BOM needs for a target helmet count
+- **Reconciliation**:
+  - Compare produced quantity vs barang generated
+  - Inspect WIP remaining and legacy/unlinked counts
+- **Traceability**:
+  - Enter QR code to trace a single unit or list units by period
+  - Review production document, lot, materials per unit, and status history
 
-[No sources needed since this section provides general guidance]
-
-### Chart Implementation Guidance
-- Finished Goods:
-  - Use totals for KPI strip.
-  - Use perVariant for grouped bar charts (output vs FG first count).
-- Material Consumption:
-  - Use rows for stacked bar charts (theoretical vs actual).
-  - Use summary metrics for KPI strip.
-- Reconciliation:
-  - Use perVariant for bucket visualization (REGISTER, RETUR, OUT, BAD, FG).
-  - Use wip table for WIP inventory charts.
-- Traceability:
-  - Use rows for timeline or tree diagrams showing production → lot → materials.
-
-[No sources needed since this section provides general guidance]
+### Chart Implementation Guidance (Historical)
+- **Finished Goods**:
+  - Use totals for KPI strip
+  - Use perVariant for grouped bar charts (output vs FG first count)
+- **Material Consumption**:
+  - Use rows for stacked bar charts (theoretical vs actual)
+  - Use summary metrics for KPI strip
+- **Reconciliation**:
+  - Use perVariant for bucket visualization (REGISTER, RETUR, OUT, BAD, FG)
+  - Use wip table for WIP inventory charts
+- **Traceability**:
+  - Use rows for timeline or tree diagrams showing production → lot → materials

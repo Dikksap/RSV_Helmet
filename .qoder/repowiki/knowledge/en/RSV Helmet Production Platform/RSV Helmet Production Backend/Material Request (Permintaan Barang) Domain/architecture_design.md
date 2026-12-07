@@ -1,6 +1,0 @@
-Three-layer split inside the module:
-- `routes/permintaan-barang.ts` declares Express routes; only POST `/` is unauthenticated (for form submission), all other endpoints go through `authenticate`, `authorize`, and role guards (`adminOnly`, `requireRole('admin','gudang')`).
-- `controller/permintaanBarang/permintaanBarang.ts` parses/validates request bodies and query params via local helpers (`parseTanggal`, `parseEnum`, `parseId`, `parseOptionalIdQuery`) against typed allowlists (`KEBUTUHAN_UNTUK`, `PRIORITAS`, `APPROVAL`, `SUMBER`), enforces per-divisi visibility using `getBatasDivisi(req.access)`, then delegates to model functions.
-- `model/permintaanBarang/permintaanBarang.ts` owns persistence and business rules: CRUD over `PermintaanBarang` + `PermintaanBarangItem`, auto-generated PR-numbering (`PR-YYYYMMDD-NNNN`), approval workflow that moves stock between locations via `../inventory/inventory.js` and locks items via `../stokItem/stokItem.js`, and idempotent reversal of approved transfers on cancellation.
-
-Dependency direction is strictly routes → controller → model; the model depends on shared libs (`lib/prisma`, `lib/divisiScope`) and sibling domains (`item`, `inventory`, `stokItem`) but never on controllers or routes. All mutating operations use `prisma.$transaction` with a `SELECT ... FOR UPDATE` row lock before reading state.

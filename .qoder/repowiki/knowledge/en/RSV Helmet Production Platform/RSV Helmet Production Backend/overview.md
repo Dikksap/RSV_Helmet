@@ -1,1 +1,0 @@
-Express/TypeScript backend that wires Prisma-backed production, inventory, quality and RBAC domain modules behind shared auth/middleware, exposing REST + Redis WebSocket endpoints.

@@ -1,1 +1,0 @@
-Electron with `contextIsolation: true` and `nodeIntegration: false`; `electron-updater` for production-only auto-update (download progress, available/downloaded/error events); `electron-log` as the updater logger; `dotenv` for env loading.

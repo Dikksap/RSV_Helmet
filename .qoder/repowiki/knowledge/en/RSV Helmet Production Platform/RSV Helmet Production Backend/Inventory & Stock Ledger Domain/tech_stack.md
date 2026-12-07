@@ -1,1 +1,0 @@
-TypeScript + Express Router, Prisma ORM (with raw `FOR UPDATE` locking via `$queryRaw`), Node `crypto.createHash` for deterministic UUID generation used as transfer/reversal group keys.

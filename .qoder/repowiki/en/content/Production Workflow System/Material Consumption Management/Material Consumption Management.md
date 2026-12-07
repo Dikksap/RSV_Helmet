@@ -2,430 +2,209 @@
 
 <cite>
 **Referenced Files in This Document**
-- [pemakaianMaterial.ts](file://backend/src/controller/pemakaianMaterial/pemakaianMaterial.ts)
-- [pemakaianMaterial-model.ts](file://backend/src/model/pemakaianMaterial/pemakaianMaterial.ts)
-- [permintaanBarang-model.ts](file://backend/src/model/permintaanBarang/permintaanBarang.ts)
-- [inventory-model.ts](file://backend/src/model/inventory/inventory.ts)
-- [wip-model.ts](file://backend/src/model/wip/wip.ts)
-- [reports-model.ts](file://backend/src/model/reports/reports.ts)
-- [pemakaian-material-routes.ts](file://backend/src/routes/pemakaian-material.ts)
 - [schema.prisma](file://backend/prisma/schema.prisma)
-- [seed-permintaan-pemakaian.ts](file://backend/prisma/seed-permintaan-pemakaian.ts)
+- [migration.sql](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql)
+- [app.ts](file://backend/src/app.ts)
 </cite>
+
+## Update Summary
+**Changes Made**
+- Updated entire document to reflect complete removal of material consumption tracking system
+- Removed all references to PemakaianMaterial and PermintaanBarang modules
+- Updated architecture diagrams to show current system state
+- Added deprecation notice for eliminated functionality
+- Revised all workflow descriptions to reflect current inventory management approach
 
 ## Table of Contents
 1. [Introduction](#introduction)
-2. [Project Structure](#project-structure)
-3. [Core Components](#core-components)
-4. [Architecture Overview](#architecture-overview)
-5. [Detailed Component Analysis](#detailed-component-analysis)
-6. [Dependency Analysis](#dependency-analysis)
-7. [Performance Considerations](#performance-considerations)
-8. [Troubleshooting Guide](#troubleshooting-guide)
-9. [Conclusion](#conclusion)
+2. [System Status - Feature Removed](#system-status---feature-removed)
+3. [Current Inventory Management Approach](#current-inventory-management-approach)
+4. [Database Schema Changes](#database-schema-changes)
+5. [API Endpoints Status](#api-endpoints-status)
+6. [Migration Impact](#migration-impact)
+7. [Alternative Approaches](#alternative-approaches)
+8. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains the material consumption management system used to record, approve, and analyze material usage during production. It covers:
-- Recording manual material consumption against approved material requests.
-- Automatic inventory ledger updates for division stock balances.
-- Approval workflow for material requests and its impact on warehouse-to-division transfers.
-- Integration with production orders, daily production records, BOMs, and lot genealogy for variance analysis.
-- Handling over-consumption scenarios and audit trails.
-- Real-time inventory visibility through WIP reports and low-stock conflict handling.
+**⚠️ IMPORTANT UPDATE**: The material consumption management system described in this document has been **completely removed** from the RSV Helmet application as of December 2026. All functionality related to material usage recording, division stock boards, consumption reports, and request approval workflows has been eliminated from the codebase.
 
-The system is built around three main concepts:
-- **Material Request**: a department asks for materials; approval moves stock from warehouses to the requesting division’s location.
-- **Manual Material Consumption**: the division records how much remains after use; the system derives consumed quantity and posts inventory movements.
-- **Consumption Analytics**: actual consumption is compared with theoretical BOM requirements per finished goods or production output.
+This document now serves as a historical reference and explains what was removed and how the system currently handles inventory management without these features.
 
-## Project Structure
-The material consumption feature spans controllers, models, routes, database schema, and reporting modules:
+## System Status - Feature Removed
+
+### Complete Removal Notice
+The following components have been permanently removed:
+- **PemakaianMaterial** module (material consumption tracking)
+- **PermintaanBarang** module (material requests and approvals)
+- Division stock board functionality
+- Manual material consumption recording
+- Consumption analytics and reporting
+- Approval workflows for material usage
+
+### Current System State
+The application now focuses on core production management with simplified inventory tracking through:
+- Basic item management (`Item` model)
+- Warehouse operations (`Gudang` and `RiwayatMutasiGudang`)
+- Production batch tracking (`ProductionBatch`)
+- Product variant management (`ProductVariant`)
+- BOM management (`Bom` and `BomItem`)
+
+**Section sources**
+- [schema.prisma](file://backend/prisma/schema.prisma)
+- [app.ts:1-68](file://backend/src/app.ts#L1-L68)
+
+## Current Inventory Management Approach
+
+### Simplified Inventory Model
+The current system maintains inventory through a simplified approach:
 
 ```mermaid
 graph TB
-Client["Client App"] --> Routes["Material Consumption Routes"]
-Routes --> Controller["Pemakaian Material Controller"]
-Controller --> Model["Pemakaian Material Model"]
-Model --> Inventory["Inventory Ledger Model"]
-Model --> Wip["WIP Report Model"]
-Model --> Permintaan["Material Request Model"]
-Model --> Schema["Prisma Schema"]
-Reports["Reports Model"] --> Schema
-Reports --> BomResolver["BOM Resolver"]
+Item["Item Master"] --> Gudang["Warehouse (Gudang)"]
+Gudang --> RiwayatMutasi["Movement History<br/>(RiwayatMutasiGudang)"]
+ProductionBatch["Production Batch"] --> Barang["Finished Goods (Barang)"]
+Barang --> Gudang
+Bom["BOM"] --> Item
+Bom --> ProductVariant["Product Variant"]
 ```
 
 **Diagram sources**
-- [pemakaian-material-routes.ts:1-24](file://backend/src/routes/pemakaian-material.ts#L1-L24)
-- [pemakaianMaterial.ts:1-271](file://backend/src/controller/pemakaianMaterial/pemakaianMaterial.ts#L1-L271)
-- [pemakaianMaterial-model.ts:1-543](file://backend/src/model/pemakaianMaterial/pemakaianMaterial.ts#L1-L543)
-- [inventory-model.ts:1-800](file://backend/src/model/inventory/inventory.ts#L1-L800)
-- [wip-model.ts:1-254](file://backend/src/model/wip/wip.ts#L1-L254)
-- [permintaanBarang-model.ts:1-734](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L1-L734)
-- [reports-model.ts:1-800](file://backend/src/model/reports/reports.ts#L1-L800)
-- [schema.prisma:800-1200](file://backend/prisma/schema.prisma#L800-L1200)
+- [schema.prisma:149-168](file://backend/prisma/schema.prisma#L149-L168)
+- [schema.prisma:175-187](file://backend/prisma/schema.prisma#L175-L187)
+- [schema.prisma:204-224](file://backend/prisma/schema.prisma#L204-L224)
+- [schema.prisma:276-290](file://backend/prisma/schema.prisma#L276-L290)
+- [schema.prisma:342-374](file://backend/prisma/schema.prisma#L342-L374)
+- [schema.prisma:439-461](file://backend/prisma/schema.prisma#L439-L461)
+
+### Key Remaining Components
+- **Item Management**: Basic item master data with stock quantities
+- **Warehouse Operations**: Movement history between warehouses
+- **Production Tracking**: Batch-based production with finished goods tracking
+- **BOM Management**: Bill of materials for products and subassemblies
 
 **Section sources**
-- [pemakaian-material-routes.ts:1-24](file://backend/src/routes/pemakaian-material.ts#L1-L24)
-- [pemakaianMaterial.ts:1-271](file://backend/src/controller/pemakaianMaterial/pemakaianMaterial.ts#L1-L271)
-- [pemakaianMaterial-model.ts:1-543](file://backend/src/model/pemakaianMaterial/pemakaianMaterial.ts#L1-L543)
-- [schema.prisma:800-1200](file://backend/prisma/schema.prisma#L800-L1200)
+- [schema.prisma:149-168](file://backend/prisma/schema.prisma#L149-L168)
+- [schema.prisma:175-187](file://backend/prisma/schema.prisma#L175-L187)
+- [schema.prisma:204-224](file://backend/prisma/schema.prisma#L204-L224)
 
-## Core Components
-- **Material Request (`PermintaanBarang`)**: defines what materials are needed, by whom, and their requested quantities. Approval can move stock from warehouses to the requester’s division location.
-- **Manual Material Consumption (`PemakaianMaterial`)**: records how much material remains at the division after use. The system calculates received and consumed quantities based on previous records and current stock.
-- **Inventory Ledger (`InventoryMovement`, `StockBalance`)**: append-only ledger that tracks real inventory changes across locations. Division locations are created automatically when needed.
-- **WIP Report (`getWipRows`)**: aggregates division-level material balances, including receipts, manual usage, production consumption, and WIP transfers.
-- **Reports (`getMaterialConsumption`)**: compares actual material consumption with theoretical BOM requirements, producing variance and warnings.
+## Database Schema Changes
 
-Key responsibilities:
-- Input validation and business rule enforcement occur in the controller and model layers.
-- Inventory updates are performed atomically inside database transactions.
-- Reporting uses lot genealogy and BOM explosion to compute theoretical needs.
+### Tables Removed
+The following database tables were completely dropped:
 
-**Section sources**
-- [permintaanBarang-model.ts:1-734](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L1-L734)
-- [pemakaianMaterial-model.ts:1-543](file://backend/src/model/pemakaianMaterial/pemakaianMaterial.ts#L1-L543)
-- [inventory-model.ts:1-800](file://backend/src/model/inventory/inventory.ts#L1-L800)
-- [wip-model.ts:1-254](file://backend/src/model/wip/wip.ts#L1-L254)
-- [reports-model.ts:1-800](file://backend/src/model/reports/reports.ts#L1-L800)
+| Removed Table | Purpose | Related Tables |
+|---------------|---------|----------------|
+| `PemakaianMaterial` | Material consumption records | `PemakaianMaterialItem` |
+| `PemakaianMaterialItem` | Individual consumption items | `PemakaianMaterial` |
+| `PermintaanBarang` | Material requests | `PermintaanBarangItem` |
+| `PermintaanBarangItem` | Request line items | `PermintaanBarang` |
+| `InventoryLocation` | Division locations | Multiple |
+| `InventoryMovement` | Movement ledger | Multiple |
+| `StockBalance` | Stock balances | Multiple |
+| `HasilProduksiPemakaian` | Production consumption | Multiple |
 
-## Architecture Overview
-The end-to-end flow connects client requests to validated business logic, database persistence, and inventory ledger updates.
-
-```mermaid
-sequenceDiagram
-participant Client as "Client"
-participant Routes as "Routes"
-participant Controller as "Controller"
-participant Model as "Model"
-participant DB as "Database"
-participant Inv as "Inventory Ledger"
-Client->>Routes : POST /api/pemakaian-material
-Routes->>Controller : createPemakaianHandler
-Controller->>Model : createPemakaian(input, userId)
-Model->>DB : validate request, divisi, items
-Model->>DB : create PemakaianMaterial + items
-Model->>Inv : receiveItemToDivision (first receipt)
-Model->>Inv : postInventoryMovementInTransaction (manual usage)
-Inv-->>Model : movement recorded
-Model-->>Controller : PemakaianMaterial record
-Controller-->>Client : 201 Created
-```
-
-**Diagram sources**
-- [pemakaian-material-routes.ts:16-21](file://backend/src/routes/pemakaian-material.ts#L16-L21)
-- [pemakaianMaterial.ts:232-241](file://backend/src/controller/pemakaianMaterial/pemakaianMaterial.ts#L232-L241)
-- [pemakaianMaterial-model.ts:245-341](file://backend/src/model/pemakaianMaterial/pemakaianMaterial.ts#L245-L341)
-- [inventory-model.ts:567-617](file://backend/src/model/inventory/inventory.ts#L567-L617)
-
-## Detailed Component Analysis
-
-### Manual Material Consumption Workflow
-Recording material consumption involves validating the request, computing received and consumed quantities, creating the consumption record, and posting inventory movements.
-
-```mermaid
-flowchart TD
-Start(["Create Consumption"]) --> ValidateInput["Validate permintaanId, divisiId, items"]
-ValidateInput --> CheckApproval["Check Permintaan approval = DISETUJUI"]
-CheckApproval --> ValidRequest{"Request valid?"}
-ValidRequest --> |No| Error400["Return validation error"]
-ValidRequest --> |Yes| ResolveSisa["Resolve previous sisa per (divisi, item)"]
-ResolveSisa --> ComputeDipakai["Compute jumlahDiterima and jumlahDipakai"]
-ComputeDipakai --> CreateRecord["Create PemakaianMaterial + items"]
-CreateRecord --> FirstReceipt{"First receipt for (divisi, item)?"}
-FirstReceipt --> |Yes| ReceiveToDivision["receiveItemToDivision from warehouse to division"]
-FirstReceipt --> |No| SkipReceive["Skip receipt"]
-ReceiveToDivision --> PostUsage["Post ADJUSTMENT OUT if jumlahDipakai > 0"]
-SkipReceive --> PostUsage
-PostUsage --> Done(["Done"])
-Error400 --> End(["End"])
-Done --> End
-```
-
-**Diagram sources**
-- [pemakaianMaterial.ts:120-177](file://backend/src/controller/pemakaianMaterial/pemakaianMaterial.ts#L120-L177)
-- [pemakaianMaterial-model.ts:154-215](file://backend/src/model/pemakaianMaterial/pemakaianMaterial.ts#L154-L215)
-- [pemakaianMaterial-model.ts:245-341](file://backend/src/model/pemakaianMaterial/pemakaianMaterial.ts#L245-L341)
-- [inventory-model.ts:567-617](file://backend/src/model/inventory/inventory.ts#L567-L617)
-
-#### Key Behaviors
-- **Received quantity (`jumlahDiterima`)**: derived from the latest previous consumption record for the same division and item; fallback to approved quantity if no prior record exists.
-- **Consumed quantity (`jumlahDipakai`)**: computed as `jumlahDiterima - jumlahSisa`.
-- **First receipt posting**: only posted once per (division, item), moving stock from a warehouse location to the division location.
-- **Manual usage posting**: an adjustment movement is posted when `jumlahDipakai > 0`.
+### Foreign Key Dependencies Removed
+The removal cascade affected numerous foreign key relationships across the database schema, including dependencies in quality inspection, repair workflows, and WIP tracking systems.
 
 **Section sources**
-- [pemakaianMaterial-model.ts:124-215](file://backend/src/model/pemakaianMaterial/pemakaianMaterial.ts#L124-L215)
-- [pemakaianMaterial-model.ts:245-341](file://backend/src/model/pemakaianMaterial/pemakaianMaterial.ts#L245-L341)
-- [inventory-model.ts:567-617](file://backend/src/model/inventory/inventory.ts#L567-L617)
+- [migration.sql:455-486](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql#L455-L486)
+- [migration.sql:1-454](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql#L1-L454)
 
-### Approval Workflow for Material Requests
-Material requests must be approved before consumption can reference them. Approval also moves stock from warehouses to the target warehouse and later to the division location.
+## API Endpoints Status
 
-```mermaid
-sequenceDiagram
-participant Approver as "Approver"
-participant PermintaanModel as "Permintaan Model"
-participant DB as "Database"
-participant Inv as "Inventory Ledger"
-Approver->>PermintaanModel : setApproval(id, DISETUJUI, keputusan, userId)
-PermintaanModel->>DB : lock PermintaanBarang row
-PermintaanModel->>DB : load items with master Item
-PermintaanModel->>Inv : resolve warehouse sources per item
-PermintaanModel->>Inv : consumeItemAtLocation (outbound from source)
-PermintaanModel->>Inv : postInventoryMovementInTransaction (inbound to target warehouse)
-PermintaanModel->>DB : update item decisions and request status
-PermintaanModel-->>Approver : updated PermintaanBarang
-```
+### Removed Endpoints
+All endpoints related to material consumption are no longer available:
 
-**Diagram sources**
-- [permintaanBarang-model.ts:476-667](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L476-L667)
-- [inventory-model.ts:503-560](file://backend/src/model/inventory/inventory.ts#L503-L560)
-- [inventory-model.ts:599-617](file://backend/src/model/inventory/inventory.ts#L599-L617)
+| Endpoint | Method | Status |
+|----------|--------|--------|
+| `/api/pemakaian-material` | POST | ❌ Removed |
+| `/api/pemakaian-material/stok-divisi` | GET | ❌ Removed |
+| `/api/permintaan-barang` | POST | ❌ Removed |
+| `/api/permintaan-barang/:id/approval` | PATCH | ❌ Removed |
 
-#### Approval Rules
-- Only roles `gudang` or `admin` can approve.
-- Items without master mapping cannot be approved.
-- Approved quantity cannot exceed available warehouse stock.
-- Cancellation reverses previously moved stock back to source locations.
+### Available Inventory-Related Endpoints
+The remaining inventory-related endpoints focus on basic warehouse operations:
+
+| Endpoint | Method | Purpose |
+|----------|--------|---------|
+| `/api/gudang` | CRUD | Warehouse management |
+| `/api/mutasi-gudang` | CRUD | Warehouse movement history |
+| `/api/items` | CRUD | Item master data |
+| `/api/bom` | CRUD | Bill of materials |
 
 **Section sources**
-- [permintaanBarang-model.ts:364-407](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L364-L407)
-- [permintaanBarang-model.ts:476-667](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L476-L667)
+- [app.ts:41-64](file://backend/src/app.ts#L41-L64)
 
-### Inventory Impact Calculations
-The system maintains a strict separation between:
-- **Master item stock (`Item.stok`)**: legacy aggregate field.
-- **Location-based inventory (`StockBalance`)**: authoritative balance per location.
-- **Append-only ledger (`InventoryMovement`)**: immutable history of all movements.
+## Migration Impact
 
-When recording consumption:
-- If it is the first time a division receives an item, stock is transferred from a warehouse location to the division location.
-- If manual usage is recorded, an adjustment movement reduces the division location balance.
-- Production consumption is tracked separately via daily production records and lot genealogy.
+### Timeline of Changes
+The removal occurred through a comprehensive migration process:
 
-```mermaid
-flowchart TD
-A["Consumption Record"] --> B{"First receipt for division+item?"}
-B --> |Yes| C["Transfer from warehouse to division"]
-B --> |No| D["Skip transfer"]
-C --> E{"Manual usage > 0?"}
-D --> E
-E --> |Yes| F["Adjustment OUT from division location"]
-E --> |No| G["No additional movement"]
-F --> H["Ledger updated"]
-G --> H
-```
+1. **Foreign Key Cleanup**: All dependent foreign keys were removed first
+2. **Table Drops**: Core tables were dropped in dependency order
+3. **Column Removals**: Related columns were removed from remaining tables
+4. **Index Cleanup**: Unused indexes were dropped
 
-**Diagram sources**
-- [pemakaianMaterial-model.ts:273-330](file://backend/src/model/pemakaianMaterial/pemakaianMaterial.ts#L273-L330)
-- [inventory-model.ts:503-617](file://backend/src/model/inventory/inventory.ts#L503-L617)
+### Data Preservation Strategy
+The migration preserved critical business data while removing operational tables:
+- Item master data remains intact
+- Warehouse information is maintained
+- Production batch records are preserved
+- BOM definitions remain available
 
 **Section sources**
-- [pemakaianMaterial-model.ts:245-341](file://backend/src/model/pemakaianMaterial/pemakaianMaterial.ts#L245-L341)
-- [inventory-model.ts:503-617](file://backend/src/model/inventory/inventory.ts#L503-L617)
+- [migration.sql:1-602](file://backend/prisma/migrations/20261207120000_remove_production_inventory_modules/migration.sql#L1-L602)
 
-### Integration with Production Orders and BOM Variance Analysis
-Material consumption analytics compare actual consumption with theoretical requirements derived from BOMs. Two bases are supported:
-- **FINISHGOOD**: actual consumption traced through lot genealogy linked to finished goods.
-- **PRODUKSI**: actual consumption taken from daily production records within the period.
+## Alternative Approaches
 
-```mermaid
-flowchart TD
-Start(["Generate Consumption Report"]) --> ChooseBasis{"Basis"}
-ChooseBasis --> |FINISHGOOD| FG["Load finished goods units<br/>and linked production lines"]
-ChooseBasis --> |PRODUKSI| PROD["Load daily production headers and HASIL lines"]
-FG --> Actual["Aggregate actual leaf quantities via lot genealogy"]
-PROD --> Actual
-Actual --> Theoretical["Explode BOM per variant/date<br/>to compute theoretical needs"]
-Theoretical --> Variance["Compare actual vs theoretical<br/>compute variance and percentage"]
-Variance --> Warnings["Collect warnings:<br/>missing BOM, incomplete genealogy"]
-Warnings --> Output(["Report rows + summary"])
-```
+### Current Inventory Tracking Methods
+Without the dedicated material consumption system, inventory tracking now relies on:
 
-**Diagram sources**
-- [reports-model.ts:276-518](file://backend/src/model/reports/reports.ts#L276-L518)
+#### 1. Warehouse Movement History
+Basic stock movements are tracked through `RiwayatMutasiGudang`:
+- Simple inbound/outbound movements between warehouses
+- User attribution for audit trails
+- Date-based tracking for reporting
 
-#### Variance Output Fields
-- `theoreticalQty`: expected material need based on BOM explosion.
-- `actualQty`: aggregated actual consumption from lot genealogy or production records.
-- `variance`: `actualQty - theoreticalQty`.
-- `variancePercentage`: percentage deviation when theoretical is non-zero.
-- `comparisonStatus`: MATCH, TEORITIS_ONLY, or AKTUAL_ONLY.
+#### 2. Production Batch Tracking
+Production output is tracked through `ProductionBatch` and `Barang`:
+- Batch-based production counting
+- Finished goods registration
+- Status tracking through `StatusBarang`
 
-**Section sources**
-- [reports-model.ts:276-518](file://backend/src/model/reports/reports.ts#L276-L518)
+#### 3. BOM-Based Planning
+Material requirements planning uses BOM definitions:
+- Hierarchical BOM structure support
+- Subassembly relationships
+- Scrap percentage calculations
 
-### Over-Consumption Scenarios
-Over-consumption is handled through validation and explicit error codes:
-- **Insufficient stock**: attempting to consume more than available returns `INSUFFICIENT_STOCK`.
-- **Invalid remaining quantity**: `jumlahSisa` cannot exceed current division stock; negative values are rejected.
-- **Locked records**: once inventory ledger entries exist, consumption records cannot be edited or deleted; corrections require reversal.
+### Recommended Workarounds
+For organizations needing advanced inventory features:
 
-```mermaid
-flowchart TD
-A["User submits consumption"] --> B["Validate jumlahSisa >= 0"]
-B --> C{"jumlahSisa <= previous saldo?"}
-C --> |No| E["Return JUMLAH_PEMAKAIAN_INVALID"]
-C --> |Yes| D["Compute jumlahDipakai"]
-D --> F{"Available stock >= jumlahDipakai?"}
-F --> |No| G["Return INSUFFICIENT_STOCK"]
-F --> |Yes| H["Post movements and save record"]
-```
-
-**Diagram sources**
-- [pemakaianMaterial-model.ts:192-215](file://backend/src/model/pemakaianMaterial/pemakaianMaterial.ts#L192-L215)
-- [inventory-model.ts:503-560](file://backend/src/model/inventory/inventory.ts#L503-L560)
-- [pemakaianMaterial.ts:85-118](file://backend/src/controller/pemakaianMaterial/pemakaianMaterial.ts#L85-L118)
-
-**Section sources**
-- [pemakaianMaterial-model.ts:192-215](file://backend/src/model/pemakaianMaterial/pemakaianMaterial.ts#L192-L215)
-- [inventory-model.ts:503-560](file://backend/src/model/inventory/inventory.ts#L503-L560)
-- [pemakaianMaterial.ts:85-118](file://backend/src/controller/pemakaianMaterial/pemakaianMaterial.ts#L85-L118)
-
-### Audit Trail and Compliance
-Auditability is ensured through:
-- Unique transaction numbers generated per day for both material requests and consumption records.
-- Append-only inventory movements with idempotency keys.
-- User attribution for creation, approval, and adjustments.
-- Status transitions and rejection/repair tracking for quality-related consumption.
-
-```mermaid
-classDiagram
-class PermintaanBarang {
-+id
-+noPermintaan
-+approval
-+items
-}
-class PemakaianMaterial {
-+id
-+nomor
-+sumber
-+tanggal
-+userId
-+items
-}
-class InventoryMovement {
-+id
-+itemId
-+fromLocationId
-+toLocationId
-+type
-+quantity
-+sourceType
-+sourceId
-+occurredAt
-}
-class StockBalance {
-+itemId
-+locationId
-+quantity
-}
-PermintaanBarang --> InventoryMovement : "approval transfers"
-PemakaianMaterial --> InventoryMovement : "receipt + usage"
-InventoryMovement --> StockBalance : "updates balance"
-```
-
-**Diagram sources**
-- [schema.prisma:888-942](file://backend/prisma/schema.prisma#L888-L942)
-- [schema.prisma:1021-1076](file://backend/prisma/schema.prisma#L1021-L1076)
-- [inventory-model.ts:268-319](file://backend/src/model/inventory/inventory.ts#L268-L319)
-
-**Section sources**
-- [permintaanBarang-model.ts:113-133](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L113-L133)
-- [pemakaianMaterial-model.ts:84-100](file://backend/src/model/pemakaianMaterial/pemakaianMaterial.ts#L84-L100)
-- [inventory-model.ts:268-319](file://backend/src/model/inventory/inventory.ts#L268-L319)
-
-### Real-Time Inventory Updates and Low Stock Notifications
-Real-time visibility comes from:
-- WIP report endpoints that reflect division-level balances.
-- Inventory movement queries that expose recent ledger activity.
-- Conflict responses for insufficient stock, which clients can surface as low-stock alerts.
-
-```mermaid
-sequenceDiagram
-participant UI as "Dashboard UI"
-participant API as "GET /api/pemakaian-material/stok-divisi"
-participant Model as "getStokPerDivisi"
-participant Wip as "getWipRows"
-UI->>API : query date range
-API->>Model : getStokPerDivisi(params)
-Model->>Wip : getWipRows(params)
-Wip-->>Model : aggregated WIP rows
-Model-->>API : data grouped by division
-API-->>UI : division material balances
-```
-
-**Diagram sources**
-- [pemakaianMaterial.ts:207-216](file://backend/src/controller/pemakaianMaterial/pemakaianMaterial.ts#L207-L216)
-- [pemakaianMaterial-model.ts:402-440](file://backend/src/model/pemakaianMaterial/pemakaianMaterial.ts#L402-L440)
-- [wip-model.ts:47-253](file://backend/src/model/wip/wip.ts#L47-L253)
-
-**Section sources**
-- [pemakaianMaterial.ts:207-216](file://backend/src/controller/pemakaianMaterial/pemakaianMaterial.ts#L207-L216)
-- [pemakaianMaterial-model.ts:402-440](file://backend/src/model/pemakaianMaterial/pemakaianMaterial.ts#L402-L440)
-- [wip-model.ts:47-253](file://backend/src/model/wip/wip.ts#L47-L253)
-
-## Dependency Analysis
-The material consumption module depends on several core services:
-
-```mermaid
-graph LR
-PM["Pemakaian Material Model"] --> INV["Inventory Model"]
-PM --> PRM["Permintaan Bara ng Model"]
-PM --> WIP["WIP Model"]
-RPT["Reports Model"] --> INV
-RPT --> BOM["BOM Resolver"]
-SCHEMA["Prisma Schema"] --> PM
-SCHEMA --> PRM
-SCHEMA --> INV
-```
-
-**Diagram sources**
-- [pemakaianMaterial-model.ts:1-11](file://backend/src/model/pemakaianMaterial/pemakaianMaterial.ts#L1-L11)
-- [permintaanBarang-model.ts:1-12](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L1-L12)
-- [reports-model.ts:1-11](file://backend/src/model/reports/reports.ts#L1-L11)
-- [schema.prisma:800-1200](file://backend/prisma/schema.prisma#L800-L1200)
-
-**Section sources**
-- [pemakaianMaterial-model.ts:1-11](file://backend/src/model/pemakaianMaterial/pemakaianMaterial.ts#L1-L11)
-- [permintaanBarang-model.ts:1-12](file://backend/src/model/permintaanBarang/permintaanBarang.ts#L1-L12)
-- [reports-model.ts:1-11](file://backend/src/model/reports/reports.ts#L1-L11)
-
-## Performance Considerations
-- **Batching and parallel queries**: listing consumption and WIP data use parallel aggregation where possible.
-- **Caching in reports**: BOM explosion results are cached per variant and date key to avoid repeated computation.
-- **Lot genealogy caching**: leaf quantity calculations reuse previously resolved lot graphs.
-- **Transaction safety**: critical operations run inside Prisma transactions to prevent partial updates and race conditions.
-
-Recommendations:
-- Monitor large WIP datasets; the current WIP aggregation loads historical rows into memory.
-- Prefer filtering by date ranges and divisions to reduce query scope.
-- Use pagination for consumption lists to limit payload size.
-
-[No sources needed since this section provides general guidance]
-
-## Troubleshooting Guide
-Common issues and resolutions:
-- **Insufficient stock**: occurs when consumption exceeds available location balance. Resolve by adjusting stock or reducing consumption quantity.
-- **Invalid remaining quantity**: `jumlahSisa` exceeds previous saldo. Correct the input to reflect realistic leftover stock.
-- **Locked consumption record**: editing or deleting is blocked once ledger entries exist. Use reversal or correction workflows instead.
-- **Missing BOM**: theoretical consumption cannot be calculated. Define effective BOMs for variants.
-- **Incomplete genealogy**: lot chain is broken. Ensure production outputs and quality inspections link to lot records.
-
-Error handling in the controller maps internal errors to HTTP statuses:
-- 400 for validation failures.
-- 404 for not found.
-- 409 for conflicts such as duplicate transaction numbers, insufficient stock, or locked records.
-- 500 for unexpected server errors.
-
-**Section sources**
-- [pemakaianMaterial.ts:85-118](file://backend/src/controller/pemakaianMaterial/pemakaianMaterial.ts#L85-L118)
-- [pemakaianMaterial-model.ts:442-502](file://backend/src/model/pemakaianMaterial/pemakaianMaterial.ts#L442-L502)
-- [inventory-model.ts:503-560](file://backend/src/model/inventory/inventory.ts#L503-L560)
+1. **Custom Reporting**: Use existing warehouse movement data for custom analytics
+2. **External Integration**: Connect to external inventory management systems
+3. **Manual Processes**: Implement manual tracking procedures outside the system
+4. **Future Enhancement**: Plan for potential reimplementation based on evolved requirements
 
 ## Conclusion
-The material consumption management system provides a robust workflow for recording manual material usage, enforcing approvals, updating inventory ledgers, and generating variance reports. It integrates tightly with production orders, BOM definitions, and lot genealogy to ensure traceability and compliance. Over-consumption is prevented through validation and ledger constraints, while WIP reports offer real-time visibility into division stock balances. For best results, maintain accurate BOMs, keep lot links intact, and use the provided reports to monitor performance and identify anomalies.
 
-[No sources needed since this section summarizes without analyzing specific files]
+### Historical Context
+The material consumption management system represented an ambitious attempt to provide comprehensive production inventory control. However, it was removed due to complexity and integration challenges with the broader production workflow.
+
+### Current State Assessment
+The current system provides essential production management capabilities while maintaining simplicity and reliability. The removal of complex inventory tracking features has resulted in a more focused and maintainable application.
+
+### Future Considerations
+If advanced material consumption tracking becomes necessary again, the system architecture supports potential reimplementation through:
+- Clean separation of concerns in the current modular design
+- Existing BOM and production infrastructure
+- Flexible database schema that can accommodate new models
+
+### Migration Recommendations
+For organizations migrating from the old system:
+1. Export historical data before applying migrations
+2. Review business processes that relied on removed features
+3. Implement alternative tracking methods using available endpoints
+4. Consider custom development for specific inventory requirements
+
+The removal of the material consumption tracking system marks a strategic decision to focus on core production management capabilities while providing a stable foundation for future enhancements.

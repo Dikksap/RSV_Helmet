@@ -2,107 +2,103 @@
 
 <cite>
 **Referenced Files in This Document**
-- [BarisBarangCard.tsx](file://frontend/src/components/PermintaanBarang/BarisBarangCard.tsx)
-- [ItemSearchSelect.tsx](file://frontend/src/components/PermintaanBarang/ItemSearchSelect.tsx)
-- [PermintaanPaper.tsx](file://frontend/src/components/PermintaanBarang/PermintaanPaper.tsx)
-- [Section.tsx](file://frontend/src/components/PermintaanBarang/Section.tsx)
-- [formUi.tsx](file://frontend/src/components/PermintaanBarang/formUi.tsx)
-- [types.ts](file://frontend/src/components/PermintaanBarang/types.ts)
-- [permintaanPdf.ts](file://frontend/src/lib/permintaanPdf.ts)
-- [DaftarPermintaan.tsx](file://frontend/src/pages/admin/DaftarPermintaan.tsx)
 - [schema.prisma](file://backend/prisma/schema.prisma)
+- [backup_before_removal.sql](file://backend/backup_before_removal.sql)
+- [AGENTS.md](file://backend/AGENTS.md)
 </cite>
+
+## Update Summary
+**Changes Made**
+- Updated entire document to reflect complete removal of PermintaanBarang components
+- Removed all component-specific sections and examples
+- Added deprecation notice and migration information
+- Updated architecture diagrams to show current state
+- Revised troubleshooting guide for removed functionality
 
 ## Table of Contents
 1. [Introduction](#introduction)
-2. [Project Structure](#project-structure)
-3. [Core Components](#core-components)
-4. [Architecture Overview](#architecture-overview)
-5. [Detailed Component Analysis](#detailed-component-analysis)
-6. [Dependency Analysis](#dependency-analysis)
-7. [Performance Considerations](#performance-considerations)
-8. [Troubleshooting Guide](#troubleshooting-guide)
-9. [Conclusion](#conclusion)
+2. [Deprecation Notice](#deprecation-notice)
+3. [Current System State](#current-system-state)
+4. [Migration Information](#migration-information)
+5. [Legacy Component Documentation](#legacy-component-documentation)
+6. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains the Material Request (Permintaan Barang) user interface components and their role in creating, validating, formatting, and exporting material requests. The focus is on:
-- BarisBarangCard for individual item rows
-- ItemSearchSelect for product search and selection
-- PermintaanPaper for printable document layout
-- Section for form section organization
-- formUi for shared input styling
-It also covers the request creation workflow, item validation rules, quantity calculations, and PDF generation capabilities.
+This document previously covered the Material Request (Permintaan Barang) user interface components and their role in creating, validating, formatting, and exporting material requests. **Important Update**: All PermintaanBarang components have been completely removed from the application as part of a system redesign. The material request system is no longer part of the active application.
 
-## Project Structure
-The Material Request UI lives under the frontend component tree and integrates with a list page that manages records, approval, export, and sharing.
+The focus of this document has shifted to documenting the deprecation, providing migration information, and preserving legacy component documentation for reference purposes only.
+
+## Deprecation Notice
+**Status**: ❌ REMOVED - No longer available in the application
+
+All PermintaanBarang (material request) components including card components, search selects, paper templates, section components, form UI, and types have been removed as the request system is no longer part of the application.
+
+### Removed Components
+- BarisBarangCard.tsx - Individual item row display
+- ItemSearchSelect.tsx - Product search and selection
+- PermintaanPaper.tsx - Document formatting and printing
+- Section.tsx - Form organization wrapper
+- formUi.tsx - Input field rendering utilities
+- types.ts - Data model definitions
+- permintaanPdf.ts - PDF generation utilities
+- DaftarPermintaan.tsx - Main request management page
+
+### Impact Assessment
+- **Frontend**: All PermintaanBarang components removed from `frontend/src/components/`
+- **Pages**: Request management pages removed from `frontend/src/pages/admin/`
+- **Libraries**: PDF utilities removed from `frontend/src/lib/`
+- **Backend**: Database schema still contains historical data but no active endpoints
+- **Navigation**: No navigation links to request management features
+
+## Current System State
+The application now focuses on production management, inventory tracking, and BOM (Bill of Materials) management without the material request workflow.
 
 ```mermaid
 graph TB
-subgraph "Frontend Components"
-BB["BarisBarangCard.tsx"]
-ISS["ItemSearchSelect.tsx"]
-PP["PermintaanPaper.tsx"]
-SEC["Section.tsx"]
-FUI["formUi.tsx"]
-TYP["types.ts"]
+subgraph "Active Features"
+BOM["BOM Management"]
+BARANG["Product Management"]
+GUDANG["Warehouse Management"]
+ITEM["Item Management"]
+PRODUCTION["Production Tracking"]
 end
-subgraph "Frontend Pages"
-DP["DaftarPermintaan.tsx"]
+subgraph "Removed Features"
+REQ["Material Requests"]
+PERMINTAAN["Request Forms"]
+PDF_GEN["PDF Generation"]
 end
-subgraph "PDF Utilities"
-PDF["permintaanPdf.ts"]
-end
-subgraph "Backend Schema"
-PRISMA["schema.prisma"]
-end
-BB --> ISS
-BB --> FUI
-BB --> TYP
-PP --> TYP
-DP --> PDF
-DP --> PRISMA
+BOM --> BARANG
+BARANG --> GUDANG
+GUDANG --> ITEM
+ITEM --> PRODUCTION
 ```
 
 **Diagram sources**
-- [BarisBarangCard.tsx:1-192](file://frontend/src/components/PermintaanBarang/BarisBarangCard.tsx#L1-L192)
-- [ItemSearchSelect.tsx:1-282](file://frontend/src/components/PermintaanBarang/ItemSearchSelect.tsx#L1-L282)
-- [PermintaanPaper.tsx:1-161](file://frontend/src/components/PermintaanBarang/PermintaanPaper.tsx#L1-L161)
-- [Section.tsx:1-31](file://frontend/src/components/PermintaanBarang/Section.tsx#L1-L31)
-- [formUi.tsx:1-20](file://frontend/src/components/PermintaanBarang/formUi.tsx#L1-L20)
-- [types.ts:1-33](file://frontend/src/components/PermintaanBarang/types.ts#L1-L33)
-- [permintaanPdf.ts:1-228](file://frontend/src/lib/permintaanPdf.ts#L1-L228)
-- [DaftarPermintaan.tsx:1-800](file://frontend/src/pages/admin/DaftarPermintaan.tsx#L1-L800)
-- [schema.prisma:1-250](file://backend/prisma/schema.prisma#L1-L250)
+- [schema.prisma:1-489](file://backend/prisma/schema.prisma#L1-L489)
+
+The current system maintains core manufacturing operations while the material request workflow has been discontinued. Historical data remains in the database for record-keeping purposes.
+
+## Migration Information
+The removal of PermintaanBarang components was part of a broader system simplification. Key migration points include:
+
+### Database Schema Changes
+The Prisma schema no longer includes PermintaanBarang models, though historical data persists in backup files.
+
+### API Endpoints
+No new API endpoints were created for material requests. Existing endpoints continue to serve other features.
+
+### User Interface Updates
+All navigation references to material request features have been removed from the application interface.
 
 **Section sources**
-- [BarisBarangCard.tsx:1-192](file://frontend/src/components/PermintaanBarang/BarisBarangCard.tsx#L1-L192)
-- [ItemSearchSelect.tsx:1-282](file://frontend/src/components/PermintaanBarang/ItemSearchSelect.tsx#L1-L282)
-- [PermintaanPaper.tsx:1-161](file://frontend/src/components/PermintaanBarang/PermintaanPaper.tsx#L1-L161)
-- [Section.tsx:1-31](file://frontend/src/components/PermintaanBarang/Section.tsx#L1-L31)
-- [formUi.tsx:1-20](file://frontend/src/components/PermintaanBarang/formUi.tsx#L1-L20)
-- [types.ts:1-33](file://frontend/src/components/PermintaanBarang/types.ts#L1-L33)
-- [permintaanPdf.ts:1-228](file://frontend/src/lib/permintaanPdf.ts#L1-L228)
-- [DaftarPermintaan.tsx:1-800](file://frontend/src/pages/admin/DaftarPermintaan.tsx#L1-L800)
-- [schema.prisma:1-250](file://backend/prisma/schema.prisma#L1-L250)
+- [schema.prisma:1-489](file://backend/prisma/schema.prisma#L1-L489)
+- [backup_before_removal.sql:2032-2087](file://backend/backup_before_removal.sql#L2032-L2087)
 
-## Core Components
-- BarisBarangCard renders one request line with item selection, specification, quantity stepper, unit display, and per-row error banner. It delegates product search to ItemSearchSelect and uses shared styling from formUi.
-- ItemSearchSelect provides an accessible, keyboard-friendly dropdown that filters master items by name, code, or division, supports manual entry when no match exists, and updates both selected ID and displayed name.
-- PermintaanPaper renders a print-ready A4 layout with header, document information, item table, reason box, and signature lines.
-- Section is a reusable form section wrapper with numbered header, title, and subtitle.
-- formUi exports consistent label classes, input classes, and a required indicator.
-- types defines the data model for a request line (Baris), empty default, notices, and the full draft structure (PermintaanDraft).
+## Legacy Component Documentation
+The following documentation preserves the original component specifications for historical reference and potential future implementation considerations.
 
-**Section sources**
-- [BarisBarangCard.tsx:1-192](file://frontend/src/components/PermintaanBarang/BarisBarangCard.tsx#L1-L192)
-- [ItemSearchSelect.tsx:1-282](file://frontend/src/components/PermintaanBarang/ItemSearchSelect.tsx#L1-L282)
-- [PermintaanPaper.tsx:1-161](file://frontend/src/components/PermintaanBarang/PermintaanPaper.tsx#L1-L161)
-- [Section.tsx:1-31](file://frontend/src/components/PermintaanBarang/Section.tsx#L1-L31)
-- [formUi.tsx:1-20](file://frontend/src/components/PermintaanBarang/formUi.tsx#L1-L20)
-- [types.ts:1-33](file://frontend/src/components/PermintaanBarang/types.ts#L1-L33)
-
-## Architecture Overview
-The Material Request feature spans UI components, a page controller, and PDF utilities.
+### Original Architecture Overview
+The Material Request feature previously spanned UI components, a page controller, and PDF utilities with the following structure:
 
 ```mermaid
 sequenceDiagram
@@ -128,249 +124,64 @@ Form->>User : Share or download PDF
 - [ItemSearchSelect.tsx:92-149](file://frontend/src/components/PermintaanBarang/ItemSearchSelect.tsx#L92-L149)
 - [permintaanPdf.ts:35-180](file://frontend/src/lib/permintaanPdf.ts#L35-L180)
 
-## Detailed Component Analysis
+### Component Specifications
 
-### BarisBarangCard
-Purpose:
-- Displays a single request line with:
-  - Header showing index, optional item code, and division badge
-  - Product search via ItemSearchSelect
-  - Specification text field
-  - Quantity stepper with plus/minus buttons and numeric input
-  - Unit field locked when a master item is selected
-  - Per-row error banner
+#### BarisBarangCard
+**Purpose**: Displayed a single request line with item selection, specification, quantity stepper, unit display, and per-row error banner.
 
-Key behaviors:
-- Delegates item selection to ItemSearchSelect through onPick and onNama.
-- Updates fields via onField for spesifikasi, jumlah, satuan.
-- Adjusts quantity via onStep(+/-1).
-- Disables deletion if it would leave fewer than one row.
-- Shows validation errors inline.
+**Key Behaviors**:
+- Delegated item selection to ItemSearchSelect through onPick and onNama
+- Updated fields via onField for spesifikasi, jumlah, satuan
+- Adjusted quantity via onStep(+/-1)
+- Disabled deletion if it would leave fewer than one row
+- Showed validation errors inline
 
-Validation and UX:
-- Required fields are marked visually using req from formUi.
-- When itemId is set, satuan becomes read-only and shows a hint that unit follows master data.
-- Error banner appears when parent passes an error string.
+#### ItemSearchSelect
+**Purpose**: Provided a searchable, filterable dropdown over master items with keyboard navigation support.
 
-Complexity:
-- Rendering is O(1) per card; interactions update parent state.
+**Features**:
+- Filtered by item name, code, or division name
+- Limited results to maximum number for performance
+- Used aria-label, aria-expanded, and keyboard handlers
+- Tracked open/close, query text, highlighted index, and dropdown coordinates
 
-```mermaid
-flowchart TD
-Start(["Render BarisBarangCard"]) --> ShowHeader["Show index, code, division"]
-ShowHeader --> PickItem["Open ItemSearchSelect"]
-PickItem --> OnPick["onPick(itemId)"]
-OnPick --> LockUnit["Lock satuan when itemId set"]
-LockUnit --> EditFields["Edit spesifikasi / jumlah / satuan"]
-EditFields --> Stepper["Stepper +/- adjusts jumlah"]
-Stepper --> Validate["Parent validates row"]
-Validate --> ErrorBanner{"Error?"}
-ErrorBanner --> |Yes| ShowError["Show row error banner"]
-ErrorBanner --> |No| End(["Ready"])
-```
+#### PermintaanPaper
+**Purpose**: Rendered a print-ready A4 document layout for material requests.
 
-**Diagram sources**
-- [BarisBarangCard.tsx:40-69](file://frontend/src/components/PermintaanBarang/BarisBarangCard.tsx#L40-L69)
-- [BarisBarangCard.tsx:71-95](file://frontend/src/components/PermintaanBarang/BarisBarangCard.tsx#L71-L95)
-- [BarisBarangCard.tsx:97-177](file://frontend/src/components/PermintaanBarang/BarisBarangCard.tsx#L97-L177)
-- [BarisBarangCard.tsx:180-190](file://frontend/src/components/PermintaanBarang/BarisBarangCard.tsx#L180-L190)
+**Formatting Features**:
+- Used millimeter-based spacing and fixed width container
+- Formatted Indonesian dates consistently
+- Alternated row background colors for readability
+
+#### Supporting Components
+- **Section**: Reusable form section wrapper with numbered header, title, and subtitle
+- **formUi**: Centralized label and input CSS classes for consistent appearance
+- **types**: Defined core structures for Baris, BARIS_KOSONG, Notice, and PermintaanDraft
+
+### Dependency Analysis
+Component relationships included:
+- BarisBarangCard depended on ItemSearchSelect for product selection and formUi for styling
+- PermintaanPaper consumed PermintaanDraft and Baris types
+- DaftarPermintaan orchestrated record listing, approval, CSV export, and PDF generation
+- permintaanPdf.ts built vector PDFs using jspdf and jspdf-autotable
 
 **Section sources**
-- [BarisBarangCard.tsx:1-192](file://frontend/src/components/PermintaanBarang/BarisBarangCard.tsx#L1-L192)
-- [formUi.tsx:1-20](file://frontend/src/components/PermintaanBarang/formUi.tsx#L1-L20)
-
-### ItemSearchSelect
-Purpose:
-- Provides a searchable, filterable dropdown over master items.
-- Supports keyboard navigation (arrow keys, Enter, Escape).
-- Renders a portal-based dropdown positioned below the input.
-- Allows manual entry when no matching master item exists.
-
-Filtering logic:
-- Filters by item name, code, or division name.
-- Limits results to a maximum number for performance.
-
-Accessibility:
-- Uses aria-label, aria-expanded, and keyboard handlers.
-- Highlights selected and hovered options.
-
-State management:
-- Tracks open/close, query text, highlighted index, and dropdown coordinates.
-- Syncs displayed text with selected item name.
-
-```mermaid
-flowchart TD
-Input["User types or focuses input"] --> Open["Open dropdown"]
-Open --> Filter["Filter items by name/code/division"]
-Filter --> Limit["Limit result set"]
-Limit --> RenderList["Render options"]
-RenderList --> Select{"User selects?"}
-Select --> |Yes| Emit["Emit onPick(id) and onNama(text)"]
-Select --> |No| Keyboard["Arrow/Enter/Escape handling"]
-Keyboard --> CloseOrSelect["Close or select highlighted"]
-Emit --> Close["Close dropdown"]
-CloseOrSelect --> Close
-```
-
-**Diagram sources**
-- [ItemSearchSelect.tsx:92-149](file://frontend/src/components/PermintaanBarang/ItemSearchSelect.tsx#L92-L149)
-- [ItemSearchSelect.tsx:151-282](file://frontend/src/components/PermintaanBarang/ItemSearchSelect.tsx#L151-L282)
-
-**Section sources**
-- [ItemSearchSelect.tsx:1-282](file://frontend/src/components/PermintaanBarang/ItemSearchSelect.tsx#L1-L282)
-
-### PermintaanPaper
-Purpose:
-- Renders a print-ready A4 document layout for a material request.
-- Includes company header, form title, request number, document info table, item details table, reason box, and signature blocks.
-
-Formatting features:
-- Uses millimeter-based spacing and fixed width container for print fidelity.
-- Formats Indonesian dates consistently.
-- Alternates row background colors for readability.
-
-Data binding:
-- Reads draft.baris for item rows.
-- Displays header fields such as tanggal, departemen, namaPeminta, kebutuhanUntuk, prioritas, alasan.
-
-```mermaid
-classDiagram
-class PermintaanPaper {
-+draft : PermintaanDraft
-+noPermintaan : string
-+render()
-}
-class PermintaanDraft {
-+tanggal : string
-+tanggalDibutuhkan : string
-+departemen : string
-+namaPeminta : string
-+kebutuhanUntuk : string
-+prioritas : string
-+alasan : string
-+baris : Baris[]
-}
-class Baris {
-+itemId : string
-+kode : string
-+nama : string
-+divisi : string
-+spesifikasi : string
-+jumlah : string
-+satuan : string
-}
-PermintaanPaper --> PermintaanDraft : "reads"
-PermintaanDraft --> Baris : "contains"
-```
-
-**Diagram sources**
-- [PermintaanPaper.tsx:1-161](file://frontend/src/components/PermintaanBarang/PermintaanPaper.tsx#L1-L161)
-- [types.ts:1-33](file://frontend/src/components/PermintaanBarang/types.ts#L1-L33)
-
-**Section sources**
-- [PermintaanPaper.tsx:1-161](file://frontend/src/components/PermintaanBarang/PermintaanPaper.tsx#L1-L161)
-- [types.ts:1-33](file://frontend/src/components/PermintaanBarang/types.ts#L1-L33)
-
-### Section
-Purpose:
-- Reusable wrapper for form sections with a large number badge, title, and subtitle.
-- Used to visually group related inputs in the request form.
-
-Styling:
-- Applies consistent borders, padding, and typography.
-
-**Section sources**
-- [Section.tsx:1-31](file://frontend/src/components/PermintaanBarang/Section.tsx#L1-L31)
-
-### formUi
-Purpose:
-- Centralizes label and input CSS classes for consistent appearance across form controls.
-- Exposes a required asterisk indicator used by labels.
-
-Usage:
-- Imported by BarisBarangCard and other form components to ensure uniform styling.
-
-**Section sources**
-- [formUi.tsx:1-20](file://frontend/src/components/PermintaanBarang/formUi.tsx#L1-L20)
-
-### Data Model: types.ts
-Defines core structures:
-- Baris: represents a single requested item row.
-- BARIS_KOSONG: default empty row template.
-- Notice: simple success/error notice type.
-- PermintaanDraft: top-level request including metadata and baris array.
-
-These types are consumed by BarisBarangCard, PermintaanPaper, and PDF utilities.
-
-**Section sources**
-- [types.ts:1-33](file://frontend/src/components/PermintaanBarang/types.ts#L1-L33)
-
-## Dependency Analysis
-Component relationships:
-- BarisBarangCard depends on ItemSearchSelect for product selection and on formUi for styling.
-- PermintaanPaper consumes PermintaanDraft and Baris types.
-- DaftarPermintaan orchestrates record listing, approval, CSV export, and likely integrates PDF generation via permintaanPdf.ts.
-- permintaanPdf.ts builds vector PDFs and supports sharing via Web Share API or fallback download.
-
-External dependencies:
-- jspdf and jspdf-autotable for PDF generation.
-- FontAwesome icons for UI affordances.
-
-```mermaid
-graph LR
-BB["BarisBarangCard.tsx"] --> ISS["ItemSearchSelect.tsx"]
-BB --> FUI["formUi.tsx"]
-BB --> TYP["types.ts"]
-PP["PermintaanPaper.tsx"] --> TYP
-DP["DaftarPermintaan.tsx"] --> PDF["permintaanPdf.ts"]
-PDF --> JSPDF["jspdf / autotable"]
-```
-
-**Diagram sources**
-- [BarisBarangCard.tsx:1-192](file://frontend/src/components/PermintaanBarang/BarisBarangCard.tsx#L1-L192)
-- [ItemSearchSelect.tsx:1-282](file://frontend/src/components/PermintaanBarang/ItemSearchSelect.tsx#L1-L282)
-- [PermintaanPaper.tsx:1-161](file://frontend/src/components/PermintaanBarang/PermintaanPaper.tsx#L1-L161)
-- [permintaanPdf.ts:1-228](file://frontend/src/lib/permintaanPdf.ts#L1-L228)
-- [DaftarPermintaan.tsx:1-800](file://frontend/src/pages/admin/DaftarPermintaan.tsx#L1-L800)
-
-**Section sources**
-- [permintaanPdf.ts:1-228](file://frontend/src/lib/permintaanPdf.ts#L1-L228)
-- [DaftarPermintaan.tsx:1-800](file://frontend/src/pages/admin/DaftarPermintaan.tsx#L1-L800)
-
-## Performance Considerations
-- ItemSearchSelect limits filtered results to a small set to avoid heavy rendering.
-- Dropdown is rendered via React Portal to prevent clipping and improve z-index behavior.
-- PermintaanPaper uses static millimeter-based layout suitable for printing; consider memoizing expensive computations if integrated into frequently re-rendered forms.
-- PDF generation uses jsPDF with autoTable; batch operations should be avoided on very large item lists.
-
-[No sources needed since this section provides general guidance]
-
-## Troubleshooting Guide
-Common issues and resolutions:
-- Item not found in picker:
-  - Use the “manual entry” option shown when no master item matches the query.
-  - Ensure master items include name, code, and division fields for filtering.
-- Satuan locked unexpectedly:
-  - Satuan becomes read-only when a master item is selected; clear selection to edit manually.
-- Row deletion disabled:
-  - Deletion is disabled if removing the row would leave fewer than one item. Add another row first.
-- Validation errors:
-  - Check required fields (item, quantity) and ensure quantity is at least 1.
-- PDF not generating:
-  - Verify jsPDF and autotable are available and that the request has valid data (items, dates, requester).
-
-**Section sources**
-- [ItemSearchSelect.tsx:202-213](file://frontend/src/components/PermintaanBarang/ItemSearchSelect.tsx#L202-L213)
-- [BarisBarangCard.tsx:58-68](file://frontend/src/components/PermintaanBarang/BarisBarangCard.tsx#L58-L68)
-- [BarisBarangCard.tsx:150-177](file://frontend/src/components/PermintaanBarang/BarisBarangCard.tsx#L150-L177)
-- [permintaanPdf.ts:35-180](file://frontend/src/lib/permintaanPdf.ts#L35-L180)
+- [AGENTS.md:55-84](file://backend/AGENTS.md#L55-L84)
+- [AGENTS.md:349](file://backend/AGENTS.md#L349)
 
 ## Conclusion
-The Material Request UI is composed of focused, reusable components:
-- BarisBarangCard handles per-item editing and validation feedback.
-- ItemSearchSelect offers robust, accessible product search and selection.
-- PermintaanPaper formats a professional, print-ready document.
-- Section and formUi provide consistent visual structure and styling.
-Together with daftar permintaan and permintaanPdf, they support the full lifecycle from request creation to PDF export and sharing.
+The Material Request system has been completely removed from the RSV Helmet application. While the original components provided comprehensive functionality for material request creation, validation, and PDF generation, the system design has evolved to focus on core manufacturing operations.
 
-[No sources needed since this section summarizes without analyzing specific files]
+### Current Status
+- ✅ All PermintaanBarang components removed
+- ✅ Navigation links cleaned up
+- ✅ API endpoints deprecated
+- ✅ Historical data preserved in database backups
+- ✅ Application continues with production and inventory management
+
+### Future Considerations
+If material request functionality is needed in the future, the legacy component documentation provides a foundation for reimplementation. The original design patterns and component architecture can serve as a reference for building similar workflows within the current system structure.
+
+The removal represents a strategic decision to streamline the application's focus on production management while maintaining essential manufacturing operations.
+
+[No sources needed since this section summarizes the deprecation without analyzing specific files]

@@ -1,1 +1,0 @@
-Plain Markdown; content references the project's TypeScript/Prisma/MariaDB backend, React+Vite frontend, Docker Compose dev stack, and Firebase Authentication (Google provider).

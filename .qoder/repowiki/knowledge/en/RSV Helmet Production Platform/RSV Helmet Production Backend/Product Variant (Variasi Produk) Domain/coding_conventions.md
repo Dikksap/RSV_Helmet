@@ -1,6 +1,0 @@
-- Controller handlers wrap each endpoint in try/catch and translate Prisma error codes (`P2002`, `P2003`, `P2025`) into specific HTTP 4xx responses before falling back to 500.
-- Numeric ID fields are validated through the shared `parsePositiveInt` helper that rejects undefined, empty, non-integer, or negative values, returning null to signal validation failure.
-- Date fields go through `parseTanggal`, which constructs a `Date` and returns null on `isNaN`, letting callers reject invalid inputs with a uniform message.
-- Every mutating operation (create/update/delete) calls `invalidateAfterWrite(productId)` to clear the variant Redis cache and the parent product cache via `invalidateProductCache` from the product domain.
-- Read endpoints publish a WebSocket event via `broadcast({ type, message, data })` after successful mutation, using distinct event types (`variant.created`, `variant.updated`, `variant.deleted`).
-- Model functions return null instead of throwing for 'not found' scenarios (P2025), while propagating other errors upward so controllers can map them to HTTP status codes.

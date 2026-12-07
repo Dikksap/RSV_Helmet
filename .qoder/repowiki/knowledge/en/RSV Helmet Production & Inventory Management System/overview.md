@@ -1,0 +1,1 @@
+Full-stack helmet factory management application covering product master, BOM, inventory, production orders, WIP flow, quality inspection, and RBAC across a TypeScript/Express API, React/Vite SPA, and MariaDB database.

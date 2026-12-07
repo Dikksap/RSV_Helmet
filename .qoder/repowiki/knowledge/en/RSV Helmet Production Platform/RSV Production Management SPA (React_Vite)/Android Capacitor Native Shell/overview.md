@@ -1,1 +1,0 @@
-Android native shell that hosts the web app via Capacitor, wiring a minimal BridgeActivity to the bundled web assets and Cordova plugin bridge.

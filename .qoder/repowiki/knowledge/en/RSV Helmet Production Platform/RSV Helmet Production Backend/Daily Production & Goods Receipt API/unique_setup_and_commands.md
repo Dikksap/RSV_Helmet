@@ -1,1 +1,0 @@
-Write endpoints (`POST /`, `POST /penerimaan`) are disabled unless `PRODUKSI_HARIAN_POSTING=true` is set in the environment; without it they return `PH_DINONAKTIFKAN` (409).

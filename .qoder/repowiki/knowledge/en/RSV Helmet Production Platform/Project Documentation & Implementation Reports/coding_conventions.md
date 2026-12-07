@@ -1,5 +1,0 @@
-- Each document opens with a metadata block listing Project, Tanggal (Asia/Jakarta timezone), Branch, and Basis/source of truth.
-- Architectural diagrams and data flows are rendered as ASCII code fences rather than images, keeping them reproducible without external tooling.
-- Tables are used consistently to enumerate endpoint contracts, migration rows, field definitions, error codes, and test results.
-- Operational sections separate Development Docker, Production, Rollback, and Feature-gate instructions so cutover procedures are explicit.
-- Status markers (✅/⚠️/❌) and explicit before/after tables are used to distinguish verified facts from pre-existing conditions.

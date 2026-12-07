@@ -1,8 +1,0 @@
-schema_version: 1
-module_path: backend/prisma_schema_and_seeds
-title: Prisma Schema, Migrations & Seed Data for RSV Helmet Production System
-scope:
-    - backend/prisma/
-source_files: []
-depends_on: []
-related_to: []

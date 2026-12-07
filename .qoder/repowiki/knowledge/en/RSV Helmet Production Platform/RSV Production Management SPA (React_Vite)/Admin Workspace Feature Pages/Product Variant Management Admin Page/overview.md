@@ -1,1 +1,0 @@
-Admin page for managing products and their style/color/size variants, including CRUD, filtering, tabbed views, and CSV import.

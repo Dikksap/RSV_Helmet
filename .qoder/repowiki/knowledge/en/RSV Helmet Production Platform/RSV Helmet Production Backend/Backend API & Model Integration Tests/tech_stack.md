@@ -1,1 +1,0 @@
-Vitest as the test runner with Supertest for HTTP assertions against in-memory Express apps; mocks use Vitest's `vi.mock` / `vi.fn()` / `vi.clearAllMocks`.

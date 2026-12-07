@@ -1,1 +1,0 @@
-Run with `node backend/api/index.ts` (default port 8000); set `REDIS_URL` to point at a running Redis instance for WebSocket broadcasting. When deploying to Vercel, the same file acts as a Serverless Function because the HTTP/server bootstrap is gated on `process.env.VERCEL !== "1"`.

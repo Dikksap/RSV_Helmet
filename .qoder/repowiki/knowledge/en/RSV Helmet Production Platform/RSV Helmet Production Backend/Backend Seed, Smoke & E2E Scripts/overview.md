@@ -1,1 +1,0 @@
-Standalone Node/TS scripts that seed data, run end-to-end production/WIP flows, and smoke-test reports against the live Prisma database.

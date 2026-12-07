@@ -1,1 +1,0 @@
-None beyond standard backend startup — routes are mounted elsewhere and require the `BARANG_*` permission keys to be configured in the auth layer.

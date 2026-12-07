@@ -1,1 +1,0 @@
-Node.js + TypeScript, Express, Prisma ORM against MySQL, Redis for caching/WebSocket fan-out, Firebase Auth/Firestore, JWT sessions, Vitest for integration tests, Docker for containerization.

@@ -1,1 +1,0 @@
-TypeScript + Express with Prisma ORM; uses raw SQL `FOR UPDATE` row-level locking against PostgreSQL for FIFO WIP lot consumption; relies on generated Prisma enums `ArahWipTransfer`, `StatusWipTransfer`, `SumberPemakaianMaterial`.

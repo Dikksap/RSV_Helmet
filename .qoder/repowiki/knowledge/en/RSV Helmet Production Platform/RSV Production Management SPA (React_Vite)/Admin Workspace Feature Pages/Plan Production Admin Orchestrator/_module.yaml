@@ -1,9 +1,0 @@
-schema_version: 1
-module_path: frontend/admin_features/production_plan
-title: Plan Production Admin Orchestrator
-scope:
-    - frontend/src/pages/admin/PlanProduction.tsx
-    - frontend/src/components/admin/PlanProduction/
-source_files: []
-depends_on: []
-related_to: []

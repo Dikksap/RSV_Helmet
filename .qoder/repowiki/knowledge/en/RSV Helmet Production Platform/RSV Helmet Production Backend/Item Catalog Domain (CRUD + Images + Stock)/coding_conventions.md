@@ -1,5 +1,0 @@
-- HTTP errors are surfaced by matching Prisma error codes (`P2002` unique violation, `P2003` foreign key, `P2025` not found) and translating them into specific 4xx JSON messages rather than propagating raw exceptions.
-- Input validation uses small helper functions returning either a parsed value object or `{ error: string }`, which the caller checks with `"error" in parsed` before proceeding.
-- Response objects are normalized through `presentItem`, which strips internal `imagePath`/`updatedAt` fields and replaces them with a cache-busting `imageUrl` pointing at `/api/items/:id/image?v=<timestamp>`.
-- Route-level authorization is expressed inline via the `authorize` + `requirePermission(...)` middleware chain, with different permissions per endpoint group (`KELOLA_ITEM`, `BARANG_LIHAT`, `INVENTORY_MOVE`).
-- Image lifecycle (upload/update/delete) is handled by composing `saveOptimizedImage`, `setItemImagePath`, and `removeStoredImage`, with try/catch blocks that log failures but do not fail the outer transaction.

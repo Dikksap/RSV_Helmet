@@ -1,1 +1,0 @@
-Electron main/preload shell that hosts the React app, exposes a sandboxed IPC bridge for printing and fullscreen, and wires up electron-updater auto-update flows.

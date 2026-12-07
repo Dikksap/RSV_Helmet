@@ -1,1 +1,0 @@
-Express route, controller, and Prisma-backed service for daily production orders (BOM consumption + output posting) and manual goods receipt against inventory locations.

@@ -1,5 +1,0 @@
-- Controller handlers wrap their try/catch blocks around model calls and translate caught errors into JSON responses, distinguishing `UserError` instances, Prisma code `P2002` (duplicate email), and `P2025` (not found) from generic 500 errors.
-- Input parsing helpers return a discriminated union `{ value: ... } | { error: string }` (or `{ role: string } | { error: string }`) so callers branch on the presence of an `error` key instead of throwing.
-- Role values are never hard-coded in the controller; they are normalized by calling `getRoleKodes()` from the role model and trimmed/lowercased before acceptance.
-- Prisma read queries use a shared `publicFields` `as const` object to restrict returned columns, keeping sensitive fields out of API responses.
-- Mutations that accept an optional `divisiId` call `pastukanDivisiAda` first and throw `UserError(DIVISI_TIDAK_DITEMUKAN, ...)` when the referenced division does not exist.

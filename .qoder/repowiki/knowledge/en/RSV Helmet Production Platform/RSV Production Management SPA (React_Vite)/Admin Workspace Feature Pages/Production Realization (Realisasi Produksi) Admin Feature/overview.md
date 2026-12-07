@@ -1,1 +1,0 @@
-Admin page for planning and recording daily production realization against a released production order, with schedule overview, per-variant input, and aggregated reporting.

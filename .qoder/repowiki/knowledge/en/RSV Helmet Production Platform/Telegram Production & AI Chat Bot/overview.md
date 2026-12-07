@@ -1,1 +1,0 @@
-Node.js/TypeScript Telegram bot that serves production FINISHGOOD inventory data and provides an OpenRouter-powered chat assistant with tool-calling against the internal barang API.
