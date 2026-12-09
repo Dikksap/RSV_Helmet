@@ -6,7 +6,7 @@ import {
 } from "../../../api/productionOrders";
 import { fmtCap, fmtLong, fmtPcsDus, recomputeRingkasan, summarizeSchedule } from "./utils";
 import { requiredDaily } from "./capacityCalc";
-import KpiStrip from "./KpiStrip";
+import KpiStrip from "../KpiStrip";
 import SummaryCharts from "./SummaryCharts";
 
 interface Props {

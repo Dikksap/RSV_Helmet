@@ -32,7 +32,7 @@ type ModuleSection = {
 
 const SECTIONS: ModuleSection[] = [
   { key: "produksi", label: BARANG_PRODUKSI.label, description: "Kelola aktivitas dan proses produksi", icon: BARANG_PRODUKSI.icon, items: BARANG_PRODUKSI.children },
-  { key: "manajemen", label: MANAJEMEN.label, description: "Batch dan struktur BOM", icon: MANAJEMEN.icon, items: MANAJEMEN.children },
+  { key: "manajemen", label: MANAJEMEN.label, description: "Batch, BOM, dan perencanaan produksi", icon: MANAJEMEN.icon, items: MANAJEMEN.children },
   { key: "warehouse", label: WAREHOUSE.label, description: "Katalog item dan master gudang", icon: WAREHOUSE.icon, items: WAREHOUSE.children },
   { key: "karyawan", label: KARYAWAN.label, description: "Data personalia, peran, dan hak akses", icon: KARYAWAN.icon, items: KARYAWAN.children },
   { key: "pengaturan", label: PENGATURAN.label, description: "Variant produk dan data acuan sistem", icon: PENGATURAN.icon, items: PENGATURAN.children },

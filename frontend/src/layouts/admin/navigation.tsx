@@ -3,6 +3,7 @@ import {
   faArchive,
   faBook,
   faBoxesStacked,
+  faClipboardCheck,
   faClipboardList,
   faDatabase,
   faGear,
@@ -87,6 +88,20 @@ export const MANAJEMEN: NavGroup = {
   icon: faClipboardList,
   description: "Kelola data dan kebutuhan operasional",
   children: [
+    {
+      to: "/admin/plan-production",
+      label: "Jadwal Produksi",
+      icon: faClipboardList,
+      end: false,
+      description: "Perencanaan waktu produksi",
+    },
+    {
+      to: "/admin/realisasi-produksi",
+      label: "Realisasi Produksi",
+      icon: faClipboardCheck,
+      end: false,
+      description: "Pencatatan aktual produksi",
+    },
     {
       to: "/admin/batch",
       label: "Kelola Batch",

@@ -20,6 +20,8 @@ import { LiveSocketProvider } from "./lib/LiveSocketContext.tsx";
 import LandingPage from "./pages/public/LandingPage.tsx";
 import LiveView from "./pages/public/LiveView.tsx";
 import PengaturanBarangProduksi from "./pages/admin/PengaturanBarangProduksi.tsx";
+import PlanProduction from "./pages/admin/PlanProduction.tsx";
+import RealisasiProduksi from "./pages/admin/RealisasiProduksi.tsx";
 import IntegrasiJurnal from "./pages/admin/IntegrasiJurnal.tsx";
 import PrintManager from "./pages/public/PrintManager.tsx";
 import ScanQr from "./pages/public/ScanQr.tsx";
@@ -72,6 +74,8 @@ const routes = (
       <Route path="/admin/role" element={<KelolaPermission />} />
       <Route path="/admin/divisi" element={<KelolaDivisi />} />
       <Route path="/admin/batch" element={<KelolaBatch />} />
+      <Route path="/admin/plan-production/*" element={<PlanProduction />} />
+      <Route path="/admin/realisasi-produksi/*" element={<RealisasiProduksi />} />
       <Route path="/admin/gudang" element={<KelolaGudang />} />
       <Route path="/admin/item" element={<KelolaItem />} />
 <Route path="/admin/bom/daftar" element={<DaftarBOM />} />

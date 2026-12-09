@@ -252,10 +252,13 @@ model ProductVariant {
   color   Color   @relation(fields: [colorId], references: [id], onDelete: Restrict)
   size    Size    @relation(fields: [sizeId], references: [id], onDelete: Restrict)
 
-  barang         Barang[]
-  barangCounters BarangCounter[]
-  boms           Bom[]
-  subassemblies  Subassembly[]
+  barang             Barang[]
+  barangCounters     BarangCounter[]
+  boms               Bom[]
+  subassemblies      Subassembly[]
+  orderItems         ProductionOrderItem[]
+  realizations       ProductionRealization[]
+  scheduleAllocEdits ProductionScheduleAllocEdit[]
 
   @@unique([productId, styleId, colorId, sizeId])
   @@index([productId])
@@ -485,4 +488,144 @@ model BomItem {
   @@index([bomId, parentBomItemId])
   @@index([itemId])
   @@index([subassemblyId])
+}
+
+// =============================================
+// Plan Produksi & Realisasi Produksi
+// 1 order = 1 periode, N item (1 baris = 1 ProductVariant + qty)
+// =============================================
+
+enum StatusProductionOrder {
+  DRAFT
+  RELEASED
+  IN_PROGRESS
+  COMPLETED
+  CLOSED
+  BATAL
+}
+
+model ProductionOrder {
+  id            Int                   @id @default(autoincrement())
+  nomor         String                @unique
+  periode       String
+  label         String?
+  totalQty      Int                   @default(0)
+  status        StatusProductionOrder @default(DRAFT)
+  mulaiProduksi DateTime?
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  items               ProductionOrderItem[]
+  capacities          ProductionCapacity[]
+  realizations        ProductionRealization[]
+  realizationStages   ProductionRealizationStage[]
+  scheduleTargetEdits ProductionScheduleTargetEdit[]
+  scheduleAllocEdits  ProductionScheduleAllocEdit[]
+
+  @@index([periode])
+  @@index([status])
+}
+
+model ProductionOrderItem {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  variantId Int
+  qty       Int      @default(0)
+  priority  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order   ProductionOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant ProductVariant  @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, variantId])
+  @@index([orderId])
+  @@index([variantId])
+}
+
+model ProductionRealization {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  variantId Int
+  tanggal   DateTime
+  qty       Int      @default(0)
+  reject    Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order   ProductionOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant ProductVariant  @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, variantId, tanggal])
+  @@index([orderId, tanggal])
+  @@index([variantId], map: "ProductionRealization_variantId_fkey")
+}
+
+model ProductionRealizationStage {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  tanggal   DateTime
+  stage     String
+  qty       Int      @default(0)
+  reject    Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order ProductionOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, tanggal, stage])
+  @@index([orderId, tanggal])
+}
+
+model ProductionCapacity {
+  id               Int       @id @default(autoincrement())
+  orderId          Int
+  stage            String
+  kapasitasWeekday Int       @default(0)
+  kapasitasSabtu   Int       @default(0)
+  mulai            DateTime?
+  selesai          DateTime?
+  hariKerja        Int       @default(0)
+  totalKapasitas   Int       @default(0)
+  catatan          String?
+  urutan           Int       @default(0)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  order ProductionOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, stage])
+  @@index([orderId])
+}
+
+model ProductionScheduleTargetEdit {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  tanggal   DateTime
+  stage     String
+  qty       Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order ProductionOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, tanggal, stage])
+  @@index([orderId, tanggal])
+}
+
+model ProductionScheduleAllocEdit {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  variantId Int
+  tanggal   DateTime
+  qty       Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order   ProductionOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant ProductVariant  @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, tanggal, variantId])
+  @@index([orderId, tanggal])
+  @@index([variantId], map: "ProductionScheduleAllocEdit_variantId_fkey")
 }

@@ -93,7 +93,7 @@ export default function DashboardTab({ orderData, orders, orderId, dashRows, das
     const targetLen = Math.max(allDates.length, agg.size, 8);
     const out: { tanggal: string; baik: number; reject: number; total: number }[] = [];
     for (let i=0;i<targetLen;i++){ const t=allDates[i]; if(!t){ out.push({tanggal:"",baik:0,reject:0,total:0}); continue; } const v=agg.get(t) ?? {baik:0,reject:0}; out.push({tanggal:t,baik:v.baik,reject:v.reject,total:v.baik+v.reject}); }
-    const lastIdx = (()=>{ let idx=out.findLastIndex(x=>x.baik>0||x.reject>0); return idx<0?2:Math.min(out.length-1, idx+3); })();
+    const lastIdx = (()=>{ const idx=out.findLastIndex(x=>x.baik>0||x.reject>0); return idx<0?2:Math.min(out.length-1, idx+3); })();
     return out.slice(0,lastIdx+1);
   }, [orderData, dashRows]);
 

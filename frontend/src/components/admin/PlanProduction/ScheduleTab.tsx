@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 
 import {
   getProductionCapacities,
@@ -23,7 +22,7 @@ import {
 } from "./utils";
 
 import EditableCell from "./EditableCell";
-import KpiStrip from "./KpiStrip";
+import KpiStrip from "../KpiStrip";
 
 interface Props {
   orderId: number | null;
@@ -140,7 +139,6 @@ const rowTone = (status: string) => {
 };
 
 export default function ScheduleTab({ orderId }: Props) {
-  const navigate = useNavigate();
   const [rows, setRows] = useState<ScheduleRow[]>([]);
   const [rincian, setRincian] = useState<ScheduleStageTake[]>([]);
   const [spkOpen, setSpkOpen] = useState<string | null>(null);
@@ -581,12 +579,6 @@ export default function ScheduleTab({ orderId }: Props) {
     }
     return m;
   }, [rincian]);
-
-  const openSpk = (tanggal: string, divisi: string) => {
-    if (orderId === null) return;
-    setSpkOpen(null);
-    navigate(`/admin/spk?orderId=${orderId}&tanggal=${tanggal}&divisi=${encodeURIComponent(divisi)}`);
-  };
 
   return (
     <div className="space-y-4">
@@ -1269,7 +1261,7 @@ export default function ScheduleTab({ orderId }: Props) {
                       <td className="relative whitespace-nowrap border-b border-slate-100 px-3 py-2.5 text-center">
                         <button
                           type="button"
-                          title="Cetak SPK per divisi (otomatis dari jadwal)"
+                          title="Rincian SPK per divisi (halaman SPK belum tersedia)"
                           onClick={() =>
                             setSpkOpen((v) =>
                               v === d.tanggal ? null : d.tanggal,
@@ -1299,13 +1291,10 @@ export default function ScheduleTab({ orderId }: Props) {
                                   0;
 
                                 return (
-                                  <button
+                                  <div
                                     key={div}
-                                    type="button"
-                                    onClick={() =>
-                                      openSpk(d.tanggal, div)
-                                    }
-                                    className="flex w-full items-center justify-between px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                                    title="Halaman SPK belum tersedia"
+                                    className="flex w-full items-center justify-between px-3 py-2 text-xs font-medium text-slate-500"
                                   >
                                     <span>{div}</span>
 
@@ -1321,9 +1310,13 @@ export default function ScheduleTab({ orderId }: Props) {
                                         ? `${fmt(qty)} pcs`
                                         : "kosong"}
                                     </span>
-                                  </button>
+                                  </div>
                                 );
                               })}
+
+                              <p className="border-t border-slate-100 px-3 py-2 text-[10px] leading-relaxed text-slate-400">
+                                Halaman SPK belum tersedia.
+                              </p>
                             </div>
                           </>
                         )}

@@ -38,7 +38,6 @@ import CapacityTab from "../../components/admin/PlanProduction/CapacityTab";
 import ScheduleTab from "../../components/admin/PlanProduction/ScheduleTab";
 import SummaryTab from "../../components/admin/PlanProduction/SummaryTab";
 import ProductionDashboardTab from "../../components/admin/PlanProduction/ProductionDashboardTab";
-import MaterialRequirementsTab from "../../components/admin/PlanProduction/MaterialRequirementsTab";
 import CreateOrderModal from "../../components/admin/PlanProduction/CreateOrderModal";
 import {
   TABS,
@@ -362,7 +361,7 @@ export default function PlanProduction() {
 
   const reloadDetail = useCallback(() => {
     if (
-      (tab !== "master" && tab !== "kapasitas" && tab !== "kebutuhan-material") ||
+      (tab !== "master" && tab !== "kapasitas") ||
       selectedId === null
     )
       return;
@@ -571,21 +570,6 @@ export default function PlanProduction() {
         />
         <Route path="jadwal" element={<ScheduleTab orderId={selectedId} />} />
         <Route path="ringkasan" element={<SummaryTab orderId={selectedId} />} />
-        <Route
-          path="kebutuhan-material"
-          element={
-            selectedId === null ? (
-              needOrder(faBoxesStacked, "Kebutuhan Material")
-            ) : detail ? (
-              <MaterialRequirementsTab detail={detail} />
-            ) : (
-              <div
-                className={`${CARD} h-64 animate-pulse`}
-                aria-label="Memuat kebutuhan material"
-              />
-            )
-          }
-        />
         <Route
           path="manpower"
           element={

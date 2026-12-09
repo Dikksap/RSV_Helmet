@@ -170,7 +170,7 @@ export default function OrderImportModal({ open, onClose, orderId, variants, use
       let variantId: number | undefined;
       let qty: number | undefined;
       let priority: number | undefined;
-      let kode = "";
+      let kode: string;
 
       if (mode === "kode") {
         kode = firstCell.trim();

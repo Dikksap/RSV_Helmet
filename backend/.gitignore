@@ -16,3 +16,4 @@ secrets/
 # Dump database lokal (backup manual sebelum migrasi destruktif)
 *.sql
 !prisma/migrations/**/migration.sql
+!prisma/data/restore-plan-production-data.sql
