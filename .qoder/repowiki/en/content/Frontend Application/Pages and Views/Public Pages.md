@@ -15,6 +15,13 @@
 - [dokumentasi-api.md](file://backend/dokumentasi-api.md)
 </cite>
 
+## Update Summary
+**Changes Made**
+- Updated the `ScanQr` component section to document the integrated label printing modal.
+- Added keyboard shortcut conflict prevention details for the new modal workflow.
+- Refreshed the `ScanQr` architecture diagram and flowchart to include the label printing path.
+- Added a dedicated subsection describing the “Cetak label” button behavior and its relationship with the standalone `CetakLabel` page.
+
 ## Table of Contents
 1. [Introduction](#introduction)
 2. [Project Structure](#project-structure)
@@ -31,8 +38,8 @@ This document explains the public-facing pages that provide external access poin
 
 - Landing page navigation and role-based module exposure.
 - Authentication flows for internal users.
-- Barcode scanning, status updates, and dus grouping.
-- Label and hangtag generation and printing.
+- Barcode scanning, status updates, dus grouping, and an integrated label printing entry point.
+- Label and hangtag generation and printing through both a modal and a standalone page.
 - Live monitoring dashboard with real-time data.
 - Request management entry point and preview workflow.
 
@@ -64,6 +71,7 @@ LP --> PB
 LP --> LV
 PB --> PP
 SQ --> API
+SQ --> CL
 CL --> API
 LV --> API
 LV --> WS
@@ -74,6 +82,9 @@ LG --> API
 - [LandingPage.tsx:191-289](file://frontend/src/pages/public/LandingPage.tsx#L191-L289)
 - [PublicLayout.tsx:4-8](file://frontend/src/layouts/PublicLayout.tsx#L4-L8)
 - [api/index.ts:10-21](file://backend/api/index.ts#L10-L21)
+- [ScanQr.tsx:21](file://frontend/src/pages/public/ScanQr.tsx#L21)
+- [ScanQr.tsx:790-800](file://frontend/src/pages/public/ScanQr.tsx#L790-L800)
+- [ScanQr.tsx:1020-1021](file://frontend/src/pages/public/ScanQr.tsx#L1020-L1021)
 
 **Section sources**
 - [PublicLayout.tsx:4-8](file://frontend/src/layouts/PublicLayout.tsx#L4-L8)
@@ -82,8 +93,8 @@ LG --> API
 ## Core Components
 - **LandingPage**: Entry point that shows modules based on user role, supports guest mode, and links to scan, print, requests, and login.
 - **Login**: Handles email/password and Google sign-in, validates session, and redirects by role.
-- **ScanQr**: Scans or uploads item codes, validates against backend, updates statuses, groups items into dus, and exports daily reports.
-- **CetakLabel**: Generates barcode-backed labels/hangtags, manages printer selection, and prints via browser or Electron IPC.
+- **ScanQr**: Scans or uploads item codes, validates against backend, updates statuses, groups items into dus, exports daily reports, and opens an integrated label printing modal without leaving the scanning workflow.
+- **CetakLabel**: Renders the same label panel used by the scanning modal, but as a full-page route.
 - **LiveView**: Displays a dark-mode dashboard with live counts and recent activity using polling and WebSocket updates.
 - **PermintaanBarang**: Redirects to the current external request form.
 - **PratinjauPermintaan**: Renders a printable request preview, downloads PDF, and shares via Web Share API.
@@ -91,14 +102,16 @@ LG --> API
 **Section sources**
 - [LandingPage.tsx:191-289](file://frontend/src/pages/public/LandingPage.tsx#L191-L289)
 - [Login.tsx:42-98](file://frontend/src/pages/public/Login.tsx#L42-L98)
-- [ScanQr.tsx:65-110](file://frontend/src/pages/public/ScanQr.tsx#L65-L110)
-- [CetakLabel.tsx:118-146](file://frontend/src/pages/public/CetakLabel.tsx#L118-L146)
+- [ScanQr.tsx:66-100](file://frontend/src/pages/public/ScanQr.tsx#L66-L100)
+- [ScanQr.tsx:790-800](file://frontend/src/pages/public/ScanQr.tsx#L790-L800)
+- [ScanQr.tsx:1020-1021](file://frontend/src/pages/public/ScanQr.tsx#L1020-L1021)
+- [CetakLabel.tsx:1-10](file://frontend/src/pages/public/CetakLabel.tsx#L1-L10)
 - [LiveView.tsx:90-118](file://frontend/src/pages/public/LiveView.tsx#L90-L118)
 - [PermintaanBarang.tsx:1-26](file://frontend/src/pages/public/PermintaanBarang.tsx#L1-L26)
 - [PratinjauPermintaan.tsx:44-78](file://frontend/src/pages/public/PratinjauPermintaan.tsx#L44-L78)
 
 ## Architecture Overview
-Public pages interact with backend services through typed API clients. Authentication is required for most operations; only specific endpoints are public. Real-time dashboards use WebSocket events alongside periodic polling.
+Public pages interact with backend services through typed API clients. Authentication is required for most operations; only specific endpoints are public. Real-time dashboards use WebSocket events alongside periodic polling. The scanning interface now reuses the label printing modal so operators can generate labels while keeping their scanned queue intact.
 
 ```mermaid
 sequenceDiagram
@@ -118,6 +131,8 @@ Frontend->>BarangAPI : GET /scan/ : kode
 BarangAPI-->>Frontend : Barang details
 Frontend->>BarangAPI : POST /scan/bulk
 BarangAPI-->>Frontend : success/failure results
+User->>Frontend : Click Cetak label
+Frontend->>Frontend : Open CetakLabelModal
 User->>Frontend : View Live Dashboard
 Frontend->>WS : Connect ws : //host : 8000
 Frontend->>BarangAPI : GET /api/barang (polling)
@@ -127,6 +142,8 @@ WS-->>Frontend : barang.status_updated / created / updated
 **Diagram sources**
 - [Login.tsx:61-98](file://frontend/src/pages/public/Login.tsx#L61-L98)
 - [ScanQr.tsx:177-238](file://frontend/src/pages/public/ScanQr.tsx#L177-L238)
+- [ScanQr.tsx:790-800](file://frontend/src/pages/public/ScanQr.tsx#L790-L800)
+- [ScanQr.tsx:1020-1021](file://frontend/src/pages/public/ScanQr.tsx#L1020-L1021)
 - [LiveView.tsx:98-118](file://frontend/src/pages/public/LiveView.tsx#L98-L118)
 - [dokumentasi-api.md:486-504](file://backend/dokumentasi-api.md#L486-L504)
 
@@ -161,15 +178,15 @@ Action --> |Print| OpenPrint["Open /cetak-label"]
 ```
 
 **Diagram sources**
-- [LandingPage.tsx:320-327](file://frontend/src/pages/public/LandingPage.tsx#L320-L327)
-- [LandingPage.tsx:655-668](file://frontend/src/pages/public/LandingPage.tsx#L655-L668)
-- [LandingPage.tsx:887-910](file://frontend/src/pages/public/LandingPage.tsx#L887-L910)
+- [LandingPage.tsx:320-327](file://frontend/src/pages/public/LandingPage.tsx#L320-327)
+- [LandingPage.tsx:655-668](file://frontend/src/pages/public/LandingPage.tsx#L655-668)
+- [LandingPage.tsx:887-910](file://frontend/src/pages/public/LandingPage.tsx#L887-910)
 
 **Section sources**
 - [LandingPage.tsx:191-289](file://frontend/src/pages/public/LandingPage.tsx#L191-L289)
-- [LandingPage.tsx:320-327](file://frontend/src/pages/public/LandingPage.tsx#L320-L327)
-- [LandingPage.tsx:655-668](file://frontend/src/pages/public/LandingPage.tsx#L655-L668)
-- [LandingPage.tsx:887-910](file://frontend/src/pages/public/LandingPage.tsx#L887-L910)
+- [LandingPage.tsx:320-327](file://frontend/src/pages/public/LandingPage.tsx#L320-327)
+- [LandingPage.tsx:655-668](file://frontend/src/pages/public/LandingPage.tsx#L655-668)
+- [LandingPage.tsx:887-910](file://frontend/src/pages/public/LandingPage.tsx#L887-910)
 
 ### Login
 The login page supports:
@@ -211,6 +228,7 @@ The scanning interface supports:
 - Parallel validation with a concurrency limit.
 - Status-driven workflows and dus grouping.
 - Daily report persistence and PDF export.
+- An integrated “Cetak label” button that opens the label printing modal without navigating away from the scanning screen.
 
 Key behaviors:
 - Validates each code against `/api/barang/scan/:kode`.
@@ -218,6 +236,8 @@ Key behaviors:
 - In dus mode, assigns saved items to a group via `/api/barang-group`.
 - Prevents same-status reprocessing and duplicate entries.
 - Uses audio feedback and toast notifications.
+- Opens `CetakLabelModal` when the operator clicks “Cetak label”.
+- Disables global keyboard shortcuts while the label modal is visible so typing inside the modal does not append characters to the scanner input.
 
 ```mermaid
 flowchart TD
@@ -231,27 +251,33 @@ Bulk --> DusMode{"Dus mode?"}
 DusMode --> |No| Report["Append to daily report"]
 DusMode --> |Yes| Assign["Assign to active dus"]
 Assign --> Report
-Report --> Done["Notify success/error"]
+Report --> Actions{"Operator action"}
+Actions --> |Save| Persist["Persist status + dus"]
+Actions --> |Cetak label| Modal["Open CetakLabelModal"]
+Modal --> KeyboardGuard["Disable global shortcuts while modal is open"]
+KeyboardGuard --> Print["Use same label panel as /cetak-label"]
+Print --> Close["Close modal and return to scan queue"]
 ```
 
 **Diagram sources**
 - [ScanQr.tsx:177-238](file://frontend/src/pages/public/ScanQr.tsx#L177-L238)
 - [ScanQr.tsx:390-466](file://frontend/src/pages/public/ScanQr.tsx#L390-L466)
+- [ScanQr.tsx:482-499](file://frontend/src/pages/public/ScanQr.tsx#L482-L499)
+- [ScanQr.tsx:790-800](file://frontend/src/pages/public/ScanQr.tsx#L790-L800)
+- [ScanQr.tsx:1020-1021](file://frontend/src/pages/public/ScanQr.tsx#L1020-L1021)
+
+**Updated** The component now tracks `showLabelModal`, renders `CetakLabelModal` at the end of its JSX tree, and guards global keydown handling while the modal is open.
 
 **Section sources**
-- [ScanQr.tsx:65-110](file://frontend/src/pages/public/ScanQr.tsx#L65-L110)
+- [ScanQr.tsx:66-100](file://frontend/src/pages/public/ScanQr.tsx#L66-L100)
 - [ScanQr.tsx:177-238](file://frontend/src/pages/public/ScanQr.tsx#L177-L238)
 - [ScanQr.tsx:390-466](file://frontend/src/pages/public/ScanQr.tsx#L390-L466)
-- [ScanQr.tsx:801-1011](file://frontend/src/pages/public/ScanQr.tsx#L801-L1011)
+- [ScanQr.tsx:482-499](file://frontend/src/pages/public/ScanQr.tsx#L482-L499)
+- [ScanQr.tsx:790-800](file://frontend/src/pages/public/ScanQr.tsx#L790-L800)
+- [ScanQr.tsx:1020-1021](file://frontend/src/pages/public/ScanQr.tsx#L1020-L1021)
 
 ### CetakLabel
-The label printing page supports:
-
-- Product, style, color, and size selection.
-- Batch info retrieval and next-code preview.
-- Label size configuration and custom dimensions.
-- Browser print dialog or silent Electron printing.
-- Test print without creating database records.
+The standalone label printing page wraps the shared `CetakLabelPanel` component. Its purpose is to expose the same label configuration, batch preview, printer selection, and print logic as the scanning modal, but as a full route.
 
 Printing logic:
 - Generates HTML labels via a dedicated print document component.
@@ -274,15 +300,10 @@ Silent --> Done
 ```
 
 **Diagram sources**
-- [CetakLabel.tsx:242-254](file://frontend/src/pages/public/CetakLabel.tsx#L242-L254)
-- [CetakLabel.tsx:269-310](file://frontend/src/pages/public/CetakLabel.tsx#L269-L310)
-- [CetakLabel.tsx:312-333](file://frontend/src/pages/public/CetakLabel.tsx#L312-L333)
+- [CetakLabel.tsx:1-10](file://frontend/src/pages/public/CetakLabel.tsx#L1-L10)
 
 **Section sources**
-- [CetakLabel.tsx:118-146](file://frontend/src/pages/public/CetakLabel.tsx#L118-L146)
-- [CetakLabel.tsx:242-254](file://frontend/src/pages/public/CetakLabel.tsx#L242-L254)
-- [CetakLabel.tsx:269-310](file://frontend/src/pages/public/CetakLabel.tsx#L269-L310)
-- [CetakLabel.tsx:312-333](file://frontend/src/pages/public/CetakLabel.tsx#L312-L333)
+- [CetakLabel.tsx:1-10](file://frontend/src/pages/public/CetakLabel.tsx#L1-L10)
 
 ### LiveView
 The live monitoring dashboard:
@@ -363,6 +384,7 @@ Public pages depend on:
 - Permintaan APIs for request creation and listing.
 - WebSocket server for real-time updates.
 - Printer utilities for label rendering and output.
+- The shared `CetakLabelModal` component for label printing from the scanning workflow.
 
 ```mermaid
 graph LR
@@ -373,6 +395,8 @@ LP --> PB["PermintaanBarang.tsx"]
 LP --> LV["LiveView.tsx"]
 PB --> PP["PratinjauPermintaan.tsx"]
 SQ --> BARANG["/api/barang*"]
+SQ --> MODAL["CetakLabelModal"]
+MODAL --> CL
 CL --> BARANG
 LV --> BARANG
 LV --> WS["WebSocket"]
@@ -382,19 +406,25 @@ PP --> PDF["Local PDF build"]
 
 **Diagram sources**
 - [LandingPage.tsx:191-289](file://frontend/src/pages/public/LandingPage.tsx#L191-L289)
-- [ScanQr.tsx:1-20](file://frontend/src/pages/public/ScanQr.tsx#L1-L20)
-- [CetakLabel.tsx:1-21](file://frontend/src/pages/public/CetakLabel.tsx#L1-L21)
+- [ScanQr.tsx:21](file://frontend/src/pages/public/ScanQr.tsx#L21)
+- [ScanQr.tsx:790-800](file://frontend/src/pages/public/ScanQr.tsx#L790-L800)
+- [ScanQr.tsx:1020-1021](file://frontend/src/pages/public/ScanQr.tsx#L1020-L1021)
+- [CetakLabel.tsx:1-10](file://frontend/src/pages/public/CetakLabel.tsx#L1-L10)
 - [LiveView.tsx:1-4](file://frontend/src/pages/public/LiveView.tsx#L1-L4)
 - [PratinjauPermintaan.tsx:1-14](file://frontend/src/pages/public/PratinjauPermintaan.tsx#L1-L14)
 
 **Section sources**
 - [ScanQr.tsx:1-20](file://frontend/src/pages/public/ScanQr.tsx#L1-L20)
-- [CetakLabel.tsx:1-21](file://frontend/src/pages/public/CetakLabel.tsx#L1-L21)
+- [ScanQr.tsx:21](file://frontend/src/pages/public/ScanQr.tsx#L21)
+- [ScanQr.tsx:790-800](file://frontend/src/pages/public/ScanQr.tsx#L790-L800)
+- [ScanQr.tsx:1020-1021](file://frontend/src/pages/public/ScanQr.tsx#L1020-L1021)
+- [CetakLabel.tsx:1-10](file://frontend/src/pages/public/CetakLabel.tsx#L1-L10)
 - [LiveView.tsx:1-4](file://frontend/src/pages/public/LiveView.tsx#L1-L4)
 - [PratinjauPermintaan.tsx:1-14](file://frontend/src/pages/public/PratinjauPermintaan.tsx#L1-L14)
 
 ## Performance Considerations
 - ScanQr limits parallel validations to reduce network pressure and UI jank.
+- ScanQr disables global keyboard shortcuts while the label modal is open to prevent input conflicts.
 - CetakLabel chunks large print jobs to avoid printer driver overload.
 - LiveView combines WebSocket events with periodic polling to keep dashboards responsive.
 - LandingPage uses IntersectionObserver for one-time reveal animations and avoids unnecessary re-renders for scroll chrome.
@@ -410,6 +440,10 @@ Common issues and remedies:
 - Scan validation errors:
   - Ensure the code exists and is not already at the target status.
   - Check duplicate handling and dus capacity constraints.
+- Integrated label printing from ScanQr:
+  - If keystrokes appear in the scanner input while printing, confirm the label modal is closed.
+  - Global shortcuts are intentionally disabled while `CetakLabelModal` is open.
+  - Use the standalone `/cetak-label` route if you need the full label page instead of the modal.
 - Printing problems:
   - In Electron, verify printer availability and default printer selection.
   - Use test print to isolate rendering vs printer communication.
@@ -419,11 +453,13 @@ Common issues and remedies:
 
 **Section sources**
 - [Login.tsx:61-98](file://frontend/src/pages/public/Login.tsx#L61-L98)
-- [ScanQr.tsx:177-238](file://frontend/src/pages/public/ScanQr.tsx#L177-L238)
-- [CetakLabel.tsx:269-310](file://frontend/src/pages/public/CetakLabel.tsx#L269-L310)
+- [ScanQr.tsx:482-499](file://frontend/src/pages/public/ScanQr.tsx#L482-L499)
+- [ScanQr.tsx:790-800](file://frontend/src/pages/public/ScanQr.tsx#L790-L800)
+- [ScanQr.tsx:1020-1021](file://frontend/src/pages/public/ScanQr.tsx#L1020-L1021)
+- [CetakLabel.tsx:1-10](file://frontend/src/pages/public/CetakLabel.tsx#L1-L10)
 - [LiveView.tsx:98-118](file://frontend/src/pages/public/LiveView.tsx#L98-L118)
 
 ## Conclusion
-The public pages provide a cohesive entry point for both authenticated operators and external stakeholders. They integrate securely with backend APIs, expose controlled public endpoints, and deliver responsive, mobile-friendly experiences. Scanning, labeling, and live monitoring are implemented with robust error handling, performance safeguards, and clear user feedback.
+The public pages provide a cohesive entry point for both authenticated operators and external stakeholders. They integrate securely with backend APIs, expose controlled public endpoints, and deliver responsive, mobile-friendly experiences. Scanning, labeling, and live monitoring are implemented with robust error handling, performance safeguards, and clear user feedback. The new integrated label printing modal lets operators move directly from QR scanning to label generation without losing context, while keyboard shortcut guards keep the scanning workflow predictable.
 
 [No sources needed since this section summarizes without analyzing specific files]

@@ -3,12 +3,22 @@ schema_version: 1
 locale: en-US
 branch: master
 nodes_managed: true
-exported_at: "2026-12-07T02:34:58Z"
+exported_at: "2026-12-07T03:03:16Z"
 modules:
     "":
-        dir_name: RSV Helmet Production & Inventory Management System
-        title: RSV Helmet Production & Inventory Management System
+        dir_name: RSV Helmet Operator Platform
+        title: RSV Helmet Operator Platform
         scope: []
+        source_files: []
+        children:
+            - cetak_label
+        depends_on: []
+        related_to: []
+    cetak_label:
+        dir_name: Label Printing (Cetak Label) UI
+        title: Label Printing (Cetak Label) UI
+        scope:
+            - frontend/src/components/public/CetakLabel/
         source_files: []
         children: []
         depends_on: []

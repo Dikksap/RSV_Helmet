@@ -1,0 +1,1 @@
+In Electron builds, printers are enumerated through `fetchPrinters()` and the selected name is persisted via `saveDefaultPrinter`/`loadDefaultPrinter`; large batches are split into chunks of 50 jobs per IPC call to avoid driver overload.

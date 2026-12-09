@@ -1,0 +1,3 @@
+- Each domain feature is split into matching `routes/<feature>.ts`, `controller/<feature>/*.ts`, and `model/<feature>/*.ts` files under `backend/src`.
+- Cross-cutting infrastructure (Prisma client, Redis, Firebase, JWT, image storage) is initialized once in `backend/src/lib/*` and imported by controllers rather than re-instantiated per request.
+- Authentication is applied uniformly through the `src/middleware/auth.ts` JWT guard before route handlers execute.

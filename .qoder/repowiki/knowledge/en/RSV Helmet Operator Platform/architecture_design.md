@@ -1,0 +1,5 @@
+Two sibling Node.js applications communicate over HTTP (and WebSockets) against a shared MariaDB instance plus Redis cache:
+- `backend/` exposes REST routes under `src/routes/*`, each backed by a controller in `src/controller/*` and business logic in `src/model/*`; Prisma (`prisma/schema.prisma`) generates the client used across models. Auth is enforced via a single `src/middleware/auth.ts` JWT guard; Firebase Admin handles Google OAuth.
+- `frontend/` is a Vite + React SPA built for three targets: browser, Electron (`electron/main.cjs`), and Capacitor Android (`android/`). It calls the backend through typed modules in `src/api/*` and shares runtime state via contexts such as `LiveSocketContext` for real-time updates.
+- `docker-compose.prod.yml` orchestrates four services — `backend`, `frontend`, `db` (MariaDB), and `redis` — on a common `app` bridge network, mounting uploads and a read-only Firebase service account into the backend container.
+- Cross-cutting concerns (JWT signing, Firebase init, Prisma client, Redis, image storage, business-date helpers) live in `backend/src/lib/*` and are consumed uniformly by every route.

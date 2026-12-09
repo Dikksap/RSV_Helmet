@@ -1,0 +1,1 @@
+Express + TypeScript + Prisma + MariaDB + Redis + WebSocket on the backend; React + Vite + Tailwind + TypeScript on the frontend, packaged for Electron and Android via Capacitor. Both sides use Vitest for testing and Docker Compose for local/production orchestration.

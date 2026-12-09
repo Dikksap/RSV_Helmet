@@ -1,0 +1,1 @@
+Full-stack production management system for RSV Helmet, pairing an Express/Prisma backend with a React/Vite frontend that ships as web, Electron desktop, and Android apps.

@@ -1,0 +1,5 @@
+- UI state is held as parallel primitive `useState` pairs (pickProduct/pickStyle/pickColor/pickSize/copies/printSize/customMm/selectedPrinter) and derived selections are computed inline via `pick`/`uniqueBy` helpers rather than normalized stores.
+- Accessibility attributes are added consistently: buttons carry `aria-pressed`, `aria-label`, `role="dialog"`/`role="alert"`/`role="status"`, and focus rings use a shared `FOCUS` Tailwind string.
+- Error feedback goes through a single `toast` state plus `beep(false)` for audible failure, while success uses `beep(true)` and a green toast — never direct `alert`.
+- Long-running async flows guard against stale updates using an `alive` flag or `setIsLoading`/`busy` flags, and cleanup runs in `useEffect` return functions.
+- Print output is isolated in a hidden DOM node (`pointer-events-none fixed left-0 top-0 h-px w-px opacity-0`) with `print:` overrides, and each label is wrapped in a `.print-sheet` div for page-break control.

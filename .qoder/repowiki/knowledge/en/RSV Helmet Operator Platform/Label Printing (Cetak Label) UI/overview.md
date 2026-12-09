@@ -1,0 +1,1 @@
+React component suite for selecting a product variant, generating batched label codes, previewing hangtags, and printing labels via browser dialog or Electron silent printer.

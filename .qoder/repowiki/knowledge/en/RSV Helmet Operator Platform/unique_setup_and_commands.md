@@ -1,0 +1,1 @@
+Production deployment is a two-step pull-and-run of `docker-compose.prod.yml`, which starts `rsv-backend-prod`, `rsv-frontend-prod`, `rsv-db-prod`, and `rsv-redis-prod` on port 8000 (API) and 80 (UI). Backend dev uses `npm run dev` (tsx watch); frontend dev uses `npm run dev` (Vite) or `npm run electron-dev` to launch the desktop shell alongside it.

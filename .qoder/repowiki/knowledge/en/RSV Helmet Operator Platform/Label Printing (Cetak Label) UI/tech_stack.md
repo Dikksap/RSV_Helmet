@@ -1,0 +1,1 @@
+React + TypeScript with Tailwind CSS utility classes; `react-to-print` for browser print dialogs; Electron IPC via `printHangtagSilently` for silent thermal-label printing; barcode values produced by `getManufactureBarcode`.
