@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBoxesStacked,
+  faFileExcel,
   faFilePdf,
   faRotate,
 } from "@fortawesome/free-solid-svg-icons";
@@ -13,6 +14,7 @@ import { BarangTabs } from "../../components/admin/DaftarBarang/BarangTabs";
 import { Pagination } from "../../components/admin/DaftarBarang/Pagination";
 import { DATE_PRESETS, getPresetRange } from "../../lib/datePresets";
 import { useLiveSocketContext } from "../../lib/LiveSocketContext";
+import { downloadRekapBarangVariantExcel } from "../../lib/rekapBarangVariantExcel";
 import { downloadRekapBarangVariantPdf } from "../../lib/rekapBarangVariantPdf";
 import { useStatusOptions } from "../../lib/useStatusOptions";
 
@@ -98,6 +100,7 @@ export default function RekapBarangVariant() {
   const [pageSize, setPageSize] = useState(20);
 
   const [result, setResult] = useState<RekapResult | null>(null);
+  const [excelError, setExcelError] = useState<string | null>(null);
 
   const reqRef = useRef(0);
 
@@ -294,6 +297,21 @@ export default function RekapBarangVariant() {
       ? `${tanggalAwal ? formatTanggal(tanggalAwal) : "…"} – ${tanggalAkhir ? formatTanggal(tanggalAkhir) : "…"}`
       : "Semua tanggal";
 
+  const handleExcel = async () => {
+    setExcelError(null);
+    try {
+      await downloadRekapBarangVariantExcel(
+        groups,
+        visibleStatuses,
+        periodeLabel,
+        (kode) => statusMeta.get(kode)?.label ?? kode,
+        `laporan-rekap-variant-${tanggalAwal || "semua"}-${tanggalAkhir || "tanggal"}.xlsx`,
+      );
+    } catch (e) {
+      setExcelError(errMsg(e, "Gagal membuat file Excel"));
+    }
+  };
+
   return (
     <div className="w-full space-y-4">
       <BarangTabs />
@@ -485,6 +503,16 @@ export default function RekapBarangVariant() {
                 </label>
                 <button
                   type="button"
+                  onClick={handleExcel}
+                  disabled={loading || filtered.length === 0}
+                  className={`${MASTER_BTN} text-emerald-700`}
+                  title="Unduh seluruh data sesuai filter sebagai Excel (.xlsx)"
+                >
+                  <FontAwesomeIcon icon={faFileExcel} className="h-3.5 w-3.5" />
+                  Export Excel
+                </button>
+                <button
+                  type="button"
                   onClick={() =>
                     downloadRekapBarangVariantPdf(
                       groups,
@@ -515,6 +543,15 @@ export default function RekapBarangVariant() {
                 </button>
               </div>
             </div>
+
+            {excelError && (
+              <p
+                role="alert"
+                className="border-b border-slate-100 px-4 py-2 text-xs font-medium text-[#EF4444]"
+              >
+                {excelError}
+              </p>
+            )}
 
             {/* --- Bagian tabel hanya dengan scroll horizontal (jika perlu) --- */}
             <div className="overflow-x-auto">
