@@ -178,7 +178,27 @@ export async function getStatsHandler(req: Request, res: Response) {
 export async function getRekapVariantHandler(req: Request, res: Response) {
   try {
     const { tanggalAwal, tanggalAkhir } = req.query;
-    const filter: { tanggalAwal?: Date; tanggalAkhir?: Date } = {};
+    const filter: {
+      tanggalAwal?: Date;
+      tanggalAkhir?: Date;
+      batchId?: number;
+      tanpaBatch?: boolean;
+    } = {};
+
+    if (req.query.batchId !== undefined) {
+      const batchId =
+        typeof req.query.batchId === "string" ? Number(req.query.batchId) : NaN;
+      if (!Number.isInteger(batchId) || batchId <= 0) {
+        return res.status(400).json({
+          message: "Parameter 'batchId' harus angka bulat positif",
+        });
+      }
+      filter.batchId = batchId;
+    }
+
+    if (req.query.tanpaBatch === "true" || req.query.tanpaBatch === "1") {
+      filter.tanpaBatch = true;
+    }
 
     if (tanggalAwal) {
       const parsed = parseTanggalAwal(tanggalAwal as string);

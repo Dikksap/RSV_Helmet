@@ -175,6 +175,8 @@ export async function getBarangStats(filter: {
 export type BarangRekapVariantFilter = {
   tanggalAwal?: Date;
   tanggalAkhir?: Date;
+  batchId?: number;
+  tanpaBatch?: boolean;
 };
 
 export type BarangRekapVariantRow = {
@@ -225,6 +227,11 @@ export async function getBarangRekapVariant(
   }
   if (filter.tanggalAkhir) {
     conditions.push(Prisma.sql`b.tanggal <= ${filter.tanggalAkhir}`);
+  }
+  if (filter.batchId !== undefined) {
+    conditions.push(Prisma.sql`b.batchId = ${filter.batchId}`);
+  } else if (filter.tanpaBatch) {
+    conditions.push(Prisma.sql`b.batchId IS NULL`);
   }
   if (typeof visibleStatus === "string") {
     conditions.push(Prisma.sql`b.status = ${visibleStatus}`);

@@ -54,7 +54,7 @@ const n = (value: number) => value.toLocaleString("id-ID");
 const batchLabel = (b: Barang) => (b.batch ? `BC${String(b.batch.nomorBatch).padStart(3, "0")}` : null);
 const gudangLabel = (b: Barang) => (b.gudang ? `${b.gudang.kode} - ${b.gudang.name}` : null);
 const variantLabel = (b: Barang) =>
-  `${b.variant.product.nama} / ${b.variant.style.nama} / ${b.variant.color.nama} / ${b.variant.size.nama}`;
+  `${b.variant.product.nama} ${b.variant.style.nama} ${b.variant.color.nama} ${b.variant.size.nama}`;
 
 function readDensity(): Density {
   try {
@@ -578,15 +578,8 @@ export function BarangTable({
                   <td className={`${CELL} ${pad} text-right text-[11px] tabular-nums text-slate-500`}>{rowNo(i)}</td>
                   <td className={`${CELL} ${pad}`}>{codeCell(item)}</td>
                   <td className={`${CELL} ${pad}`}>
-                    <p className="truncate text-[13px] font-medium text-slate-800" title={variantLabel(item)}>
-                      {item.variant.product.nama}
-                    </p>
-                    <p className="truncate text-[11px] text-slate-500" title={variantLabel(item)}>
-                      {item.variant.style.nama}
-                      <span className="mx-1 text-slate-300">·</span>
-                      {item.variant.color.nama}
-                      <span className="mx-1 text-slate-300">·</span>
-                      {item.variant.size.nama}
+                    <p className="truncate text-[12px] font-medium text-slate-800" title={variantLabel(item)}>
+                      {variantLabel(item)}
                     </p>
                   </td>
                   {show("batch") && (

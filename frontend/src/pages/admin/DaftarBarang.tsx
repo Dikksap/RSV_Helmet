@@ -28,6 +28,7 @@ import {
 import { getProducts, type Product } from "../../api/products";
 import { getColors, getSizes, getStyles } from "../../api/masterData";
 import { getGudangList, type Gudang } from "../../api/gudang";
+import { batchLabel, getBatches, type Batch } from "../../api/batch";
 import { catatMutasi, catatMutasiBulk } from "../../api/mutasi";
 import { HeaderSection } from "../../components/admin/DaftarBarang/HeaderSection";
 import { FilterSection } from "../../components/admin/DaftarBarang/FilterSection";
@@ -257,6 +258,7 @@ function DaftarBarang() {
   const [styleFilter, setStyleFilter] = useState("");
   const [colorFilter, setColorFilter] = useState("");
   const [sizeFilter, setSizeFilter] = useState("");
+  const [batchFilter, setBatchFilter] = useState("");
   const [tanggalAwal, setTanggalAwal] = useState("");
   const [tanggalAkhir, setTanggalAkhir] = useState("");
   const [hanyaPernahRetur, setHanyaPernahRetur] = useState(false);
@@ -264,6 +266,8 @@ function DaftarBarang() {
   const [gudangFilter, setGudangFilter] = useState("");
   const [tanpaGudang, setTanpaGudang] = useState(false);
   const [gudangOptions, setGudangOptions] = useState<Gudang[]>([]);
+  const [batchOptions, setBatchOptions] = useState<Batch[]>([]);
+  const [batchError, setBatchError] = useState<string | null>(null);
   const [datePreset, setDatePreset] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<number>(20);
@@ -339,6 +343,9 @@ function DaftarBarang() {
     getColors().then((r) => setColorOptions(toOptions(r))).catch(() => setColorOptions([]));
     getSizes().then((r) => setSizeOptions(toOptions(r))).catch(() => setSizeOptions([]));
     getGudangList().then(setGudangOptions).catch(() => setGudangOptions([]));
+    getBatches()
+      .then(setBatchOptions)
+      .catch((e) => setBatchError(errMsg(e, "Gagal memuat daftar batch")));
   }, []);
 
   const matchesAttr = useCallback(
@@ -368,14 +375,15 @@ function DaftarBarang() {
   }, [products, editingBarang]);
 
   const effectiveVariant = filterVariantOptions.some((o) => String(o.id) === variantFilter) ? variantFilter : "";
-  const hasOtherFilters = Boolean(statusFilter || effectiveVariant || styleFilter || colorFilter || sizeFilter || gudangFilter || tanggalAwal || tanggalAkhir || hanyaPernahRetur || tanpaDus || tanpaGudang);
+  const hasOtherFilters = Boolean(statusFilter || effectiveVariant || styleFilter || colorFilter || sizeFilter || batchFilter || gudangFilter || tanggalAwal || tanggalAkhir || hanyaPernahRetur || tanpaDus || tanpaGudang);
   const hasActiveFilters = Boolean(search) || hasOtherFilters;
-  const isSearchMode = Boolean(debouncedSearch) && !hasOtherFilters;
-  const searchLimit = typeof pageSize === "number" ? Math.min(50, pageSize) : 50;
+
 
   const filterParams = useMemo(
     () => ({
       variantId: num(effectiveVariant),
+      batchId: batchFilter !== "none" ? num(batchFilter) : undefined,
+      tanpaBatch: batchFilter === "none" ? true : undefined,
       status: statusFilter || undefined,
       tanggalAwal: tanggalAwal || undefined,
       tanggalAkhir: tanggalAkhir || undefined,
@@ -387,7 +395,7 @@ function DaftarBarang() {
       colorId: num(colorFilter),
       sizeId: num(sizeFilter),
     }),
-    [effectiveVariant, statusFilter, tanggalAwal, tanggalAkhir, hanyaPernahRetur, tanpaDus, gudangFilter, tanpaGudang, styleFilter, colorFilter, sizeFilter],
+    [effectiveVariant, batchFilter, statusFilter, tanggalAwal, tanggalAkhir, hanyaPernahRetur, tanpaDus, gudangFilter, tanpaGudang, styleFilter, colorFilter, sizeFilter],
   );
 
   const key = JSON.stringify({ q: debouncedSearch, ...filterParams, page, pageSize });
@@ -410,7 +418,7 @@ function DaftarBarang() {
         if (req !== reqRef.current) return;
         setResult((prev) => (prev?.key === key && !prev.error ? prev : { key, rows: [], totalPages: 1, total: 0, error: errMsg(e, "Gagal memuat barang") }));
       });
-  }, [key, isSearchMode, debouncedSearch, searchLimit, page, pageSize, filterParams]);
+  }, [key, debouncedSearch, page, pageSize, filterParams]);
 
   const refreshAll = useCallback(async () => {
     setSummaryLoading(true);
@@ -494,6 +502,7 @@ function DaftarBarang() {
     setStyleFilter("");
     setColorFilter("");
     setSizeFilter("");
+    setBatchFilter("");
     setTanggalAwal("");
     setTanggalAkhir("");
     setDatePreset("");
@@ -573,6 +582,25 @@ function DaftarBarang() {
       label: `Ukuran: ${label}`,
       onClear: () => {
         setSizeFilter("");
+        setPage(1);
+      },
+    });
+  }
+  if (batchFilter) {
+    const selectedBatch = batchOptions.find(
+      (option) => String(option.id) === batchFilter,
+    );
+    const label =
+      batchFilter === "none"
+        ? "Tanpa batch"
+        : selectedBatch
+          ? batchLabel(selectedBatch.nomorBatch)
+          : batchFilter;
+    activeFilterChips.push({
+      key: "batch",
+      label: `Batch: ${label}`,
+      onClear: () => {
+        setBatchFilter("");
         setPage(1);
       },
     });
@@ -935,6 +963,12 @@ function DaftarBarang() {
         styleFilter={styleFilter}
         colorFilter={colorFilter}
         sizeFilter={sizeFilter}
+        batchFilter={batchFilter}
+        batchOptions={batchOptions.map((batch) => ({
+          id: batch.id,
+          label: `${batchLabel(batch.nomorBatch)} (${batch.status === "AKTIF" ? "Aktif" : "Selesai"})`,
+        }))}
+        batchError={batchError}
         tanggalAwal={tanggalAwal}
         tanggalAkhir={tanggalAkhir}
         datePreset={datePreset}
@@ -963,6 +997,7 @@ function DaftarBarang() {
         onStyleChange={resetFilter(setStyleFilter)}
         onColorChange={resetFilter(setColorFilter)}
         onSizeChange={resetFilter(setSizeFilter)}
+        onBatchChange={resetFilter(setBatchFilter)}
         onDatePresetChange={setDatePreset}
         onTanggalAwalChange={resetFilter(setTanggalAwal)}
         onTanggalAkhirChange={resetFilter(setTanggalAkhir)}

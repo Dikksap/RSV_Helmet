@@ -25,7 +25,7 @@ const pctLabel = (value: number, total: number) => {
 
 function RekapSkeleton() {
   return (
-    <div className="grid animate-pulse gap-3 p-4 lg:grid-cols-[minmax(230px,0.8fr)_minmax(0,2fr)]" aria-hidden="true">
+    <div className="grid animate-pulse gap-3 p-4" aria-hidden="true">
       <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
         <div className="h-2.5 w-20 rounded bg-slate-200" />
         <div className="mt-3 h-7 w-28 rounded bg-slate-200" />
@@ -98,7 +98,7 @@ export function RekapSection({
   );
 
   const content = summary ? (
-    <div className="grid gap-3 p-3 sm:p-4 xl:grid-cols-[minmax(240px,0.85fr)_minmax(0,2fr)]">
+    <div className="grid gap-3 p-3 sm:p-4">
       <div className="hidden flex-col justify-center gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 xl:flex">
         <div className="flex items-end justify-between gap-3">
           <div>

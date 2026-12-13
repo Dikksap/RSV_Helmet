@@ -212,6 +212,20 @@ describe("GET /api/barang", () => {
     expect(res.status).toBe(400);
   });
 
+  it("meneruskan filter barang tanpa batch", async () => {
+    mocked.listBarang.mockResolvedValue({
+      data: [],
+      meta: { page: 1, limit: 20, total: 0, totalPages: 1 },
+    } as any);
+
+    const res = await request(app).get("/api/barang?tanpaBatch=true");
+
+    expect(res.status).toBe(200);
+    expect(mocked.listBarang).toHaveBeenCalledWith(
+      expect.objectContaining({ tanpaBatch: true }),
+    );
+  });
+
   it("200 dengan meta pagination", async () => {
     mocked.listBarang.mockResolvedValue({
       data: [],
@@ -607,6 +621,15 @@ describe("GET /api/barang/stats", () => {
 // =============================================
 
 describe("GET /api/barang/rekap-variant", () => {
+  it("400 jika batchId bukan angka bulat positif", async () => {
+    const res = await request(app).get(
+      "/api/barang/rekap-variant?batchId=abc",
+    );
+
+    expect(res.status).toBe(400);
+    expect(mocked.getBarangRekapVariant).not.toHaveBeenCalled();
+  });
+
   it("400 jika tanggalAwal tidak valid", async () => {
     const res = await request(app).get(
       "/api/barang/rekap-variant?tanggalAwal=not-a-date",
@@ -670,6 +693,34 @@ describe("GET /api/barang/rekap-variant", () => {
     expect(filter.tanggalAkhir?.toISOString().slice(0, 10)).toBe("2026-01-31");
     expect(filter.tanggalAkhir?.getUTCHours()).toBe(23);
     expect(scope).toBeNull();
+  });
+
+  it("meneruskan batch terpilih atau filter tanpa batch ke model", async () => {
+    mocked.getBarangRekapVariant.mockResolvedValue({
+      data: [],
+      statuses: [],
+      total: 0,
+    } as any);
+
+    const byBatch = await request(app).get(
+      "/api/barang/rekap-variant?batchId=12",
+    );
+    const withoutBatch = await request(app).get(
+      "/api/barang/rekap-variant?tanpaBatch=true",
+    );
+
+    expect(byBatch.status).toBe(200);
+    expect(mocked.getBarangRekapVariant).toHaveBeenNthCalledWith(
+      1,
+      { batchId: 12 },
+      null,
+    );
+    expect(withoutBatch.status).toBe(200);
+    expect(mocked.getBarangRekapVariant).toHaveBeenNthCalledWith(
+      2,
+      { tanpaBatch: true },
+      null,
+    );
   });
 });
 

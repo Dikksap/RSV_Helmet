@@ -74,6 +74,7 @@ export interface BarangListParams {
   withRetur?: boolean;
   variantId?: number;
   batchId?: number;
+  tanpaBatch?: boolean;
   tanpaDus?: boolean;
   gudangId?: number;
   tanpaGudang?: boolean;
@@ -96,6 +97,7 @@ export function toBarangListQuery(p: BarangListParams): URLSearchParams {
   if (p.sort) query.set("sort", p.sort);
   if (p.variantId) query.set("variantId", String(p.variantId));
   if (p.batchId) query.set("batchId", String(p.batchId));
+  if (p.tanpaBatch) query.set("tanpaBatch", "true");
   if (p.groupId) query.set("groupId", String(p.groupId));
   if (p.tanpaDus) query.set("tanpaDus", "true");
   if (p.gudangId) query.set("gudangId", String(p.gudangId));
@@ -277,11 +279,18 @@ export interface BarangRekapVariantResponse {
 }
 
 export async function getBarangRekapVariant(
-  params: { tanggalAwal?: string; tanggalAkhir?: string } = {},
+  params: {
+    tanggalAwal?: string;
+    tanggalAkhir?: string;
+    batchId?: number;
+    tanpaBatch?: boolean;
+  } = {},
 ): Promise<BarangRekapVariantResponse> {
   const query = new URLSearchParams();
   if (params.tanggalAwal) query.set("tanggalAwal", params.tanggalAwal);
   if (params.tanggalAkhir) query.set("tanggalAkhir", params.tanggalAkhir);
+  if (params.batchId) query.set("batchId", String(params.batchId));
+  if (params.tanpaBatch) query.set("tanpaBatch", "true");
   const queryString = query.toString();
   const response = await apiFetch(
     `${apiUrl}/barang/rekap-variant${queryString ? `?${queryString}` : ""}`,

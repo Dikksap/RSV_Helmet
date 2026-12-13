@@ -127,6 +127,7 @@ export async function parseBarangListQuery(
   }
 
   filter.pernahRetur = parseBool(req.query.pernahRetur);
+  filter.tanpaBatch = parseBool(req.query.tanpaBatch);
   filter.tanpaDus = filter.groupId === undefined ? parseBool(req.query.tanpaDus) : undefined;
   filter.tanpaGudang = filter.gudangId === undefined ? parseBool(req.query.tanpaGudang) : undefined;
   return { ok: true, filter, capped };

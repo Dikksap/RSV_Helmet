@@ -10,6 +10,7 @@ import {
   getBarangRekapVariant,
   type BarangRekapVariantRow,
 } from "../../api/barang";
+import { batchLabel, getBatches, type Batch } from "../../api/batch";
 import { BarangTabs } from "../../components/admin/DaftarBarang/BarangTabs";
 import { Pagination } from "../../components/admin/DaftarBarang/Pagination";
 import { DATE_PRESETS, getPresetRange } from "../../lib/datePresets";
@@ -94,6 +95,9 @@ export default function RekapBarangVariant() {
   const [datePreset, setDatePreset] = useState(DEFAULT_PRESET);
   const [tanggalAwal, setTanggalAwal] = useState("");
   const [tanggalAkhir, setTanggalAkhir] = useState("");
+  const [batchFilter, setBatchFilter] = useState("");
+  const [batches, setBatches] = useState<Batch[]>([]);
+  const [batchError, setBatchError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [selectedStatuses, setSelectedStatuses] = useState<string[] | null>(null);
   const [page, setPage] = useState(1);
@@ -109,11 +113,16 @@ export default function RekapBarangVariant() {
     [statusOptions],
   );
 
-  const key = JSON.stringify({ tanggalAwal, tanggalAkhir });
+  const key = JSON.stringify({ tanggalAwal, tanggalAkhir, batchFilter });
 
   const load = useCallback(() => {
     const req = ++reqRef.current;
-    getBarangRekapVariant({ tanggalAwal, tanggalAkhir })
+    getBarangRekapVariant({
+      tanggalAwal,
+      tanggalAkhir,
+      batchId: batchFilter !== "none" ? Number(batchFilter) || undefined : undefined,
+      tanpaBatch: batchFilter === "none" ? true : undefined,
+    })
       .then((data) => {
         if (req !== reqRef.current) return;
         setResult({
@@ -136,11 +145,19 @@ export default function RekapBarangVariant() {
               },
         );
       });
-  }, [key, tanggalAwal, tanggalAkhir]);
+  }, [key, tanggalAwal, tanggalAkhir, batchFilter]);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    getBatches()
+      .then(setBatches)
+      .catch((error) =>
+        setBatchError(errMsg(error, "Gagal memuat daftar batch")),
+      );
+  }, []);
 
   const loading = result?.key !== key;
   const rows = result && !loading ? result.rows : EMPTY_ROWS;
@@ -280,6 +297,7 @@ export default function RekapBarangVariant() {
     setDatePreset(DEFAULT_PRESET);
     setTanggalAwal("");
     setTanggalAkhir("");
+    setBatchFilter("");
     setSearch("");
     setSelectedStatuses(null);
     setPage(1);
@@ -289,6 +307,7 @@ export default function RekapBarangVariant() {
     datePreset !== DEFAULT_PRESET ||
     tanggalAwal !== "" ||
     tanggalAkhir !== "" ||
+    batchFilter !== "" ||
     search.trim() !== "" ||
     selectedStatuses !== null;
 
@@ -296,6 +315,18 @@ export default function RekapBarangVariant() {
     tanggalAwal || tanggalAkhir
       ? `${tanggalAwal ? formatTanggal(tanggalAwal) : "…"} – ${tanggalAkhir ? formatTanggal(tanggalAkhir) : "…"}`
       : "Semua tanggal";
+  const batchFilterLabel =
+    batchFilter === "none"
+      ? "Tanpa batch"
+      : batchFilter
+        ? `Batch ${batchLabel(
+            batches.find((batch) => String(batch.id) === batchFilter)?.nomorBatch ??
+              Number(batchFilter),
+          )}`
+        : "Semua batch";
+  const reportFilterLabel = `${periodeLabel} · ${batchFilterLabel}`;
+  const batchFilePart =
+    batchFilter === "none" ? "tanpa-batch" : batchFilter ? `batch-${batchFilter}` : "semua-batch";
 
   const handleExcel = async () => {
     setExcelError(null);
@@ -303,9 +334,9 @@ export default function RekapBarangVariant() {
       await downloadRekapBarangVariantExcel(
         groups,
         visibleStatuses,
-        periodeLabel,
+        reportFilterLabel,
         (kode) => statusMeta.get(kode)?.label ?? kode,
-        `laporan-rekap-variant-${tanggalAwal || "semua"}-${tanggalAkhir || "tanggal"}.xlsx`,
+        `laporan-rekap-variant-${tanggalAwal || "semua"}-${tanggalAkhir || "tanggal"}-${batchFilePart}.xlsx`,
       );
     } catch (e) {
       setExcelError(errMsg(e, "Gagal membuat file Excel"));
@@ -347,6 +378,27 @@ export default function RekapBarangVariant() {
                 </option>
               ))}
             </select>
+          </label>
+
+          <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
+            Batch
+            <select
+              className={FIELD}
+              value={batchFilter}
+              onChange={(e) => {
+                setBatchFilter(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">Semua Batch</option>
+              <option value="none">Tanpa Batch</option>
+              {batches.map((batch) => (
+                <option key={batch.id} value={String(batch.id)}>
+                  {batchLabel(batch.nomorBatch)} ({batch.status === "AKTIF" ? "Aktif" : "Selesai"})
+                </option>
+              ))}
+            </select>
+            {batchError && <span role="alert" className="font-normal text-[#EF4444]">{batchError}</span>}
           </label>
 
           <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
@@ -478,7 +530,7 @@ export default function RekapBarangVariant() {
               <div className="min-w-0">
                 <h2 className="font-semibold text-[#1E3A5F]">Data Rekap Varian</h2>
                 <p className="mt-0.5 text-xs text-[#6B7280]">
-                  {periodeLabel} · {n(new Set(filtered.map(({ row }) => row.tanggal)).size)} tanggal · {n(filtered.length)} varian-hari ·{" "}
+                  {reportFilterLabel} · {n(new Set(filtered.map(({ row }) => row.tanggal)).size)} tanggal · {n(filtered.length)} varian-hari ·{" "}
                   {n(grandTotal)} barang
                   {loading && <span className="ml-1">· memuat…</span>}
                 </p>
@@ -517,9 +569,9 @@ export default function RekapBarangVariant() {
                     downloadRekapBarangVariantPdf(
                       groups,
                       visibleStatuses,
-                      periodeLabel,
+                      reportFilterLabel,
                       (kode) => statusMeta.get(kode)?.label ?? kode,
-                      `laporan-rekap-variant-${tanggalAwal || "semua"}-${tanggalAkhir || "tanggal"}.pdf`,
+                      `laporan-rekap-variant-${tanggalAwal || "semua"}-${tanggalAkhir || "tanggal"}-${batchFilePart}.pdf`,
                     )
                   }
                   disabled={loading || filtered.length === 0}

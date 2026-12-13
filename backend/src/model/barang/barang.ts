@@ -88,6 +88,7 @@ export interface BarangListFilter {
   withRetur?: boolean;
   variantId?: number;
   batchId?: number;
+  tanpaBatch?: boolean;
   groupId?: number;
   tanpaDus?: boolean;
   gudangId?: number;
@@ -124,6 +125,7 @@ export function buildBarangWhere(
   if (f.q) where.kodeBarang = { contains: f.q };
   if (f.variantId !== undefined) where.variantId = f.variantId;
   if (f.batchId !== undefined) where.batchId = f.batchId;
+  else if (f.tanpaBatch) where.batchId = null;
   if (f.groupId !== undefined) where.groupId = f.groupId;
   else if (f.tanpaDus) where.groupId = null;
   if (f.gudangId !== undefined) where.gudangId = f.gudangId;
